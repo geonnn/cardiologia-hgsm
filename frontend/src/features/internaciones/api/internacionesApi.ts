@@ -23,8 +23,10 @@ import type {
   PaginatedListOfEvolucionDto,
   PaginatedListOfInternacionResumenDto,
   PaginatedListOfPacienteResumenDto,
+  PaginatedListOfPendienteActivoDto,
   PaginatedListOfPendienteDto,
   PaginatedListOfTratamientoDto,
+  PendienteActivoDto,
   PendienteDto,
   RegistrarAltaRequest,
   TratamientoDto,
@@ -52,8 +54,10 @@ export type {
   PaginatedListOfEvolucionDto,
   PaginatedListOfInternacionResumenDto,
   PaginatedListOfPacienteResumenDto,
+  PaginatedListOfPendienteActivoDto,
   PaginatedListOfPendienteDto,
   PaginatedListOfTratamientoDto,
+  PendienteActivoDto,
   PendienteDto,
   TratamientoDto,
 }
@@ -63,6 +67,7 @@ export type InternacionDetalle = InternacionDetalleDto
 export type Evolucion = EvolucionDto
 export type Tratamiento = TratamientoDto
 export type Pendiente = PendienteDto
+export type PendienteActivo = PendienteActivoDto
 
 export interface FiltrosInternacionesPaciente {
   page?: number
@@ -95,6 +100,10 @@ export interface FiltrosPendientesInternacion {
   fechaDesde?: string
   fechaHasta?: string
   ascendente?: boolean
+}
+
+export interface FiltrosPendientesActivos extends FiltrosPendientesInternacion {
+  sector?: Manejo
 }
 
 export interface CrearInternacionPayload {
@@ -206,6 +215,23 @@ export const listarPendientesRequest = (
   params: {
     page: params.page,
     pageSize: params.pageSize,
+    realizado: params.realizado,
+    fechaDesde: params.fechaDesde || undefined,
+    fechaHasta: params.fechaHasta || undefined,
+    ascendente: params.ascendente,
+  },
+})
+
+/** Listado global de pendientes de internaciones activas — GET api/pendientes */
+export const listarPendientesActivosRequest = (
+  params: FiltrosPendientesActivos = {},
+): AxiosRequestConfig => ({
+  method: 'get',
+  url: '/pendientes',
+  params: {
+    page: params.page,
+    pageSize: params.pageSize,
+    sector: params.sector,
     realizado: params.realizado,
     fechaDesde: params.fechaDesde || undefined,
     fechaHasta: params.fechaHasta || undefined,

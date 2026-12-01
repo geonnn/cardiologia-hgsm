@@ -58,8 +58,17 @@ export type TipoEstudioDto = Schemas['TipoEstudioDto']
 // ---- Pendientes ----
 
 export type PendienteDto = Schemas['PendienteDto']
+export type PendienteActivoDto = Omit<Schemas['PendienteActivoDto'], 'sector'> & {
+  sector: Manejo
+}
 export type AgregarPendienteRequest = Schemas['AgregarPendienteRequest']
 export type PaginatedListOfPendienteDto = Schemas['PaginatedListOfPendienteDto']
+export type PaginatedListOfPendienteActivoDto = Omit<
+  Schemas['PaginatedListOfPendienteActivoDto'],
+  'items'
+> & {
+  items: PendienteActivoDto[]
+}
 
 // ---- Evoluciones ----
 
