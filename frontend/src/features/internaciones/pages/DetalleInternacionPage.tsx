@@ -235,6 +235,16 @@ export function DetalleInternacionPage() {
                   <span>Aislamiento: {internacion.aislamiento}</span>
                 </Badge>
               )}
+
+              {internacion.estaActiva && camaAislamientoDescripcion && (
+                <Badge
+                  variant="secondary"
+                  className="inline-flex items-center gap-1 border border-amber-300 bg-estado-aislamiento font-semibold text-estado-aislamiento-ink"
+                >
+                  <ShieldAlertIcon className="size-3.5" />
+                  <span>Bloquea por aislamiento: {camaAislamientoDescripcion}</span>
+                </Badge>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
@@ -442,21 +452,39 @@ export function DetalleInternacionPage() {
                   </span>
                 </div>
 
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1.5">
                   <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                     Aislamiento
                   </span>
-                  <span className="text-sm font-medium text-foreground">
-                    {internacion.aislamiento ?? (
-                      <span className="font-normal text-muted-foreground">Sin aislamiento</span>
-                    )}
-                    {camaAislamientoDescripcion && (
-                      <span className="block text-xs font-normal text-muted-foreground">
-                        {internacion.estaActiva ? 'Cama bloqueada' : 'Cama bloqueada durante la internación'}
-                        : {camaAislamientoDescripcion}
-                      </span>
-                    )}
-                  </span>
+                  {!internacion.aislamiento && !camaAislamientoDescripcion ? (
+                    <span className="text-sm font-normal text-muted-foreground">Sin aislamiento</span>
+                  ) : (
+                    <div className="flex flex-col items-start gap-1.5">
+                      {internacion.aislamiento && (
+                        <span className="text-sm font-medium text-foreground">
+                          {internacion.aislamiento}
+                        </span>
+                      )}
+                      {camaAislamientoDescripcion && (
+                        <Badge
+                          variant="secondary"
+                          className={cn(
+                            'inline-flex items-center gap-1.5 font-semibold',
+                            internacion.estaActiva
+                              ? 'border border-amber-300 bg-estado-aislamiento text-estado-aislamiento-ink'
+                              : 'bg-muted text-muted-foreground',
+                          )}
+                        >
+                          <ShieldAlertIcon className="size-3.5 shrink-0" />
+                          <span>
+                            {internacion.estaActiva
+                              ? `Bloquea cama ${camaAislamientoDescripcion} por aislamiento`
+                              : `Cama bloqueada durante la internación: ${camaAislamientoDescripcion}`}
+                          </span>
+                        </Badge>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             </CardContent>
@@ -547,7 +575,11 @@ export function DetalleInternacionPage() {
         onOpenChange={setAltaAbierta}
         onConfirmar={async (payload) => {
           await darAlta(payload)
-          toast.success(`Egreso registrado. La cama ${camaDescripcion} quedó disponible`)
+          toast.success(
+            camaAislamientoDescripcion
+              ? `Egreso registrado. Las camas ${camaDescripcion} y ${camaAislamientoDescripcion} quedaron disponibles`
+              : `Egreso registrado. La cama ${camaDescripcion} quedó disponible`,
+          )
         }}
       />
     </div>

@@ -93,7 +93,7 @@ export function EditarInternacionDialog({
             onOpenChange(false)
             if (seLiberaronCamasAisladas) {
               toast.warning(
-                'Las camas bloqueadas por aislamiento de cada paciente se liberaron. Recordá bloquearlas nuevamente desde la modificación de internación.',
+                'Se liberaron las camas bloqueadas por aislamiento y se limpió el aislamiento de los pacientes afectados. Recordá volver a registrarlos desde la modificación de internación si siguen siendo necesarios.',
                 { duration: 10000 },
               )
             }
@@ -370,7 +370,8 @@ function EditarInternacionForm({
                 <strong>
                   {internacion.cama.sector} #{internacion.cama.numeroCama}
                 </strong>
-                . Las camas bloqueadas por aislamiento de ambos pacientes se liberarán.
+                . Las camas bloqueadas por aislamiento y el aislamiento de los pacientes que las
+                tenían se liberarán.
               </span>
             </div>
           )}
@@ -498,7 +499,7 @@ function EditarInternacionForm({
             {!camaDestinoSwap && camaAislamientoActual && !camaAislamientoId && (
               <FieldDescription>
                 Al guardar se desbloqueará la cama {camaAislamientoActual.sector} #
-                {camaAislamientoActual.numeroCama}.
+                {camaAislamientoActual.numeroCama} y se limpiará el aislamiento de la internación.
               </FieldDescription>
             )}
             {errores.camaAislamientoId && <FieldError>{errores.camaAislamientoId}</FieldError>}
@@ -557,7 +558,10 @@ function EditarInternacionForm({
             </AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="grid gap-2">
-                <p>Al hacer el swap se van a liberar estas camas bloqueadas por aislamiento:</p>
+                <p>
+                  Al hacer el swap se van a liberar estas camas bloqueadas por aislamiento y se
+                  quitará el aislamiento de esas internaciones:
+                </p>
                 <ul className="list-disc pl-5">
                   {camasAisladasALiberar.map((item) =>
                     item ? (
@@ -570,7 +574,10 @@ function EditarInternacionForm({
                     ) : null,
                   )}
                 </ul>
-                <p>Después vas a tener que bloquearlas nuevamente desde la modificación de internación.</p>
+                <p>
+                  Después vas a poder volver a registrarlos desde la modificación de internación si
+                  sigue siendo necesario.
+                </p>
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
