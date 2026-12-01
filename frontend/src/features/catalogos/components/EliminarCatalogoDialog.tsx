@@ -41,10 +41,12 @@ export function EliminarCatalogoDialog({ open, item, restriccion, onOpenChange, 
     <AlertDialog open={open} onOpenChange={(abierto) => !eliminando && onOpenChange(abierto)}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-lg font-extrabold break-words text-primary">
+                    <AlertDialogTitle className="text-lg font-extrabold wrap-anywhere text-primary">
             ¿Eliminar {item?.nombre}?
           </AlertDialogTitle>
-          <AlertDialogDescription>Esta acción no se puede deshacer. {restriccion}</AlertDialogDescription>
+          <AlertDialogDescription className="wrap-anywhere">
+            Esta acción no se puede deshacer. {restriccion}
+          </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel size="lg" className="h-11 px-4" disabled={eliminando}>
