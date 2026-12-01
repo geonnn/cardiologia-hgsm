@@ -22,6 +22,10 @@ public static class InternacionErrors
         code: "Internacion.CamaAislamientoIgualACamaAsignada",
         description: "La cama a bloquear por aislamiento no puede ser la misma cama asignada al paciente.");
 
+    public static readonly Error CamaAislamientoDeOtroSector = Error.Validation(
+        code: "Internacion.CamaAislamientoDeOtroSector",
+        description: "La cama a bloquear por aislamiento debe ser del mismo sector que la cama asignada al paciente.");
+
     public static readonly Error CamaOcupadaSinInternacionActiva = Error.Conflict(
         code: "Internacion.CamaOcupadaSinInternacionActiva",
         description: "La cama destino figura ocupada pero no registra una internación activa asociada.");
