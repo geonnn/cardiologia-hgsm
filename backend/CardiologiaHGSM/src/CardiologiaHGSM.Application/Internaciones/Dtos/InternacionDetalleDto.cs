@@ -18,6 +18,7 @@ public sealed record InternacionDetalleDto(
     string? Observaciones,
     InternacionPacienteDto Paciente,
     InternacionCamaDto Cama,
+    InternacionCamaDto? CamaAislamiento,
     ObraSocialDto? ObraSocial,
     IReadOnlyList<MotivoInternacionDto> MotivosInternacion)
 {
@@ -35,6 +36,7 @@ public sealed record InternacionDetalleDto(
         internacion.Observaciones,
         InternacionPacienteDto.FromEntity(internacion.Paciente, hoy),
         InternacionCamaDto.FromEntity(internacion.Cama),
+        internacion.CamaAislamiento is not null ? InternacionCamaDto.FromEntity(internacion.CamaAislamiento) : null,
         internacion.ObraSocial is not null ? ObraSocialDto.FromEntity(internacion.ObraSocial) : null,
         internacion.MotivosInternacion.Select(MotivoInternacionDto.FromEntity).ToList());
 }

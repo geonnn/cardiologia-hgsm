@@ -2,6 +2,7 @@ using CardiologiaHGSM.Application.Camas;
 using CardiologiaHGSM.Application.Common;
 using CardiologiaHGSM.Application.Common.Interfaces;
 using CardiologiaHGSM.Domain.Camas;
+using CardiologiaHGSM.Domain.Camas.EstadoCama;
 using CardiologiaHGSM.Domain.Internaciones;
 using ErrorOr;
 
@@ -35,6 +36,20 @@ public class RegistrarAltaHandler(
         var liberarResult = cama.Liberar();
         if (liberarResult.IsError)
             return liberarResult.Errors;
+
+        // Libera también la cama que la internación tenía bloqueada por aislamiento (RF-27).
+        if (internacion.CamaAislamientoId is { } camaAislamientoId)
+        {
+            var camaAislamiento = await camaRepository.GetByIdAsync(camaAislamientoId, ct);
+
+            // Si alguien ya la desbloqueó (o deshabilitó) a mano, no hay nada que liberar.
+            if (camaAislamiento?.EstadoCama.Tipo == EstadoCamaTipo.EnAislamiento)
+            {
+                var desbloquearResult = camaAislamiento.Desbloquear();
+                if (desbloquearResult.IsError)
+                    return desbloquearResult.Errors;
+            }
+        }
 
         await unitOfWork.SaveChangesAsync(ct);
 
