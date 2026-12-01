@@ -12,6 +12,11 @@ public class CrearUsuarioHandler(
 {
     public async Task<ErrorOr<Guid>> HandleAsync(CrearUsuarioCommand command, CancellationToken ct = default)
     {
+        // RF-02: el rol se elige entre los registrados en el sistema
+        if (!Rol.EsValido(command.Rol))
+            return UsuarioErrors.RolInvalido;
+        var rol = command.Rol.Trim();
+
         var crear = Usuario.Crear(command.Nombre, command.Apellido, command.Email);
         if (crear.IsError)
             return crear.Errors;
@@ -27,7 +32,7 @@ public class CrearUsuarioHandler(
             if (!resultado.Succeeded)
                 return resultado.ToErrors();
 
-            var resultadoRol = await userManager.AddToRoleAsync(usuario, Rol.Usuario);
+            var resultadoRol = await userManager.AddToRoleAsync(usuario, rol);
             if (!resultadoRol.Succeeded)
                 return resultadoRol.ToErrors();
 

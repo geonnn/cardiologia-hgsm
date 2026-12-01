@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { cerrarSesionLocal, obtenerSesion } from './sesion'
 
 /**
  * Cliente HTTP de la WebApi. En desarrollo, Vite redirige `/api` a la API
@@ -6,6 +7,23 @@ import axios from 'axios'
  */
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? '/api',
+})
+
+// Todos los endpoints (salvo el login) exigen el JWT de la sesión
+api.interceptors.request.use((config) => {
+  const sesion = obtenerSesion()
+  if (sesion) config.headers.Authorization = `Bearer ${sesion.accessToken}`
+  return config
+})
+
+// Si el token venció o fue invalidado (logout en otro dispositivo, cambio de contraseña, usuario eliminado),
+// la API responde 401: se borra la sesión y las rutas protegidas redirigen al login.
+// El 401 del propio login son credenciales inválidas, no una sesión vencida.
+api.interceptors.response.use(undefined, (error: unknown) => {
+  if (axios.isAxiosError(error) && error.response?.status === 401 && !error.config?.url?.endsWith('/auth/login')) {
+    cerrarSesionLocal()
+  }
+  return Promise.reject(error)
 })
 
 /** Respuesta de error de la API (ProblemDetails, RFC 7807) generada por ApiControllerBase. */

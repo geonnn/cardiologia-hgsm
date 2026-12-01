@@ -1,0 +1,154 @@
+import { FilterIcon, SearchIcon } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import type { OrdenUsuarios } from '../api/usuariosApi'
+
+const OPCIONES_ORDEN: ReadonlyArray<{ value: OrdenUsuarios; label: string }> = [
+  { value: 'ApellidoAsc', label: 'Apellido y nombre (A → Z)' },
+  { value: 'ApellidoDesc', label: 'Apellido y nombre (Z → A)' },
+  { value: 'FechaCargaDesc', label: 'Fecha de carga (más reciente)' },
+  { value: 'FechaCargaAsc', label: 'Fecha de carga (más antigua)' },
+]
+
+interface UsuariosFiltrosProps {
+  nombre: string
+  onNombreChange: (valor: string) => void
+  apellido: string
+  onApellidoChange: (valor: string) => void
+  email: string
+  onEmailChange: (valor: string) => void
+  orden: OrdenUsuarios
+  onOrdenChange: (valor: OrdenUsuarios) => void
+  fechaDesde: string
+  onFechaDesdeChange: (valor: string) => void
+  fechaHasta: string
+  onFechaHastaChange: (valor: string) => void
+  tieneFiltrosActivos: boolean
+  onLimpiar: () => void
+}
+
+/** Búsqueda combinada (RF-08.3), orden (RF-08.1) y rango de fecha de carga (RF-08.2) de usuarios. */
+export function UsuariosFiltros(props: UsuariosFiltrosProps) {
+  const rangoInvalido = Boolean(props.fechaDesde && props.fechaHasta && props.fechaDesde > props.fechaHasta)
+
+  return (
+    <search aria-label="Filtros de usuarios">
+      <Card className="gap-4 py-4">
+        <CardHeader className="flex flex-row items-center justify-between border-b pb-3">
+          <CardTitle className="flex items-center gap-2 text-sm font-bold text-primary">
+            <FilterIcon className="size-4" />
+            <span>Búsqueda, filtros y orden</span>
+          </CardTitle>
+          {props.tieneFiltrosActivos && (
+            <Button
+              type="button"
+              variant="link"
+              size="xs"
+              onClick={props.onLimpiar}
+              className="h-auto p-0 text-xs font-semibold text-brand"
+            >
+              Limpiar
+            </Button>
+          )}
+        </CardHeader>
+
+        <CardContent className="flex flex-col gap-4">
+          {/* Búsqueda combinada (RF-08.3): cada campo es opcional y se combinan */}
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1.5 text-xs font-semibold text-primary">Buscar usuario</legend>
+            <CampoBusqueda id="usuarios-buscar-apellido" label="Apellido" value={props.apellido} onChange={props.onApellidoChange} />
+            <CampoBusqueda id="usuarios-buscar-nombre" label="Nombre" value={props.nombre} onChange={props.onNombreChange} />
+            <CampoBusqueda
+              id="usuarios-buscar-email"
+              label="Correo electrónico"
+              value={props.email}
+              onChange={props.onEmailChange}
+            />
+          </fieldset>
+
+          {/* Orden (RF-08.1) */}
+          <Field className="gap-1.5">
+            <FieldLabel htmlFor="usuarios-orden" className="text-xs font-semibold text-primary">
+              Ordenar por
+            </FieldLabel>
+            <Select value={props.orden} onValueChange={(v) => props.onOrdenChange(v as OrdenUsuarios)}>
+              <SelectTrigger id="usuarios-orden" size="sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {OPCIONES_ORDEN.map((opcion) => (
+                  <SelectItem key={opcion.value} value={opcion.value}>
+                    {opcion.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+
+          {/* Rango de fecha de carga (RF-08.2) */}
+          <Field className="gap-1.5" data-invalid={rangoInvalido ? true : undefined}>
+            <FieldLabel className="text-xs font-semibold text-primary">Fecha de carga</FieldLabel>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="flex flex-col gap-1">
+                <span className="text-[11px] text-muted-foreground">Desde</span>
+                <Input
+                  type="date"
+                  aria-label="Fecha de carga desde"
+                  value={props.fechaDesde}
+                  max={props.fechaHasta || undefined}
+                  onChange={(e) => props.onFechaDesdeChange(e.target.value)}
+                  className="h-9 bg-card px-2 text-xs"
+                />
+              </div>
+              <div className="flex flex-col gap-1">
+                <span className="text-[11px] text-muted-foreground">Hasta</span>
+                <Input
+                  type="date"
+                  aria-label="Fecha de carga hasta"
+                  value={props.fechaHasta}
+                  min={props.fechaDesde || undefined}
+                  onChange={(e) => props.onFechaHastaChange(e.target.value)}
+                  className="h-9 bg-card px-2 text-xs"
+                />
+              </div>
+            </div>
+            {rangoInvalido && <FieldError>La fecha "desde" es posterior a la fecha "hasta".</FieldError>}
+          </Field>
+        </CardContent>
+      </Card>
+    </search>
+  )
+}
+
+function CampoBusqueda({
+  id,
+  label,
+  value,
+  onChange,
+}: {
+  id: string
+  label: string
+  value: string
+  onChange: (valor: string) => void
+}) {
+  return (
+    <div className="relative">
+      <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Input
+        id={id}
+        type="search"
+        aria-label={`Buscar por ${label.toLowerCase()}`}
+        autoCorrect="off"
+        autoCapitalize="none"
+        spellCheck={false}
+        placeholder={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-9 bg-card pl-8 text-sm"
+      />
+    </div>
+  )
+}

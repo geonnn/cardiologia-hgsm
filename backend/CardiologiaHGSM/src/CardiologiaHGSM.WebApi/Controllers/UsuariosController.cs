@@ -29,6 +29,11 @@ public class UsuariosController : ApiControllerBase
         return result.Match(Ok, Problem);
     }
 
+    // RF-02: roles que se pueden asignar a un usuario nuevo
+    [HttpGet("roles")]
+    [ProducesResponseType(typeof(IReadOnlyCollection<string>), StatusCodes.Status200OK)]
+    public IActionResult ListarRoles() => Ok(Rol.Todos);
+
     // RF-02
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
@@ -39,7 +44,7 @@ public class UsuariosController : ApiControllerBase
         [FromServices] ICommandHandler<CrearUsuarioCommand, Guid> handler,
         CancellationToken ct)
     {
-        var command = new CrearUsuarioCommand(request.Nombre, request.Apellido, request.Email, request.Password);
+        var command = new CrearUsuarioCommand(request.Nombre, request.Apellido, request.Email, request.Password, request.Rol);
         var result = await handler.HandleAsync(command, ct);
         return result.Match(
             id => StatusCode(StatusCodes.Status201Created, new { id }),

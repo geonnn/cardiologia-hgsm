@@ -66,6 +66,21 @@ public class UsuarioRepository(CardiologiaDbContext context) : IUsuarioRepositor
         return await query.ToPaginatedListAsync(page, pageSize, ct);
     }
 
+    public async Task<IReadOnlyDictionary<Guid, IReadOnlyList<string>>> ObtenerRolesAsync(
+        IReadOnlyCollection<Guid> usuarioIds,
+        CancellationToken ct = default)
+    {
+        var filas = await context.UserRoles
+            .AsNoTracking()
+            .Where(ur => usuarioIds.Contains(ur.UserId))
+            .Join(context.Roles, ur => ur.RoleId, r => r.Id, (ur, r) => new { ur.UserId, Rol = r.Name! })
+            .ToListAsync(ct);
+
+        return filas
+            .GroupBy(f => f.UserId)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)g.Select(f => f.Rol).Order().ToList());
+    }
+
     private static DateTime InicioDelDiaUtc(DateOnly fecha) =>
         fecha.ToDateTime(TimeOnly.MinValue, DateTimeKind.Local).ToUniversalTime();
 }

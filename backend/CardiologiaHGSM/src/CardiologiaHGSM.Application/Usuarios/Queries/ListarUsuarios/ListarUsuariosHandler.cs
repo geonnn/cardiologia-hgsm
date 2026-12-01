@@ -25,6 +25,9 @@ public class ListarUsuariosHandler(
             query.Apellido,
             ct);
 
-        return usuarios.Map(UsuarioDto.FromEntity);
+        // RF-08: el listado muestra el rol de cada usuario (una sola consulta para toda la página)
+        var roles = await usuarioRepository.ObtenerRolesAsync(usuarios.Items.Select(u => u.Id).ToList(), ct);
+
+        return usuarios.Map(u => UsuarioDto.FromEntity(u, roles.GetValueOrDefault(u.Id) ?? []));
     }
 }

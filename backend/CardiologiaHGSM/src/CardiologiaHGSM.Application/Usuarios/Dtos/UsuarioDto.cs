@@ -7,13 +7,15 @@ public sealed record UsuarioDto(
     string Nombre,
     string Apellido,
     string Email,
-    DateTime FechaCarga)
+    DateTimeOffset FechaCarga,
+    IReadOnlyList<string> Roles)
 {
-    public static UsuarioDto FromEntity(Usuario usuario) => new(
+    public static UsuarioDto FromEntity(Usuario usuario, IReadOnlyList<string> roles) => new(
         usuario.Id,
         usuario.Nombre,
         usuario.Apellido,
         usuario.Email!,
-        usuario.FechaCarga
+        usuario.FechaCarga,
+        roles
     );
 }

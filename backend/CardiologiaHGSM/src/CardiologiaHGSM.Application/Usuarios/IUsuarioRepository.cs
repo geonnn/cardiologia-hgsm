@@ -16,4 +16,9 @@ public interface IUsuarioRepository
         string? nombre = null,
         string? apellido = null,
         CancellationToken ct = default);
+
+    /// <summary>Roles de cada usuario indicado (los que no tienen roles no aparecen en el diccionario).</summary>
+    Task<IReadOnlyDictionary<Guid, IReadOnlyList<string>>> ObtenerRolesAsync(
+        IReadOnlyCollection<Guid> usuarioIds,
+        CancellationToken ct = default);
 }
