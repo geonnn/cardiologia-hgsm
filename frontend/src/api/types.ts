@@ -79,11 +79,12 @@ export type InternacionResumenDto = Omit<
 }
 export type InternacionDetalleDto = Omit<
   Schemas['InternacionDetalleDto'],
-  'manejo' | 'condicionAlta' | 'cama'
+  'manejo' | 'condicionAlta' | 'cama' | 'camaAislamiento'
 > & {
   manejo: Manejo
   condicionAlta: CondicionAlta | null
   cama: InternacionCamaDto
+  camaAislamiento: InternacionCamaDto | null
 }
 export type PaginatedListOfInternacionResumenDto = Omit<
   Schemas['PaginatedListOfInternacionResumenDto'],

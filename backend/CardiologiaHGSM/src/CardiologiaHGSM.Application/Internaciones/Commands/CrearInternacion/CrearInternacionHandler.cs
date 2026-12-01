@@ -43,6 +43,9 @@ public class CrearInternacionHandler(
             camaAislamiento = await camaRepository.GetByIdAsync(camaAislamientoId, ct);
             if (camaAislamiento is null)
                 return CamaErrors.NoEncontrada;
+
+            if (camaAislamiento.Sector != cama.Sector)
+                return InternacionErrors.CamaAislamientoDeOtroSector;
         }
 
         if (command.ObraSocialId is { } obraSocialId &&
@@ -73,7 +76,8 @@ public class CrearInternacionHandler(
             command.ParametrosAntropometria,
             command.TratamientoPrevio,
             command.Observaciones,
-            ahora);
+            ahora,
+            camaAislamientoId: camaAislamiento?.Id);
 
         if (internacionResult.IsError)
             return internacionResult.Errors;

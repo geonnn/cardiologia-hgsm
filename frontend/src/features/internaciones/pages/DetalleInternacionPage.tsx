@@ -169,6 +169,9 @@ export function DetalleInternacionPage() {
     internacion.fechaFin ?? hoyStr,
   )
   const camaDescripcion = `${cama.sector} #${cama.numeroCama}`
+  const camaAislamientoDescripcion = internacion.camaAislamiento
+    ? `${internacion.camaAislamiento.sector} #${internacion.camaAislamiento.numeroCama}`
+    : undefined
   const pacienteNombre = `${paciente.apellido}, ${paciente.nombre}`
 
   return (
@@ -447,6 +450,12 @@ export function DetalleInternacionPage() {
                     {internacion.aislamiento ?? (
                       <span className="font-normal text-muted-foreground">Sin aislamiento</span>
                     )}
+                    {camaAislamientoDescripcion && (
+                      <span className="block text-xs font-normal text-muted-foreground">
+                        {internacion.estaActiva ? 'Cama bloqueada' : 'Cama bloqueada durante la internación'}
+                        : {camaAislamientoDescripcion}
+                      </span>
+                    )}
                   </span>
                 </div>
               </div>
@@ -533,6 +542,7 @@ export function DetalleInternacionPage() {
         open={altaAbierta}
         pacienteNombre={pacienteNombre}
         camaDescripcion={camaDescripcion}
+        camaAislamientoDescripcion={internacion.estaActiva ? camaAislamientoDescripcion : undefined}
         fechaIngresoIso={internacion.fechaInternacion}
         onOpenChange={setAltaAbierta}
         onConfirmar={async (payload) => {

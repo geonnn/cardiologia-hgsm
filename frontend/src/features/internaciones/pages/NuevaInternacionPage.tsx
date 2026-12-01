@@ -4,7 +4,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -114,7 +114,10 @@ function NuevaInternacionForm() {
   const camasUco = camasDisponibles.filter((c) => c.sector === 'UCO')
   const camasSala = camasDisponibles.filter((c) => c.sector === 'Sala')
   const camaSeleccionada = camasDisponibles.find((c) => c.id === camaId)
-  const camasParaAislamiento = camasDisponibles.filter((c) => c.id !== camaId)
+  // Solo se puede bloquear por aislamiento una cama del mismo sector que la asignada
+  const camasParaAislamiento = camaSeleccionada
+    ? camasDisponibles.filter((c) => c.id !== camaId && c.sector === camaSeleccionada.sector)
+    : []
 
   // RF-47: por defecto toma el sector de la cama elegida hasta que el usuario lo cambie explícitamente
   const manejoEfectivo: Manejo = manejoManual ?? camaSeleccionada?.sector ?? 'UCO'
@@ -273,7 +276,15 @@ function NuevaInternacionForm() {
                         disabled={camasQuery.cargando || camasDisponibles.length === 0}
                         onValueChange={(nuevaCama) => {
                           setCamaId(nuevaCama)
-                          if (camaAislamientoId === nuevaCama) setCamaAislamientoId('')
+                          // La cama de aislamiento deja de valer si es la misma o quedó en otro sector
+                          const sectorNuevo = camasDisponibles.find((c) => c.id === nuevaCama)?.sector
+                          const camaAislamiento = camasDisponibles.find((c) => c.id === camaAislamientoId)
+                          if (
+                            camaAislamientoId === nuevaCama ||
+                            (camaAislamiento && camaAislamiento.sector !== sectorNuevo)
+                          ) {
+                            setCamaAislamientoId('')
+                          }
                         }}
                       >
                         <SelectTrigger
@@ -429,7 +440,7 @@ function NuevaInternacionForm() {
                       </FieldLabel>
                       <Select
                         value={camaAislamientoId || SIN_SELECCION}
-                        disabled={camasParaAislamiento.length === 0}
+                        disabled={!camaSeleccionada || camasParaAislamiento.length === 0}
                         onValueChange={(v) => setCamaAislamientoId(v === SIN_SELECCION ? '' : v)}
                       >
                         <SelectTrigger
@@ -447,6 +458,9 @@ function NuevaInternacionForm() {
                           ))}
                         </SelectContent>
                       </Select>
+                      {!camaSeleccionada && (
+                        <FieldDescription>Elegí primero la cama del paciente.</FieldDescription>
+                      )}
                       {errores.camaAislamientoId && (
                         <FieldError>{errores.camaAislamientoId}</FieldError>
                       )}

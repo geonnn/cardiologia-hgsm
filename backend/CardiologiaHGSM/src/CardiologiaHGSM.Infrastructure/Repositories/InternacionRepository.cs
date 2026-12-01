@@ -84,6 +84,7 @@ public class InternacionRepository(CardiologiaDbContext context)
             .AsNoTracking()
             .Include(i => i.Paciente)
             .Include(i => i.Cama)
+            .Include(i => i.CamaAislamiento)
             .Include(i => i.ObraSocial)
             .Include(i => i.MotivosInternacion)
             .AsSplitQuery();

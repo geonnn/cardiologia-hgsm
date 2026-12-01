@@ -31,6 +31,11 @@ public class Internacion
     public Cama Cama { get; private set; } = null!;
     public Guid CamaId { get; private set; }
 
+    // Cama bloqueada por aislamiento para esta internación (RF-27).
+    // Se guarda para poder liberarla al cambiarla o al dar el alta.
+    public Cama? CamaAislamiento { get; private set; }
+    public Guid? CamaAislamientoId { get; private set; }
+
     private readonly List<MotivoInternacion> _motivosInternacion = [];
     public IReadOnlyCollection<MotivoInternacion> MotivosInternacion => _motivosInternacion.AsReadOnly();
 
@@ -48,7 +53,8 @@ public class Internacion
         string? parametrosAntropometria = null,
         string? tratamientoPrevio = null,
         string? observaciones = null,
-        DateTimeOffset? ahora = null)
+        DateTimeOffset? ahora = null,
+        Guid? camaAislamientoId = null)
     {
         var referencia = (ahora ?? DateTimeOffset.UtcNow).ToUniversalTime();
         var fechaIngreso = (fechaInternacion ?? referencia).ToUniversalTime();
@@ -66,6 +72,7 @@ public class Internacion
             FechaInternacion = fechaIngreso,
             PacienteId = pacienteId,
             CamaId = camaId,
+            CamaAislamientoId = camaAislamientoId,
             Manejo = manejo,
             EnfermedadActual = enfermedadActual.Trim(),
             ObraSocialId = obraSocialId,
@@ -117,6 +124,15 @@ public class Internacion
             return InternacionErrors.YaFinalizada;
 
         this.CamaId = nuevaCamaId;
+        return Result.Success;
+    }
+
+    public ErrorOr<Success> CambiarCamaAislamiento(Guid? nuevaCamaAislamientoId)
+    {
+        if (!this.EstaActiva)
+            return InternacionErrors.YaFinalizada;
+
+        this.CamaAislamientoId = nuevaCamaAislamientoId;
         return Result.Success;
     }
 

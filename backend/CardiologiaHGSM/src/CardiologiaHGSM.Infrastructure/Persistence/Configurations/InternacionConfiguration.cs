@@ -46,6 +46,12 @@ public class InternacionConfiguration : IEntityTypeConfiguration<Internacion>
             .HasForeignKey(i => i.CamaId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        // Cama bloqueada por aislamiento (opcional). Restrict: no se puede eliminar una cama referenciada.
+        builder.HasOne(i => i.CamaAislamiento)
+            .WithMany()
+            .HasForeignKey(i => i.CamaAislamientoId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasOne(i => i.ObraSocial)
             .WithMany()
             .HasForeignKey(i => i.ObraSocialId)

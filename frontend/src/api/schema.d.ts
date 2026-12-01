@@ -3154,6 +3154,7 @@ export interface components {
             observaciones: null | string;
             paciente: components["schemas"]["InternacionPacienteDto"];
             cama: components["schemas"]["InternacionCamaDto"];
+            camaAislamiento: null | components["schemas"]["InternacionCamaDto"];
             obraSocial: null | components["schemas"]["ObraSocialDto"];
             motivosInternacion: components["schemas"]["MotivoInternacionDto"][];
         };
