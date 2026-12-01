@@ -22,6 +22,14 @@ interface CamaAccionesMenuProps {
 
 /** Botón ⋮ con las acciones válidas para el estado actual de la cama. */
 export function CamaAccionesMenu({ cama, open, onOpenChange, onAccion, triggerClassName }: CamaAccionesMenuProps) {
+  const acciones: ReadonlyArray<AccionCama> =
+    cama.estado === 'aislamiento' && cama.bloqueadaPor
+      ? [
+          { id: 'ver-internacion-bloqueo', label: 'Ver internación asociada' },
+          ...ACCIONES_POR_ESTADO[cama.estado],
+        ]
+      : ACCIONES_POR_ESTADO[cama.estado]
+
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
@@ -39,7 +47,7 @@ export function CamaAccionesMenu({ cama, open, onOpenChange, onAccion, triggerCl
           Cama {cama.numero} · {cama.sector}
         </DropdownMenuLabel>
         <DropdownMenuGroup>
-          {ACCIONES_POR_ESTADO[cama.estado].map((accion) => (
+          {acciones.map((accion) => (
             <DropdownMenuItem
               key={accion.id}
               variant={accion.tone === 'danger' ? 'destructive' : 'default'}

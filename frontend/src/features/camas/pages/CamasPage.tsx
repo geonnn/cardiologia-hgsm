@@ -9,6 +9,7 @@ import { RegistrarAltaDialog, registrarAlta, type RegistrarAltaPayload } from '@
 import { mensajeDeError } from '@/lib/api'
 import { CamaGrid } from '../components/CamaGrid'
 import { CamaGridSkeleton } from '../components/CamaGridSkeleton'
+import { DesbloquearCamaDialog } from '../components/DesbloquearCamaDialog'
 import { EstadoFilter } from '../components/EstadoFilter'
 import { NuevaCamaDialog } from '../components/NuevaCamaDialog'
 import { OcupacionResumen } from '../components/OcupacionResumen'
@@ -38,6 +39,12 @@ export function CamasPage() {
   const [creandoCama, setCreandoCama] = useState(false)
   const [altaAbierta, setAltaAbierta] = useState(false)
   const [camaParaAlta, setCamaParaAlta] = useState<Cama>()
+  const [desbloquearAbierto, setDesbloquearAbierto] = useState(false)
+  const [camaParaDesbloquear, setCamaParaDesbloquear] = useState<Cama>()
+
+  const camaAislamientoParaAlta = camaParaAlta?.paciente
+    ? todas.find((c) => c.bloqueadaPor?.internacionId === camaParaAlta.paciente?.internacionId)
+    : undefined
 
   // Si la API rechaza, el error vuelve al formulario (que lo muestra) y el modal queda abierto
   const confirmarNuevaCama = async (datos: NuevaCama) => {
@@ -49,8 +56,25 @@ export function CamasPage() {
   const confirmarAlta = async (payload: RegistrarAltaPayload) => {
     if (!camaParaAlta?.paciente) return
     await registrarAlta(camaParaAlta.paciente.internacionId, payload)
-    toast.success(`Egreso registrado. La cama ${camaParaAlta.sector} #${camaParaAlta.numero} quedó disponible`)
+    const descripcionCama = `${camaParaAlta.sector} #${camaParaAlta.numero}`
+    const descripcionAislamiento = camaAislamientoParaAlta
+      ? `${camaAislamientoParaAlta.sector} #${camaAislamientoParaAlta.numero}`
+      : undefined
+    toast.success(
+      descripcionAislamiento
+        ? `Egreso registrado. Las camas ${descripcionCama} y ${descripcionAislamiento} quedaron disponibles`
+        : `Egreso registrado. La cama ${descripcionCama} quedó disponible`,
+    )
     recargar()
+  }
+
+  const confirmarDesbloqueo = async (cama: Cama) => {
+    try {
+      await cambiarEstado(cama, 'desbloquear')
+      toast.success(`Cama ${cama.numero} de ${cama.sector} desbloqueada`)
+    } catch (e) {
+      toast.error(mensajeDeError(e))
+    }
   }
 
   const abrirFicha = (cama: Cama) => {
@@ -72,6 +96,10 @@ export function CamasPage() {
       navigate(`/internaciones/${cama.paciente.internacionId}`)
       return
     }
+    if (accion.id === 'ver-internacion-bloqueo' && cama.bloqueadaPor) {
+      navigate(`/internaciones/${cama.bloqueadaPor.internacionId}`)
+      return
+    }
     if (accion.id === 'ver-ficha' && cama.paciente) {
       navigate(`/pacientes/${cama.paciente.pacienteId}`)
       return
@@ -79,6 +107,11 @@ export function CamasPage() {
     if (accion.id === 'fin-internacion' && cama.paciente) {
       setCamaParaAlta(cama)
       setAltaAbierta(true)
+      return
+    }
+    if (accion.id === 'desbloquear') {
+      setCamaParaDesbloquear(cama)
+      setDesbloquearAbierto(true)
       return
     }
     if (!accion.accionApi) {
@@ -201,10 +234,23 @@ export function CamasPage() {
           open={altaAbierta}
           pacienteNombre={camaParaAlta.paciente.nombreCompleto}
           camaDescripcion={`${camaParaAlta.sector} #${camaParaAlta.numero}`}
+          camaAislamientoDescripcion={
+            camaAislamientoParaAlta
+              ? `${camaAislamientoParaAlta.sector} #${camaAislamientoParaAlta.numero}`
+              : undefined
+          }
           onOpenChange={setAltaAbierta}
           onConfirmar={confirmarAlta}
         />
       )}
+
+      <DesbloquearCamaDialog
+        open={desbloquearAbierto}
+        cama={camaParaDesbloquear}
+        onOpenChange={setDesbloquearAbierto}
+        onConfirmar={confirmarDesbloqueo}
+        onVerInternacion={(internacionId) => navigate(`/internaciones/${internacionId}`)}
+      />
     </>
   )
 }
