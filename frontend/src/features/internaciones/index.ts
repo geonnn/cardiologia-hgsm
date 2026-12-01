@@ -1,8 +1,11 @@
 export {
+  listarPendientesActivosRequest,
   obtenerInternacionActivaRequest,
   registrarAlta,
   type InternacionDetalle,
   type InternacionResumen,
+  type PaginatedListOfPendienteActivoDto,
+  type PendienteActivo,
   type RegistrarAltaPayload,
 } from './api/internacionesApi'
 export { HistorialInternacionesPanel } from './components/HistorialInternacionesPanel'

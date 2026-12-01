@@ -1,5 +1,6 @@
 using CardiologiaHGSM.Application.Common.Models;
 using CardiologiaHGSM.Application.Internaciones;
+using CardiologiaHGSM.Domain.Enums;
 using CardiologiaHGSM.Domain.Internaciones;
 using CardiologiaHGSM.Infrastructure.Extensions;
 using CardiologiaHGSM.Infrastructure.Persistence;
@@ -32,6 +33,42 @@ public class PendienteRepository(CardiologiaDbContext context)
             .AsNoTracking()
             .Where(p => p.InternacionId == internacionId);
 
+        query = AplicarFiltrosYOrden(query, realizado, fechaDesde, fechaHasta, ascendente);
+        return await query.ToPaginatedListAsync(page, pageSize, ct);
+    }
+
+    public async Task<PaginatedList<Pendiente>> ListarDeInternacionesActivasAsync(
+        int page = 1,
+        int pageSize = 20,
+        Manejo? sector = null,
+        bool? realizado = null,
+        DateOnly? fechaDesde = null,
+        DateOnly? fechaHasta = null,
+        bool ascendente = false,
+        CancellationToken ct = default)
+    {
+        var query = _dbSet
+            .AsNoTracking()
+            .Include(p => p.Internacion)
+                .ThenInclude(i => i.Paciente)
+            .Include(p => p.Internacion)
+                .ThenInclude(i => i.Cama)
+            .Where(p => p.Internacion.FechaFin == null);
+
+        if (sector is { } s)
+            query = query.Where(p => p.Internacion.Cama.Sector == s);
+
+        query = AplicarFiltrosYOrden(query, realizado, fechaDesde, fechaHasta, ascendente);
+        return await query.ToPaginatedListAsync(page, pageSize, ct);
+    }
+
+    private static IQueryable<Pendiente> AplicarFiltrosYOrden(
+        IQueryable<Pendiente> query,
+        bool? realizado,
+        DateOnly? fechaDesde,
+        DateOnly? fechaHasta,
+        bool ascendente)
+    {
         if (realizado is true)
             query = query.Where(p => p.FechaResolucion != null);
         else if (realizado is false)
@@ -49,10 +86,8 @@ public class PendienteRepository(CardiologiaDbContext context)
             query = query.Where(p => p.FechaCarga < hastaUtcExclusivo);
         }
 
-        query = ascendente
+        return ascendente
             ? query.OrderBy(p => p.FechaCarga).ThenBy(p => p.Id)
             : query.OrderByDescending(p => p.FechaCarga).ThenByDescending(p => p.Id);
-
-        return await query.ToPaginatedListAsync(page, pageSize, ct);
     }
 }

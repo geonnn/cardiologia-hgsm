@@ -102,7 +102,6 @@ export function useDashboard() {
       motivos: cama.paciente.motivosInternacion,
     }))
     .sort((a, b) => b.diasInternado - a.diasInternado || a.numeroCama - b.numeroCama)
-    .slice(0, 4)
 
   const recargar = () => setVersion((v) => v + 1)
 
@@ -115,6 +114,7 @@ export function useDashboard() {
     (pacientesRecientesQuery.cargando && pacientesRecientesQuery.data !== undefined)
 
   return {
+    version,
     uco,
     sala,
     totalCamas,
