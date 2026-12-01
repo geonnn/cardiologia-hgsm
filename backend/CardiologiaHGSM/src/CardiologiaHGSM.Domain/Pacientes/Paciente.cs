@@ -1,5 +1,6 @@
 using CardiologiaHGSM.Domain.Catalogos;
 using CardiologiaHGSM.Domain.Enums;
+using CardiologiaHGSM.Domain.Common;
 
 namespace CardiologiaHGSM.Domain.Pacientes;
 
@@ -180,6 +181,9 @@ public class Paciente
         if (valor.Length > MaxLongitudNombre)
             return PacienteErrors.NombreMuyLargo;
 
+        if (!NombrePersona.EsValido(valor))
+            return PacienteErrors.NombreFormatoInvalido;
+
         return null;
     }
 
@@ -191,6 +195,9 @@ public class Paciente
 
         if (valor.Length > MaxLongitudApellido)
             return PacienteErrors.ApellidoMuyLargo;
+
+        if (!NombrePersona.EsValido(valor))
+            return PacienteErrors.ApellidoFormatoInvalido;
 
         return null;
     }

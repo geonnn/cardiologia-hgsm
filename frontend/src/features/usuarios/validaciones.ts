@@ -3,6 +3,7 @@ export const MAX_LONGITUD_NOMBRE = 50
 export const MAX_LONGITUD_APELLIDO = 50
 export const MIN_LONGITUD_PASSWORD = 6
 export const MAX_LONGITUD_PASSWORD = 12
+import { MENSAJE_NOMBRE_INVALIDO, REGEX_NOMBRE_PERSONA } from '@/lib/validaciones'
 
 /** Formato usuario@dominio.ext (sin espacios). */
 const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -46,10 +47,12 @@ export function validarNuevoUsuario(datos: DatosNuevoUsuario): ErroresNuevoUsuar
 
   if (!nombre) errores.nombre = 'Ingresá el nombre.'
   else if (nombre.length > MAX_LONGITUD_NOMBRE) errores.nombre = `El nombre no puede superar los ${MAX_LONGITUD_NOMBRE} caracteres.`
+  else if (!REGEX_NOMBRE_PERSONA.test(nombre)) errores.nombre = MENSAJE_NOMBRE_INVALIDO
 
   if (!apellido) errores.apellido = 'Ingresá el apellido.'
   else if (apellido.length > MAX_LONGITUD_APELLIDO)
     errores.apellido = `El apellido no puede superar los ${MAX_LONGITUD_APELLIDO} caracteres.`
+  else if (!REGEX_NOMBRE_PERSONA.test(apellido)) errores.apellido = MENSAJE_NOMBRE_INVALIDO
 
   if (!email) errores.email = 'Ingresá el correo electrónico.'
   else if (!FORMATO_EMAIL.test(email)) errores.email = 'Ingresá un correo válido, por ejemplo usuario@dominio.com.'

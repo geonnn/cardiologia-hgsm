@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using CardiologiaHGSM.Domain.Common;
 
 namespace CardiologiaHGSM.Domain.Usuarios;
 
@@ -64,12 +65,16 @@ public class Usuario : IdentityUser<Guid>
             errores.Add(UsuarioErrors.NombreRequerido);
         else if (nombreLimpio.Length > MaxLongitudNombre)
             errores.Add(UsuarioErrors.NombreMuyLargo);
+        else if (!NombrePersona.EsValido(nombreLimpio))
+            errores.Add(UsuarioErrors.NombreFormatoInvalido);
 
         var apellidoLimpio = apellido?.Trim() ?? string.Empty;
         if (string.IsNullOrEmpty(apellidoLimpio))
             errores.Add(UsuarioErrors.ApellidoRequerido);
         else if (apellidoLimpio.Length > MaxLongitudApellido)
             errores.Add(UsuarioErrors.ApellidoMuyLargo);
+        else if (!NombrePersona.EsValido(apellidoLimpio))
+            errores.Add(UsuarioErrors.ApellidoFormatoInvalido);
 
         return errores;
     }

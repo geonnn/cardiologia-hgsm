@@ -10,9 +10,17 @@ public static class ContactoErrors
         code: "Contacto.NombreMuyLargo",
         description: $"El nombre del contacto no puede superar los {Contacto.MaxLongitudNombre} caracteres.");
 
+    public static readonly Error NombreFormatoInvalido = Error.Validation(
+        code: "Contacto.NombreFormatoInvalido",
+        description: "El nombre del contacto solo puede contener letras, espacios, apóstrofes y guiones.");
+
     public static readonly Error ApellidoMuyLargo = Error.Validation(
         code: "Contacto.ApellidoMuyLargo",
         description: $"El apellido del contacto no puede superar los {Contacto.MaxLongitudApellido} caracteres.");
+
+    public static readonly Error ApellidoFormatoInvalido = Error.Validation(
+        code: "Contacto.ApellidoFormatoInvalido",
+        description: "El apellido del contacto solo puede contener letras, espacios, apóstrofes y guiones.");
 
     public static readonly Error TelefonoRequerido = Error.Validation(
         code: "Contacto.TelefonoRequerido",
