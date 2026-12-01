@@ -5,6 +5,7 @@ using CardiologiaHGSM.Infrastructure.Identity;
 using CardiologiaHGSM.WebApi.Common;
 using CardiologiaHGSM.WebApi.Cli;
 using CardiologiaHGSM.WebApi.Health;
+using CardiologiaHGSM.WebApi.Middleware;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(CliCommands.StripFromArgs(args));
@@ -19,15 +20,22 @@ builder.Services.AddControllers()
         ));
 
 builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    
     options.SerializerOptions.Converters.Add(
-        new JsonStringEnumConverter()
-    ));
+        new JsonStringEnumConverter());
+        
+    options.SerializerOptions.NumberHandling = 
+        JsonNumberHandling.Strict;
+});
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
 builder.Services.AddAutenticacion();
 builder.Services.AddCorsConfigurable(builder.Configuration);
 builder.Services.AddApiHealthChecks();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ConcurrencyExceptionHandler>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
@@ -38,6 +46,8 @@ var app = builder.Build();
 await app.Services.SeedIdentidadAsync();
 if (await app.TryRunCliCommandsAsync(args))
     return;
+
+app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

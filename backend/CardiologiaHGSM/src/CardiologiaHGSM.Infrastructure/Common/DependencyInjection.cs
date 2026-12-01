@@ -15,6 +15,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using CardiologiaHGSM.Application.Internaciones;
 
 namespace CardiologiaHGSM.Infrastructure.Common;
 
@@ -52,6 +53,10 @@ public static class DependencyInjection
         services.AddScoped<ICatalogoRepository<MedicoDeCabecera, Guid>, MedicoDeCabeceraRepository>();
 
         services.AddIdentidad(configuration);
+        services.AddScoped<IInternacionRepository, InternacionRepository>();
+        services.AddScoped<IEvolucionRepository, EvolucionRepository>();
+        services.AddScoped<ITratamientoRepository, TratamientoRepository>();
+        services.AddScoped<IPendienteRepository, PendienteRepository>();
 
         return services;
     }
