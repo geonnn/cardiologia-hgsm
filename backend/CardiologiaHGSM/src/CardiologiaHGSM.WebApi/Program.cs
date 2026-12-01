@@ -42,10 +42,11 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// roles del sistema + administrador inicial (Seed:Admin)
-await app.Services.SeedIdentidadAsync();
 if (await app.TryRunCliCommandsAsync(args))
     return;
+
+// roles del sistema + administrador inicial (Seed:Admin)
+await app.Services.SeedIdentidadAsync();
 
 app.UseExceptionHandler();
 

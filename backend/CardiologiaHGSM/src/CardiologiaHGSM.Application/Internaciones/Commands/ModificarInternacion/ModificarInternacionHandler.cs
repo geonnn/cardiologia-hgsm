@@ -149,7 +149,10 @@ public class ModificarInternacionHandler(
 
         if (camaAislamientoNuevaId != camaAislamientoActualId)
         {
-            var liberarAnteriorResult = await LiberarCamaAislamientoAsync(internacion, ct);
+            var liberarAnteriorResult = await LiberarCamaAislamientoAsync(
+                internacion,
+                ct,
+                limpiarTextoAislamiento: camaAislamientoNueva is null);
             if (liberarAnteriorResult.IsError)
                 return liberarAnteriorResult.Errors;
 
@@ -158,11 +161,11 @@ public class ModificarInternacionHandler(
                 var bloquearResult = camaAislamientoNueva.BloquearPorAislamiento();
                 if (bloquearResult.IsError)
                     return bloquearResult.Errors;
-            }
 
-            var cambiarAislamientoResult = internacion.CambiarCamaAislamiento(camaAislamientoNuevaId);
-            if (cambiarAislamientoResult.IsError)
-                return cambiarAislamientoResult.Errors;
+                var cambiarAislamientoResult = internacion.CambiarCamaAislamiento(camaAislamientoNuevaId);
+                if (cambiarAislamientoResult.IsError)
+                    return cambiarAislamientoResult.Errors;
+            }
         }
 
         await unitOfWork.SaveChangesAsync(ct);
@@ -171,10 +174,13 @@ public class ModificarInternacionHandler(
     }
 
     /// <summary>
-    /// Desbloquea la cama que la internación tiene bloqueada por aislamiento (si tiene)
-    /// y la desvincula de la internación.
+    /// Desbloquea la cama que la internación tiene bloqueada por aislamiento (si tiene),
+    /// la desvincula de la internación y (por defecto) limpia también el texto de aislamiento.
     /// </summary>
-    private async Task<ErrorOr<Success>> LiberarCamaAislamientoAsync(Internacion internacion, CancellationToken ct)
+    private async Task<ErrorOr<Success>> LiberarCamaAislamientoAsync(
+        Internacion internacion,
+        CancellationToken ct,
+        bool limpiarTextoAislamiento = true)
     {
         if (internacion.CamaAislamientoId is not { } camaAislamientoId)
             return Result.Success;
@@ -189,6 +195,8 @@ public class ModificarInternacionHandler(
                 return desbloquearResult.Errors;
         }
 
-        return internacion.CambiarCamaAislamiento(null);
+        return limpiarTextoAislamiento
+            ? internacion.LimpiarAislamiento()
+            : internacion.CambiarCamaAislamiento(null);
     }
 }

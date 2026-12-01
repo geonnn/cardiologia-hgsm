@@ -33,7 +33,16 @@ export type PaginatedListOfEstudioDto = Schemas['PaginatedListOfEstudioDto']
 
 // ---- Camas ----
 
-export type CamaDto = Omit<Schemas['CamaDto'], 'sector'> & { sector: Manejo }
+export type BloqueoAislamientoCamaDto = Omit<
+  Schemas['BloqueoAislamientoCamaDto'],
+  'sectorCamaOrigen'
+> & {
+  sectorCamaOrigen: Manejo
+}
+export type CamaDto = Omit<Schemas['CamaDto'], 'sector' | 'bloqueadaPor'> & {
+  sector: Manejo
+  bloqueadaPor: BloqueoAislamientoCamaDto | null
+}
 export type OcupanteCamaDto = Schemas['OcupanteCamaDto']
 export type CrearCamaRequest = Schemas['CrearCamaRequest']
 

@@ -7,6 +7,7 @@ import {
   PencilIcon,
   PhoneIcon,
   PlusIcon,
+  ShieldAlertIcon,
   StethoscopeIcon,
   Trash2Icon,
   UserIcon,
@@ -242,6 +243,18 @@ export function DetallePacientePage() {
                     <span>
                       Internado en {internacionActiva.cama.sector} #
                       {internacionActiva.cama.numeroCama}
+                    </span>
+                  </Badge>
+                )}
+                {internacionActiva?.camaAislamiento && (
+                  <Badge
+                    variant="secondary"
+                    className="inline-flex items-center gap-1 border border-amber-300 bg-estado-aislamiento font-semibold text-estado-aislamiento-ink"
+                  >
+                    <ShieldAlertIcon className="size-3.5" />
+                    <span>
+                      Bloquea {internacionActiva.camaAislamiento.sector} #
+                      {internacionActiva.camaAislamiento.numeroCama}
                     </span>
                   </Badge>
                 )}

@@ -237,14 +237,16 @@ namespace CardiologiaHGSM.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CamaAislamientoId");
-
                     b.HasIndex("CamaId");
 
                     b.HasIndex("ObraSocialId");
 
                     b.HasIndex("PacienteId", "FechaInternacion")
                         .IsUnique();
+
+                    b.HasIndex(new[] { "CamaAislamientoId" }, "IX_Internaciones_CamaAislamientoId_Activa")
+                        .IsUnique()
+                        .HasFilter("\"FechaFin\" IS NULL AND \"CamaAislamientoId\" IS NOT NULL");
 
                     b.HasIndex(new[] { "PacienteId" }, "IX_Internaciones_PacienteId_Activa")
                         .IsUnique()

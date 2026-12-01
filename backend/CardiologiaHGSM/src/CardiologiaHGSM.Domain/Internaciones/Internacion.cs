@@ -136,6 +136,16 @@ public class Internacion
         return Result.Success;
     }
 
+    public ErrorOr<Success> LimpiarAislamiento()
+    {
+        if (!this.EstaActiva)
+            return InternacionErrors.YaFinalizada;
+
+        this.CamaAislamientoId = null;
+        this.Aislamiento = null;
+        return Result.Success;
+    }
+
     public ErrorOr<Success> DarAlta(
         CondicionAlta condicionAlta,
         DateTimeOffset fechaFin,

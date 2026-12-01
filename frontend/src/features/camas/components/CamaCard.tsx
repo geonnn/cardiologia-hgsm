@@ -61,6 +61,18 @@ export function CamaCard({ cama, onAbrirFicha, onIniciarInternacion, onAccion }:
 
       {paciente ? (
         <PacienteResumen paciente={paciente} />
+      ) : estado === 'aislamiento' && cama.bloqueadaPor ? (
+        <div className="mt-auto grid gap-0.5 text-[15px]">
+          <p className="font-semibold">
+            {cama.bloqueadaPor.aislamiento
+              ? `Bloqueada (${cama.bloqueadaPor.aislamiento})`
+              : config.nota}
+          </p>
+          <p className="text-sm opacity-90">
+            Por {cama.bloqueadaPor.nombreCompleto} · {cama.bloqueadaPor.sectorCamaOrigen} #
+            {cama.bloqueadaPor.numeroCamaOrigen}
+          </p>
+        </div>
       ) : (
         <p className="mt-auto text-[15px]">{config.nota}</p>
       )}
