@@ -10,6 +10,10 @@ public static class UsuarioErrors
         code: "Usuario.NombreMuyLargo",
         description: $"El nombre no puede superar los {Usuario.MaxLongitudNombre} caracteres.");
 
+    public static readonly Error NombreFormatoInvalido = Error.Validation(
+        code: "Usuario.NombreFormatoInvalido",
+        description: "El nombre solo puede contener letras, espacios, apóstrofes y guiones.");
+
     public static readonly Error ApellidoRequerido = Error.Validation(
         code: "Usuario.ApellidoRequerido",
         description: "El apellido es obligatorio.");
@@ -17,6 +21,10 @@ public static class UsuarioErrors
     public static readonly Error ApellidoMuyLargo = Error.Validation(
         code: "Usuario.ApellidoMuyLargo",
         description: $"El apellido no puede superar los {Usuario.MaxLongitudApellido} caracteres.");
+
+    public static readonly Error ApellidoFormatoInvalido = Error.Validation(
+        code: "Usuario.ApellidoFormatoInvalido",
+        description: "El apellido solo puede contener letras, espacios, apóstrofes y guiones.");
 
     public static readonly Error EmailRequerido = Error.Validation(
         code: "Usuario.EmailRequerido",

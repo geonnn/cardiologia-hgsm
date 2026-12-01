@@ -9,6 +9,10 @@ public static class PacienteErrors
     public static readonly Error NombreMuyLargo = Error.Validation(
         code: "Paciente.NombreMuyLargo",
         description: $"El nombre del paciente no puede superar los {Paciente.MaxLongitudNombre} caracteres.");
+    
+    public static readonly Error NombreFormatoInvalido = Error.Validation(
+        code: "Paciente.NombreFormatoInvalido",
+        description: "El nombre del paciente solo puede contener letras, espacios, apóstrofes y guiones.");
 
     public static readonly Error ApellidoRequerido = Error.Validation(
         code: "Paciente.ApellidoRequerido",
@@ -17,6 +21,10 @@ public static class PacienteErrors
     public static readonly Error ApellidoMuyLargo = Error.Validation(
         code: "Paciente.ApellidoMuyLargo",
         description: $"El apellido del paciente no puede superar los {Paciente.MaxLongitudApellido} caracteres.");
+
+    public static readonly Error ApellidoFormatoInvalido = Error.Validation(
+        code: "Paciente.ApellidoFormatoInvalido",
+        description: "El apellido del paciente solo puede contener letras, espacios, apóstrofes y guiones.");
 
     public static readonly Error FechaNacimientoFutura = Error.Validation(
         code: "Paciente.FechaNacimientoFutura",
