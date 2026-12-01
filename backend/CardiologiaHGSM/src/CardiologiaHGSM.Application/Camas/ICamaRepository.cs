@@ -20,4 +20,7 @@ public interface ICamaRepository : IRepositoryBase<Cama, Guid>
     Task<CamaConInternacion?> GetConInternacionActivaAsync(Guid id, CancellationToken ct = default);
 }
 
-public sealed record CamaConInternacion(Cama Cama, Internacion? InternacionActiva);
+public sealed record CamaConInternacion(
+    Cama Cama,
+    Internacion? InternacionActiva,
+    Internacion? InternacionBloqueante = null);

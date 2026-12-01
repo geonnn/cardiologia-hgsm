@@ -8,17 +8,19 @@ public sealed record CamaDto(
     int NumeroCama,
     Manejo Sector,
     EstadoCamaTipo Estado,
-    OcupanteCamaDto? Ocupante)
+    OcupanteCamaDto? Ocupante,
+    BloqueoAislamientoCamaDto? BloqueadaPor)
 {
     public static CamaDto FromEntity(CamaConInternacion item, DateOnly hoy)
     {
-        var (cama, internacion) = item;
+        var (cama, internacionActiva, internacionBloqueante) = item;
 
         return new CamaDto(
             cama.Id,
             cama.NumeroCama,
             cama.Sector,
             cama.EstadoCama.Tipo,
-            internacion is null ? null : OcupanteCamaDto.FromEntity(internacion, hoy));
+            internacionActiva is null ? null : OcupanteCamaDto.FromEntity(internacionActiva, hoy),
+            internacionBloqueante is null ? null : BloqueoAislamientoCamaDto.FromEntity(internacionBloqueante));
     }
 }
