@@ -1,4 +1,5 @@
 using CardiologiaHGSM.Application.Common.Interfaces;
+using CardiologiaHGSM.Application.Internaciones;
 using CardiologiaHGSM.Domain.Camas;
 using ErrorOr;
 
@@ -6,6 +7,7 @@ namespace CardiologiaHGSM.Application.Camas.Commands.CambiarEstadoCama;
 
 public class CambiarEstadoCamaHandler(
     ICamaRepository camaRepository,
+    IInternacionRepository internacionRepository,
     IUnitOfWork unitOfWork
 ) : ICommandHandler<CambiarEstadoCamaCommand>
 {
@@ -26,6 +28,19 @@ public class CambiarEstadoCamaHandler(
 
         if (result.IsError)
             return result.Errors;
+
+        if (command.Accion == AccionEstadoCama.Desbloquear)
+        {
+            var internacionesBloqueantes = await internacionRepository
+                .ListarActivasPorCamaAislamientoAsync(cama.Id, ct);
+
+            foreach (var internacion in internacionesBloqueantes)
+            {
+                var limpiarResult = internacion.LimpiarAislamiento();
+                if (limpiarResult.IsError)
+                    return limpiarResult.Errors;
+            }
+        }
 
         await unitOfWork.SaveChangesAsync(ct);
         return Result.Success;
