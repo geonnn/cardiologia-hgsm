@@ -9,12 +9,14 @@ import {
   LogOutIcon,
   PlusIcon,
   StethoscopeIcon,
+  UserCogIcon,
   UsersIcon,
   type LucideIcon,
 } from 'lucide-react'
 import { NavLink } from 'react-router'
-import { toast } from 'sonner'
 import logoImg from '@/assets/logo-icono.png'
+import { cerrarSesion } from '@/features/auth/api/authApi'
+import { esAdministrador, useSesion } from '@/lib/sesion'
 import { cn } from '@/lib/utils'
 
 interface AppSidebarProps {
@@ -40,8 +42,26 @@ const NAV_CATALOGOS: ReadonlyArray<NavItem> = [
   { to: '/factores-de-riesgo', label: 'Factores de Riesgo', icon: HeartPulseIcon },
 ]
 
+/** Navegación del administrador: sólo la gestión de usuarios. */
+const NAV_ADMINISTRADOR: ReadonlyArray<NavItem> = [
+  { to: '/usuarios', label: 'Usuarios', icon: UserCogIcon },
+]
+
 /** Barra lateral de navegación principal (colapsable a riel de íconos en desktop y drawer en mobile). */
 export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
+  const usuario = useSesion()?.usuario
+  // El administrador sólo ve la gestión de usuarios; el resto del personal, las funciones asistenciales
+  const admin = esAdministrador(usuario)
+
+  // RF-04: al borrarse la sesión, RequireAuth redirige al login
+  const salir = async () => {
+    try {
+      await cerrarSesion()
+    } catch {
+      // La sesión local ya se borró; si la API no respondió, igual se sale
+    }
+  }
+
   return (
     <aside
       aria-label="Navegación principal"
@@ -88,24 +108,26 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
       </div>
 
       {/* Acción principal global: Nueva internación */}
-      <div className={cn('px-3 pt-4 pb-1', !open && 'md:px-2')}>
-        <NavLink
-          to="/internaciones/nueva"
-          onClick={onNavigate}
-          title={!open ? 'Nueva internación' : undefined}
-          aria-label="Nueva internación"
-          className={({ isActive }) =>
-            cn(
-              'flex h-10 items-center justify-center gap-2 rounded-lg bg-white px-3.5 text-sm font-bold text-primary shadow-xs transition-colors hover:bg-white/90 focus-visible:ring-3 focus-visible:ring-white/60 focus-visible:outline-none',
-              !open && 'md:mx-auto md:size-10 md:px-0',
-              isActive && 'ring-2 ring-white/50 ring-offset-2 ring-offset-primary',
-            )
-          }
-        >
-          <PlusIcon className="size-4 shrink-0" strokeWidth={2.75} />
-          <span className={cn('truncate', !open && 'md:hidden')}>Nueva internación</span>
-        </NavLink>
-      </div>
+      {!admin && (
+        <div className={cn('px-3 pt-4 pb-1', !open && 'md:px-2')}>
+          <NavLink
+            to="/internaciones/nueva"
+            onClick={onNavigate}
+            title={!open ? 'Nueva internación' : undefined}
+            aria-label="Nueva internación"
+            className={({ isActive }) =>
+              cn(
+                'flex h-10 items-center justify-center gap-2 rounded-lg bg-white px-3.5 text-sm font-bold text-primary shadow-xs transition-colors hover:bg-white/90 focus-visible:ring-3 focus-visible:ring-white/60 focus-visible:outline-none',
+                !open && 'md:mx-auto md:size-10 md:px-0',
+                isActive && 'ring-2 ring-white/50 ring-offset-2 ring-offset-primary',
+              )
+            }
+          >
+            <PlusIcon className="size-4 shrink-0" strokeWidth={2.75} />
+            <span className={cn('truncate', !open && 'md:hidden')}>Nueva internación</span>
+          </NavLink>
+        </div>
+      )}
 
       {/* Navegación principal */}
       <nav
@@ -114,18 +136,26 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
           !open && 'md:px-2',
         )}
       >
-        {NAV_PRINCIPAL.map((item) => (
-          <SidebarLink key={item.to} item={item} open={open} onNavigate={onNavigate} />
-        ))}
+        {admin ? (
+          NAV_ADMINISTRADOR.map((item) => (
+            <SidebarLink key={item.to} item={item} open={open} onNavigate={onNavigate} />
+          ))
+        ) : (
+          <>
+            {NAV_PRINCIPAL.map((item) => (
+              <SidebarLink key={item.to} item={item} open={open} onNavigate={onNavigate} />
+            ))}
 
-        {/* mt-auto empuja los catálogos al fondo de la barra */}
-        <div role="group" aria-label="Catálogos" className="mt-auto flex flex-col gap-0.5 pt-6">
-          {/* Línea divisoria entre las vistas principales y los catálogos */}
-          <div aria-hidden="true" className="mx-2 mb-1.5 border-t border-white/15" />
-          {NAV_CATALOGOS.map((item) => (
-            <SidebarLink key={item.to} item={item} open={open} onNavigate={onNavigate} secundario />
-          ))}
-        </div>
+            {/* mt-auto empuja los catálogos al fondo de la barra */}
+            <div role="group" aria-label="Catálogos" className="mt-auto flex flex-col gap-0.5 pt-6">
+              {/* Línea divisoria entre las vistas principales y los catálogos */}
+              <div aria-hidden="true" className="mx-2 mb-1.5 border-t border-white/15" />
+              {NAV_CATALOGOS.map((item) => (
+                <SidebarLink key={item.to} item={item} open={open} onNavigate={onNavigate} secundario />
+              ))}
+            </div>
+          </>
+        )}
       </nav>
 
       {/* Pie del Sidebar */}
@@ -136,14 +166,16 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
         )}
       >
         <div className={cn('min-w-0', !open && 'md:hidden')}>
-          <p className="truncate text-sm font-semibold text-white">Personal de Guardia</p>
-          <p className="truncate text-xs text-primary-foreground/75">Servicio Cardiología</p>
+          <p className="truncate text-sm font-semibold text-white">
+            {usuario ? `${usuario.nombre} ${usuario.apellido}` : 'Personal de Guardia'}
+          </p>
+          <p className="truncate text-xs text-primary-foreground/75">{usuario?.email ?? 'Servicio Cardiología'}</p>
         </div>
         <button
           type="button"
           title="Cerrar sesión"
           aria-label="Cerrar sesión"
-          onClick={() => toast('Cierre de sesión disponible al integrar autenticación')}
+          onClick={salir}
           className="grid size-9 shrink-0 place-items-center rounded-md border border-white/15 text-primary-foreground/85 transition-colors hover:border-transparent hover:bg-brand hover:text-brand-foreground"
         >
           <LogOutIcon className="size-4" />

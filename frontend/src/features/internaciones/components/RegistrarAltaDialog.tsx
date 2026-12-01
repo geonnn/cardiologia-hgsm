@@ -29,6 +29,8 @@ interface RegistrarAltaDialogProps {
   open: boolean
   pacienteNombre: string
   camaDescripcion: string
+  /** Cama que la internación tiene bloqueada por aislamiento, si hay (ej. "UCO #5"). */
+  camaAislamientoDescripcion?: string
   fechaIngresoIso?: string
   onOpenChange: (open: boolean) => void
   onConfirmar: (payload: RegistrarAltaPayload) => Promise<unknown>
@@ -39,6 +41,7 @@ export function RegistrarAltaDialog({
   open,
   pacienteNombre,
   camaDescripcion,
+  camaAislamientoDescripcion,
   fechaIngresoIso,
   onOpenChange,
   onConfirmar,
@@ -58,6 +61,7 @@ export function RegistrarAltaDialog({
 
         <RegistrarAltaForm
           camaDescripcion={camaDescripcion}
+          camaAislamientoDescripcion={camaAislamientoDescripcion}
           fechaIngresoIso={fechaIngresoIso}
           onSubmit={async (payload) => {
             await onConfirmar(payload)
@@ -71,10 +75,12 @@ export function RegistrarAltaDialog({
 
 function RegistrarAltaForm({
   camaDescripcion,
+  camaAislamientoDescripcion,
   fechaIngresoIso,
   onSubmit,
 }: {
   camaDescripcion: string
+  camaAislamientoDescripcion?: string
   fechaIngresoIso?: string
   onSubmit: (payload: RegistrarAltaPayload) => Promise<void>
 }) {
@@ -165,8 +171,14 @@ function RegistrarAltaForm({
       <div className="flex items-start gap-2.5 rounded-lg border border-primary/20 bg-primary/5 px-3.5 py-2.5 text-xs text-primary">
         <InfoIcon className="mt-0.5 size-4 shrink-0" />
         <span>
-          Al confirmar el egreso, la cama <strong>{camaDescripcion}</strong> pasará automáticamente
-          a estado <strong>Disponible</strong> y la internación quedará cerrada.
+          Al confirmar el egreso, la cama <strong>{camaDescripcion}</strong>
+          {camaAislamientoDescripcion && (
+            <>
+              {' '}y la cama bloqueada por aislamiento <strong>{camaAislamientoDescripcion}</strong>
+            </>
+          )}{' '}
+          pasarán automáticamente a estado <strong>Disponible</strong> y la internación quedará
+          cerrada.
         </span>
       </div>
 

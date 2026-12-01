@@ -101,6 +101,16 @@ public class ModificarInternacionHandler(
                 var cambiarDestinoResult = internacionDestino.CambiarCama(camaOrigenId);
                 if (cambiarDestinoResult.IsError)
                     return cambiarDestinoResult.Errors;
+
+                // En un swap se liberan las camas bloqueadas por aislamiento de ambos pacientes:
+                // ya no quedan junto a la cama de cada uno. El personal las vuelve a asignar al modificar.
+                var liberarOrigenResult = await LiberarCamaAislamientoAsync(internacion, ct);
+                if (liberarOrigenResult.IsError)
+                    return liberarOrigenResult.Errors;
+
+                var liberarDestinoResult = await LiberarCamaAislamientoAsync(internacionDestino, ct);
+                if (liberarDestinoResult.IsError)
+                    return liberarDestinoResult.Errors;
             }
             else
             {
@@ -111,23 +121,82 @@ public class ModificarInternacionHandler(
             }
         }
 
-        // Bloqueo opcional de cama por aislamiento (RF-27)
-        if (command.CamaAislamientoId is { } camaAislamientoId)
+        // Cama bloqueada por aislamiento (RF-27).
+        // El comando trae el estado deseado: null = la internación no bloquea ninguna cama.
+        // Si cambió, se libera la cama anterior y se bloquea la nueva.
+        // (si hubo swap, la cama anterior ya se liberó más arriba y esto es null)
+        var camaAislamientoActualId = internacion.CamaAislamientoId;
+        var camaAislamientoNuevaId = command.CamaAislamientoId;
+
+        Cama? camaAislamientoNueva = null;
+        if (camaAislamientoNuevaId is { } nuevaId)
         {
-            if (camaAislamientoId == internacion.CamaId)
+            if (nuevaId == internacion.CamaId)
                 return InternacionErrors.CamaAislamientoIgualACamaAsignada;
 
-            var camaAislamiento = await camaRepository.GetByIdAsync(camaAislamientoId, ct);
-            if (camaAislamiento is null)
+            // internacion.CamaId ya refleja un posible pase de cama hecho más arriba
+            var camaAsignada = await camaRepository.GetByIdAsync(internacion.CamaId, ct);
+            if (camaAsignada is null)
                 return CamaErrors.NoEncontrada;
 
-            var bloquearResult = camaAislamiento.BloquearPorAislamiento();
-            if (bloquearResult.IsError)
-                return bloquearResult.Errors;
+            camaAislamientoNueva = await camaRepository.GetByIdAsync(nuevaId, ct);
+            if (camaAislamientoNueva is null)
+                return CamaErrors.NoEncontrada;
+
+            if (camaAislamientoNueva.Sector != camaAsignada.Sector)
+                return InternacionErrors.CamaAislamientoDeOtroSector;
+        }
+
+        if (camaAislamientoNuevaId != camaAislamientoActualId)
+        {
+            var liberarAnteriorResult = await LiberarCamaAislamientoAsync(
+                internacion,
+                ct,
+                limpiarTextoAislamiento: camaAislamientoNueva is null);
+            if (liberarAnteriorResult.IsError)
+                return liberarAnteriorResult.Errors;
+
+            if (camaAislamientoNueva is not null)
+            {
+                var bloquearResult = camaAislamientoNueva.BloquearPorAislamiento();
+                if (bloquearResult.IsError)
+                    return bloquearResult.Errors;
+
+                var cambiarAislamientoResult = internacion.CambiarCamaAislamiento(camaAislamientoNuevaId);
+                if (cambiarAislamientoResult.IsError)
+                    return cambiarAislamientoResult.Errors;
+            }
         }
 
         await unitOfWork.SaveChangesAsync(ct);
 
         return Result.Success;
+    }
+
+    /// <summary>
+    /// Desbloquea la cama que la internación tiene bloqueada por aislamiento (si tiene),
+    /// la desvincula de la internación y (por defecto) limpia también el texto de aislamiento.
+    /// </summary>
+    private async Task<ErrorOr<Success>> LiberarCamaAislamientoAsync(
+        Internacion internacion,
+        CancellationToken ct,
+        bool limpiarTextoAislamiento = true)
+    {
+        if (internacion.CamaAislamientoId is not { } camaAislamientoId)
+            return Result.Success;
+
+        var camaAislamiento = await camaRepository.GetByIdAsync(camaAislamientoId, ct);
+
+        // Si alguien ya la desbloqueó (o deshabilitó) a mano, no hay nada que liberar.
+        if (camaAislamiento?.EstadoCama.Tipo == EstadoCamaTipo.EnAislamiento)
+        {
+            var desbloquearResult = camaAislamiento.Desbloquear();
+            if (desbloquearResult.IsError)
+                return desbloquearResult.Errors;
+        }
+
+        return limpiarTextoAislamiento
+            ? internacion.LimpiarAislamiento()
+            : internacion.CambiarCamaAislamiento(null);
     }
 }

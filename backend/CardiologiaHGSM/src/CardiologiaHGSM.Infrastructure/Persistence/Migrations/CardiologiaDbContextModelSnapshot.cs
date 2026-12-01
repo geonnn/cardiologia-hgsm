@@ -189,6 +189,9 @@ namespace CardiologiaHGSM.Infrastructure.Persistence.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<Guid?>("CamaAislamientoId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("CamaId")
                         .HasColumnType("uuid");
 
@@ -240,6 +243,10 @@ namespace CardiologiaHGSM.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("PacienteId", "FechaInternacion")
                         .IsUnique();
+
+                    b.HasIndex(new[] { "CamaAislamientoId" }, "IX_Internaciones_CamaAislamientoId_Activa")
+                        .IsUnique()
+                        .HasFilter("\"FechaFin\" IS NULL AND \"CamaAislamientoId\" IS NOT NULL");
 
                     b.HasIndex(new[] { "PacienteId" }, "IX_Internaciones_PacienteId_Activa")
                         .IsUnique()
@@ -662,6 +669,11 @@ namespace CardiologiaHGSM.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("CardiologiaHGSM.Domain.Internaciones.Internacion", b =>
                 {
+                    b.HasOne("CardiologiaHGSM.Domain.Camas.Cama", "CamaAislamiento")
+                        .WithMany()
+                        .HasForeignKey("CamaAislamientoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("CardiologiaHGSM.Domain.Camas.Cama", "Cama")
                         .WithMany()
                         .HasForeignKey("CamaId")
@@ -680,6 +692,8 @@ namespace CardiologiaHGSM.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Cama");
+
+                    b.Navigation("CamaAislamiento");
 
                     b.Navigation("ObraSocial");
 

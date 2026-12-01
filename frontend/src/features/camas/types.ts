@@ -22,12 +22,23 @@ export interface PacienteInternado {
   diasInternado: number
 }
 
+/** Internación activa que mantiene bloqueada la cama por aislamiento (BloqueoAislamientoCamaDto). */
+export interface BloqueoAislamiento {
+  internacionId: string
+  pacienteId: string
+  nombreCompleto: string
+  numeroCamaOrigen: number
+  sectorCamaOrigen: Sector
+  aislamiento?: string
+}
+
 export interface Cama {
   id: string
   numero: number
   sector: Sector
   estado: EstadoCama
   paciente?: PacienteInternado
+  bloqueadaPor?: BloqueoAislamiento
 }
 
 export type FiltroEstado = EstadoCama | 'todos'

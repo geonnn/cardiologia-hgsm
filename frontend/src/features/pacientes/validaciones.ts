@@ -1,5 +1,6 @@
 import { hoyIso } from '@/lib/fechas'
 import type { ContactoInput } from './api/pacientesApi'
+import { MENSAJE_NOMBRE_INVALIDO, REGEX_NOMBRE_PERSONA } from '@/lib/validaciones'
 
 // Constantes alineadas 1:1 con CardiologiaHGSM.Domain (Paciente, Dni, Contacto, Estudio, MedicoDeCabecera).
 export const MAX_LONGITUD_NOMBRE = 50
@@ -52,12 +53,16 @@ export function validarDatosPaciente(datos: {
   if (!nombre) errores.nombre = 'El nombre es obligatorio.'
   else if (nombre.length > MAX_LONGITUD_NOMBRE) {
     errores.nombre = `Máximo ${MAX_LONGITUD_NOMBRE} caracteres.`
+  } else if (!REGEX_NOMBRE_PERSONA.test(nombre)) {
+    errores.nombre = MENSAJE_NOMBRE_INVALIDO
   }
 
   const apellido = datos.apellido.trim()
   if (!apellido) errores.apellido = 'El apellido es obligatorio.'
   else if (apellido.length > MAX_LONGITUD_APELLIDO) {
     errores.apellido = `Máximo ${MAX_LONGITUD_APELLIDO} caracteres.`
+  } else if (!REGEX_NOMBRE_PERSONA.test(apellido)) {
+    errores.apellido = MENSAJE_NOMBRE_INVALIDO
   }
 
   const dni = datos.dni.trim()
@@ -86,10 +91,15 @@ export function validarContacto(contacto: ContactoInput): ErroresContacto {
   if (!nombre) errores.nombre = 'El nombre del contacto es obligatorio.'
   else if (nombre.length > MAX_LONGITUD_NOMBRE) {
     errores.nombre = `Máximo ${MAX_LONGITUD_NOMBRE} caracteres.`
+  } else if (!REGEX_NOMBRE_PERSONA.test(nombre)) {
+    errores.nombre = MENSAJE_NOMBRE_INVALIDO
   }
 
-  if (contacto.apellido && contacto.apellido.trim().length > MAX_LONGITUD_APELLIDO) {
+  const apellidoContacto = contacto.apellido?.trim() ?? ''
+  if (apellidoContacto.length > MAX_LONGITUD_APELLIDO) {
     errores.apellido = `Máximo ${MAX_LONGITUD_APELLIDO} caracteres.`
+  } else if (apellidoContacto && !REGEX_NOMBRE_PERSONA.test(apellidoContacto)) {
+    errores.apellido = MENSAJE_NOMBRE_INVALIDO
   }
 
   const telefono = contacto.telefono.trim()

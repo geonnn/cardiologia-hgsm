@@ -1,4 +1,5 @@
 namespace CardiologiaHGSM.Domain.Pacientes;
+using CardiologiaHGSM.Domain.Common;
 
 public class Contacto
 {
@@ -84,15 +85,25 @@ public class Contacto
         if (valor.Length > MaxLongitudNombre)
             return ContactoErrors.NombreMuyLargo;
 
+        if (!NombrePersona.EsValido(valor))
+            return ContactoErrors.NombreFormatoInvalido;
+
         return null;
     }
 
     private static Error? ValidarApellido(string? apellido)
     {
         var valor = NormalizarOpcional(apellido);
-        return valor is not null && valor.Length > MaxLongitudApellido
-            ? ContactoErrors.ApellidoMuyLargo
-            : null;
+        if (valor is null)
+            return null;
+
+        if (valor.Length > MaxLongitudApellido)
+            return ContactoErrors.ApellidoMuyLargo;
+
+        if (!NombrePersona.EsValido(valor))
+            return ContactoErrors.ApellidoFormatoInvalido;
+
+        return null;
     }
 
     private static Error? ValidarTelefono(string? telefono)

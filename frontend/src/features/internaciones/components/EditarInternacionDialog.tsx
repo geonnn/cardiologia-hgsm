@@ -1,5 +1,16 @@
 import { useState, type FormEvent } from 'react'
+import { toast } from 'sonner'
 import { ArrowLeftRightIcon } from 'lucide-react'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -10,7 +21,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -31,6 +42,7 @@ import {
   listarCamasInternacionRequest,
   listarMotivosInternacionRequest,
   listarObrasSocialesRequest,
+  obtenerInternacionRequest,
   type CamaDto,
   type InternacionDetalle,
   type Manejo,
@@ -76,9 +88,15 @@ export function EditarInternacionDialog({
 
         <EditarInternacionForm
           internacion={internacion}
-          onSubmit={async (payload) => {
+          onSubmit={async (payload, seLiberaronCamasAisladas) => {
             await onGuardar(payload)
             onOpenChange(false)
+            if (seLiberaronCamasAisladas) {
+              toast.warning(
+                'Se liberaron las camas bloqueadas por aislamiento y se limpió el aislamiento de los pacientes afectados. Recordá volver a registrarlos desde la modificación de internación si siguen siendo necesarios.',
+                { duration: 10000 },
+              )
+            }
           }}
         />
       </DialogContent>
@@ -91,7 +109,7 @@ function EditarInternacionForm({
   onSubmit,
 }: {
   internacion: InternacionDetalle
-  onSubmit: (payload: ModificarInternacionPayload) => Promise<void>
+  onSubmit: (payload: ModificarInternacionPayload, seLiberaronCamasAisladas: boolean) => Promise<void>
 }) {
   const [ahoraStr] = useState(ahoraInputLocal)
 
@@ -111,7 +129,8 @@ function EditarInternacionForm({
     internacion.obraSocial ? String(internacion.obraSocial.id) : '',
   )
   const [aislamiento, setAislamiento] = useState(internacion.aislamiento ?? '')
-  const [camaAislamientoId, setCamaAislamientoId] = useState('')
+  // Parte de la cama que la internación ya tiene bloqueada: si se deja en "Ninguna", se libera
+  const [camaAislamientoId, setCamaAislamientoId] = useState(internacion.camaAislamiento?.id ?? '')
   const [enfermedadActual, setEnfermedadActual] = useState(internacion.enfermedadActual)
   const [parametrosAntropometria, setParametrosAntropometria] = useState(
     internacion.parametrosAntropometria ?? '',
@@ -128,8 +147,44 @@ function EditarInternacionForm({
   const camasOcupadasOtras = camas.filter(
     (c) => c.estado === 'Ocupada' && c.id !== internacion.cama.id,
   )
-  const camasParaAislamiento = camasDisponibles.filter((c) => c.id !== camaId)
+  // Solo se puede bloquear por aislamiento una cama del mismo sector que la asignada.
+  // La cama bloqueada actualmente no figura como disponible, así que se agrega aparte.
+  const sectorDeCama = (id: string) =>
+    camas.find((c) => c.id === id)?.sector ??
+    (id === internacion.cama.id ? internacion.cama.sector : undefined)
+  const sectorAsignado = sectorDeCama(camaId)
+  const camaAislamientoActual = internacion.camaAislamiento
+  const camasParaAislamiento = [
+    ...(camaAislamientoActual && camaAislamientoActual.sector === sectorAsignado
+      ? [camaAislamientoActual]
+      : []),
+    ...camasDisponibles.filter(
+      (c) =>
+        c.id !== camaId && c.id !== camaAislamientoActual?.id && c.sector === sectorAsignado,
+    ),
+  ]
   const camaDestinoSwap = camasOcupadasOtras.find((c) => c.id === camaId)
+
+  // En un swap se liberan las camas aisladas de ambos pacientes: se consulta la internación
+  // del otro paciente para saber si tiene una y pedir confirmación antes de guardar.
+  const internacionDestinoId = camaDestinoSwap?.ocupante?.internacionId ?? ''
+  const internacionDestinoQuery = useApiQuery<InternacionDetalle>(
+    obtenerInternacionRequest(internacionDestinoId),
+    { enabled: Boolean(internacionDestinoId) },
+  )
+  const camasAisladasALiberar = camaDestinoSwap
+    ? [
+        internacion.camaAislamiento && {
+          cama: internacion.camaAislamiento,
+          paciente: `${internacion.paciente.apellido}, ${internacion.paciente.nombre}`,
+        },
+        internacionDestinoQuery.data?.camaAislamiento && {
+          cama: internacionDestinoQuery.data.camaAislamiento,
+          paciente: `${internacionDestinoQuery.data.paciente.apellido}, ${internacionDestinoQuery.data.paciente.nombre}`,
+        },
+      ].filter((x) => Boolean(x))
+    : []
+  const [confirmarSwapAbierto, setConfirmarSwapAbierto] = useState(false)
 
   const obrasSociales = obrasSocialesQuery.data ?? []
   const obraSocialActualFueraDeLista =
@@ -139,7 +194,7 @@ function EditarInternacionForm({
 
   const catalogosError = camasQuery.error ?? motivosQuery.error ?? obrasSocialesQuery.error
 
-  const enviar = async (e: FormEvent<HTMLFormElement>) => {
+  const enviar = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (enviando) return
     setErrorServidor(null)
@@ -155,6 +210,16 @@ function EditarInternacionForm({
     setErrores(validacion)
     if (Object.keys(validacion).length > 0) return
 
+    // Swap con camas aisladas: confirmar antes de liberarlas
+    if (camasAisladasALiberar.length > 0) {
+      setConfirmarSwapAbierto(true)
+      return
+    }
+
+    void guardar()
+  }
+
+  const guardar = async () => {
     setEnviando(true)
     try {
       await onSubmit({
@@ -165,11 +230,12 @@ function EditarInternacionForm({
         motivoInternacionIds: motivoIds,
         obraSocialId: obraSocialId ? Number(obraSocialId) : null,
         aislamiento: aislamiento.trim() || null,
-        camaAislamientoId: camaAislamientoId || null,
+        // En un swap el backend libera las camas aisladas de ambos pacientes
+        camaAislamientoId: camaDestinoSwap ? null : camaAislamientoId || null,
         parametrosAntropometria: parametrosAntropometria.trim() || null,
         tratamientoPrevio: tratamientoPrevio.trim() || null,
         observaciones: observaciones.trim() || null,
-      })
+      }, camasAisladasALiberar.length > 0)
     } catch (err: unknown) {
       setErrorServidor(mensajeDeError(err))
     } finally {
@@ -201,7 +267,17 @@ function EditarInternacionForm({
                 value={camaId}
                 onValueChange={(nuevaCamaId) => {
                   setCamaId(nuevaCamaId)
-                  if (camaAislamientoId === nuevaCamaId) setCamaAislamientoId('')
+                  // La cama de aislamiento deja de valer si es la misma o quedó en otro sector
+                  const sectorAislamiento =
+                    camaAislamientoId === camaAislamientoActual?.id
+                      ? camaAislamientoActual.sector
+                      : sectorDeCama(camaAislamientoId)
+                  if (
+                    camaAislamientoId === nuevaCamaId ||
+                    (camaAislamientoId && sectorAislamiento !== sectorDeCama(nuevaCamaId))
+                  ) {
+                    setCamaAislamientoId('')
+                  }
                 }}
               >
                 <SelectTrigger
@@ -294,7 +370,8 @@ function EditarInternacionForm({
                 <strong>
                   {internacion.cama.sector} #{internacion.cama.numeroCama}
                 </strong>
-                .
+                . Las camas bloqueadas por aislamiento y el aislamiento de los pacientes que las
+                tenían se liberarán.
               </span>
             </div>
           )}
@@ -394,7 +471,8 @@ function EditarInternacionForm({
               Bloquear cama por aislamiento (opcional)
             </FieldLabel>
             <Select
-              value={camaAislamientoId || SIN_SELECCION}
+              value={camaDestinoSwap ? SIN_SELECCION : camaAislamientoId || SIN_SELECCION}
+              disabled={Boolean(camaDestinoSwap)}
               onValueChange={(v) => setCamaAislamientoId(v === SIN_SELECCION ? '' : v)}
             >
               <SelectTrigger
@@ -408,10 +486,22 @@ function EditarInternacionForm({
                 {camasParaAislamiento.map((c) => (
                   <SelectItem key={c.id} value={c.id}>
                     {c.sector} #{c.numeroCama}
+                    {c.id === camaAislamientoActual?.id && ' (actual)'}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
+            {camaDestinoSwap && (
+              <FieldDescription>
+                En un intercambio de camas no se puede elegir. Asignala de nuevo después del swap.
+              </FieldDescription>
+            )}
+            {!camaDestinoSwap && camaAislamientoActual && !camaAislamientoId && (
+              <FieldDescription>
+                Al guardar se desbloqueará la cama {camaAislamientoActual.sector} #
+                {camaAislamientoActual.numeroCama} y se limpiará el aislamiento de la internación.
+              </FieldDescription>
+            )}
             {errores.camaAislamientoId && <FieldError>{errores.camaAislamientoId}</FieldError>}
           </Field>
 
@@ -459,6 +549,55 @@ function EditarInternacionForm({
           {enviando ? 'Guardando…' : 'Guardar cambios'}
         </Button>
       </DialogFooter>
+
+      <AlertDialog open={confirmarSwapAbierto} onOpenChange={setConfirmarSwapAbierto}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-lg font-extrabold text-primary">
+              ¿Confirmar intercambio de camas?
+            </AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="grid gap-2">
+                <p>
+                  Al hacer el swap se van a liberar estas camas bloqueadas por aislamiento y se
+                  quitará el aislamiento de esas internaciones:
+                </p>
+                <ul className="list-disc pl-5">
+                  {camasAisladasALiberar.map((item) =>
+                    item ? (
+                      <li key={item.cama.id}>
+                        <strong>
+                          {item.cama.sector} #{item.cama.numeroCama}
+                        </strong>{' '}
+                        (de {item.paciente})
+                      </li>
+                    ) : null,
+                  )}
+                </ul>
+                <p>
+                  Después vas a poder volver a registrarlos desde la modificación de internación si
+                  sigue siendo necesario.
+                </p>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel size="lg" className="h-10 px-4">
+              Volver
+            </AlertDialogCancel>
+            <AlertDialogAction
+              size="lg"
+              className="h-10 px-4"
+              onClick={() => {
+                setConfirmarSwapAbierto(false)
+                void guardar()
+              }}
+            >
+              Confirmar swap
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </form>
   )
 }

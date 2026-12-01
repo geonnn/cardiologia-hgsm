@@ -3024,6 +3024,18 @@ export interface components {
             titulo: string;
             descripcion: string;
         };
+        BloqueoAislamientoCamaDto: {
+            /** Format: uuid */
+            internacionId: string;
+            /** Format: uuid */
+            pacienteId: string;
+            nombre: string;
+            apellido: string;
+            /** Format: int32 */
+            numeroCamaOrigen: number;
+            sectorCamaOrigen: components["schemas"]["Manejo"];
+            aislamiento: null | string;
+        };
         CamaDto: {
             /** Format: uuid */
             id: string;
@@ -3032,6 +3044,7 @@ export interface components {
             sector: components["schemas"]["Manejo"];
             estado: components["schemas"]["EstadoCamaTipo"];
             ocupante: null | components["schemas"]["OcupanteCamaDto"];
+            bloqueadaPor: null | components["schemas"]["BloqueoAislamientoCamaDto"];
         };
         CatalogoNombreRequest: {
             nombre: string;
@@ -3154,6 +3167,7 @@ export interface components {
             observaciones: null | string;
             paciente: components["schemas"]["InternacionPacienteDto"];
             cama: components["schemas"]["InternacionCamaDto"];
+            camaAislamiento: null | components["schemas"]["InternacionCamaDto"];
             obraSocial: null | components["schemas"]["ObraSocialDto"];
             motivosInternacion: components["schemas"]["MotivoInternacionDto"][];
         };

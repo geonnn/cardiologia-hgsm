@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
 using CardiologiaHGSM.Application.Common;
 using CardiologiaHGSM.Infrastructure.Common;
+using CardiologiaHGSM.Infrastructure.Identity;
+using CardiologiaHGSM.WebApi.Common;
 using CardiologiaHGSM.WebApi.Cli;
 using CardiologiaHGSM.WebApi.Health;
 using CardiologiaHGSM.WebApi.Middleware;
@@ -29,6 +31,8 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
+builder.Services.AddAutenticacion();
+builder.Services.AddCorsConfigurable(builder.Configuration);
 builder.Services.AddApiHealthChecks();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ConcurrencyExceptionHandler>();
@@ -41,17 +45,24 @@ var app = builder.Build();
 if (await app.TryRunCliCommandsAsync(args))
     return;
 
+// roles del sistema + administrador inicial (Seed:Admin)
+await app.Services.SeedIdentidadAsync();
+
 app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
+    app.MapOpenApi().AllowAnonymous();
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();
 
+app.UseCors();
+
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapApiHealthChecks();

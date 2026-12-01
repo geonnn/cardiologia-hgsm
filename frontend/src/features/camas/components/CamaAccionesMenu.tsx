@@ -22,6 +22,14 @@ interface CamaAccionesMenuProps {
 
 /** Botón ⋮ con las acciones válidas para el estado actual de la cama. */
 export function CamaAccionesMenu({ cama, open, onOpenChange, onAccion, triggerClassName }: CamaAccionesMenuProps) {
+  const acciones: ReadonlyArray<AccionCama> =
+    cama.estado === 'aislamiento' && cama.bloqueadaPor
+      ? [
+          { id: 'ver-internacion-bloqueo', label: 'Ver internación asociada' },
+          ...ACCIONES_POR_ESTADO[cama.estado],
+        ]
+      : ACCIONES_POR_ESTADO[cama.estado]
+
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
@@ -39,11 +47,17 @@ export function CamaAccionesMenu({ cama, open, onOpenChange, onAccion, triggerCl
           Cama {cama.numero} · {cama.sector}
         </DropdownMenuLabel>
         <DropdownMenuGroup>
-          {ACCIONES_POR_ESTADO[cama.estado].map((accion) => (
+          {acciones.map((accion) => (
             <DropdownMenuItem
               key={accion.id}
               variant={accion.tone === 'danger' ? 'destructive' : 'default'}
-              className="min-h-11 font-semibold"
+              // Resaltado visible al pasar el mouse o navegar con el teclado (el `accent` del tema casi no se distingue del fondo)
+              className={cn(
+                'min-h-11 cursor-pointer font-semibold transition-colors',
+                accion.tone === 'danger'
+                  ? 'hover:bg-destructive/10 focus:bg-destructive/10'
+                  : 'hover:bg-primary/10 hover:text-primary focus:bg-primary/10 focus:text-primary',
+              )}
               onSelect={() => onAccion(cama, accion)}
             >
               {accion.label}

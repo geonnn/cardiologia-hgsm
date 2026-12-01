@@ -42,10 +42,10 @@ export function ConfirmarEliminacionDialog({
     <AlertDialog open={open} onOpenChange={(next) => !eliminando && onOpenChange(next)}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-lg font-extrabold text-primary">
+                    <AlertDialogTitle className="text-lg font-extrabold wrap-anywhere text-primary">
             {titulo}
           </AlertDialogTitle>
-          <AlertDialogDescription>{descripcion}</AlertDialogDescription>
+          <AlertDialogDescription className="wrap-anywhere">{descripcion}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel size="lg" className="h-10 px-4" disabled={eliminando}>

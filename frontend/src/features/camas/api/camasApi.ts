@@ -41,6 +41,16 @@ const aCama = (dto: CamaDto): Cama => ({
         diasInternado: dto.ocupante.diasInternado,
       }
     : undefined,
+  bloqueadaPor: dto.bloqueadaPor
+    ? {
+        internacionId: dto.bloqueadaPor.internacionId,
+        pacienteId: dto.bloqueadaPor.pacienteId,
+        nombreCompleto: `${dto.bloqueadaPor.nombre} ${dto.bloqueadaPor.apellido}`,
+        numeroCamaOrigen: dto.bloqueadaPor.numeroCamaOrigen,
+        sectorCamaOrigen: dto.bloqueadaPor.sectorCamaOrigen,
+        aislamiento: dto.bloqueadaPor.aislamiento ?? undefined,
+      }
+    : undefined,
 })
 
 /** Convierte la respuesta de GET api/camas al modelo del front. */

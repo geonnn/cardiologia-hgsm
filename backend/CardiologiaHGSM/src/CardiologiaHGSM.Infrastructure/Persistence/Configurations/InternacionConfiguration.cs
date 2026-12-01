@@ -29,6 +29,12 @@ public class InternacionConfiguration : IEntityTypeConfiguration<Internacion>
             .IsUnique()
             .HasFilter("\"FechaFin\" IS NULL");
 
+        // A lo sumo una internación activa puede bloquear una misma cama por aislamiento;
+        // las internaciones finalizadas conservan CamaAislamientoId como registro histórico.
+        builder.HasIndex(i => i.CamaAislamientoId, "IX_Internaciones_CamaAislamientoId_Activa")
+            .IsUnique()
+            .HasFilter("\"FechaFin\" IS NULL AND \"CamaAislamientoId\" IS NOT NULL");
+
         // builder.HasIndex(i => i.CamaId, "IX_Internaciones_CamaId_Activa")
         //     .IsUnique()
         //     .HasFilter("\"FechaFin\" IS NULL");
@@ -44,6 +50,12 @@ public class InternacionConfiguration : IEntityTypeConfiguration<Internacion>
         builder.HasOne(i => i.Cama)
             .WithMany()
             .HasForeignKey(i => i.CamaId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Cama bloqueada por aislamiento (opcional). Restrict: no se puede eliminar una cama referenciada.
+        builder.HasOne(i => i.CamaAislamiento)
+            .WithMany()
+            .HasForeignKey(i => i.CamaAislamientoId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(i => i.ObraSocial)

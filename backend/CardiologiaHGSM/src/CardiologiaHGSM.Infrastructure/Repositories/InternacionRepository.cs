@@ -38,6 +38,13 @@ public class InternacionRepository(CardiologiaDbContext context)
     public Task<Internacion?> ObtenerActivaPorCamaAsync(Guid camaId, CancellationToken ct = default)
         => _dbSet.FirstOrDefaultAsync(i => i.CamaId == camaId && i.FechaFin == null, ct);
 
+    public async Task<IReadOnlyList<Internacion>> ListarActivasPorCamaAislamientoAsync(
+        Guid camaAislamientoId,
+        CancellationToken ct = default)
+        => await _dbSet
+            .Where(i => i.CamaAislamientoId == camaAislamientoId && i.FechaFin == null)
+            .ToListAsync(ct);
+
     public Task<Internacion?> ObtenerDetallePorIdAsync(Guid id, CancellationToken ct = default)
         => ConDetalleCompleto().FirstOrDefaultAsync(i => i.Id == id, ct);
 
@@ -84,6 +91,7 @@ public class InternacionRepository(CardiologiaDbContext context)
             .AsNoTracking()
             .Include(i => i.Paciente)
             .Include(i => i.Cama)
+            .Include(i => i.CamaAislamiento)
             .Include(i => i.ObraSocial)
             .Include(i => i.MotivosInternacion)
             .AsSplitQuery();
