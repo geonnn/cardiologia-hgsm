@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   BedDoubleIcon,
   Building2Icon,
@@ -15,6 +16,16 @@ import {
 } from 'lucide-react'
 import { NavLink } from 'react-router'
 import logoImg from '@/assets/logo-icono.png'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { cerrarSesion } from '@/features/auth/api/authApi'
 import { esAdministrador, useSesion } from '@/lib/sesion'
 import { cn } from '@/lib/utils'
@@ -52,18 +63,25 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
   const usuario = useSesion()?.usuario
   // El administrador sólo ve la gestión de usuarios; el resto del personal, las funciones asistenciales
   const admin = esAdministrador(usuario)
+  const [confirmarSalidaAbierto, setConfirmarSalidaAbierto] = useState(false)
+  const [cerrandoSesion, setCerrandoSesion] = useState(false)
 
   // RF-04: al borrarse la sesión, RequireAuth redirige al login
-  const salir = async () => {
+  const confirmarSalida = async () => {
+    setCerrandoSesion(true)
     try {
       await cerrarSesion()
     } catch {
       // La sesión local ya se borró; si la API no respondió, igual se sale
+    } finally {
+      setCerrandoSesion(false)
+      setConfirmarSalidaAbierto(false)
     }
   }
 
   return (
-    <aside
+    <>
+      <aside
       aria-label="Navegación principal"
       className={cn(
         'fixed inset-y-0 left-0 z-40 flex h-full w-64 shrink-0 flex-col bg-primary text-primary-foreground shadow-md select-none transition-[transform,width,opacity] duration-200 ease-out md:static md:translate-x-0 md:opacity-100',
@@ -175,13 +193,49 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
           type="button"
           title="Cerrar sesión"
           aria-label="Cerrar sesión"
-          onClick={salir}
+          onClick={() => setConfirmarSalidaAbierto(true)}
           className="grid size-9 shrink-0 place-items-center rounded-md border border-white/15 text-primary-foreground/85 transition-colors hover:border-transparent hover:bg-brand hover:text-brand-foreground"
         >
           <LogOutIcon className="size-4" />
         </button>
       </div>
     </aside>
+
+    <AlertDialog
+      open={confirmarSalidaAbierto}
+      onOpenChange={(abierto) => !cerrandoSesion && setConfirmarSalidaAbierto(abierto)}
+    >
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle className="text-lg font-extrabold text-primary">
+            ¿Cerrar sesión?
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            Se cerrará tu sesión actual{usuario?.email ? ` (${usuario.email})` : ''} y vas a tener
+            que volver a iniciar sesión para acceder al sistema.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel size="lg" className="h-10 px-4" disabled={cerrandoSesion}>
+            Cancelar
+          </AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            size="lg"
+            className="h-10 px-4"
+            disabled={cerrandoSesion}
+            onClick={(e) => {
+              // Radix cierra el diálogo al hacer clic: se cierra recién cuando responde la API
+              e.preventDefault()
+              void confirmarSalida()
+            }}
+          >
+            {cerrandoSesion ? 'Cerrando sesión…' : 'Cerrar sesión'}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+    </>
   )
 }
 
