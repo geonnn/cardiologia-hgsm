@@ -3352,6 +3352,19 @@ export interface components {
             hasPreviousPage?: boolean;
             hasNextPage?: boolean;
         };
+        PaginatedListOfPendienteActivoDto: {
+            items: components["schemas"]["PendienteActivoDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+            /** Format: int32 */
+            totalPages?: number;
+            hasPreviousPage?: boolean;
+            hasNextPage?: boolean;
+        };
         PaginatedListOfPendienteDto: {
             items: components["schemas"]["PendienteDto"][];
             /** Format: int32 */
@@ -3377,6 +3390,26 @@ export interface components {
             totalPages?: number;
             hasPreviousPage?: boolean;
             hasNextPage?: boolean;
+        };
+        PendienteActivoDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            internacionId: string;
+            /** Format: uuid */
+            pacienteId: string;
+            pacienteNombre: string;
+            pacienteApellido: string;
+            /** Format: int32 */
+            numeroCama: number;
+            sector: components["schemas"]["Manejo"];
+            titulo: string;
+            descripcion: string;
+            /** Format: date-time */
+            fechaCarga: string;
+            /** Format: date-time */
+            fechaResolucion: null | string;
+            estaRealizado: boolean;
         };
         PendienteDto: {
             /** Format: uuid */

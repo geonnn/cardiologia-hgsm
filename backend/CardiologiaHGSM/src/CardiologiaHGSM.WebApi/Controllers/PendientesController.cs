@@ -4,7 +4,9 @@ using CardiologiaHGSM.Application.Internaciones.Commands.AgregarPendiente;
 using CardiologiaHGSM.Application.Internaciones.Commands.DesmarcarRealizacionPendiente;
 using CardiologiaHGSM.Application.Internaciones.Commands.RegistrarRealizacionPendiente;
 using CardiologiaHGSM.Application.Internaciones.Dtos;
+using CardiologiaHGSM.Application.Internaciones.Queries.ListarPendientesActivos;
 using CardiologiaHGSM.Application.Internaciones.Queries.ListarPendientesPorInternacion;
+using CardiologiaHGSM.Domain.Enums;
 using CardiologiaHGSM.WebApi.Contracts.Pendientes;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,6 +15,28 @@ namespace CardiologiaHGSM.WebApi.Controllers;
 [Route("api/internaciones/{internacionId:guid}/pendientes")]
 public class PendientesController : ApiControllerBase
 {
+    // Listado global de pendientes de internaciones activas (tablero de inicio).
+    [HttpGet("/api/pendientes")]
+    [ProducesResponseType(typeof(PaginatedList<PendienteActivoDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ListarActivos(
+        [FromServices] IQueryHandler<ListarPendientesActivosQuery, PaginatedList<PendienteActivoDto>> handler,
+        CancellationToken ct,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        [FromQuery] Manejo? sector = null,
+        [FromQuery] bool? realizado = null,
+        [FromQuery] DateOnly? fechaDesde = null,
+        [FromQuery] DateOnly? fechaHasta = null,
+        [FromQuery] bool ascendente = false)
+    {
+        var query = new ListarPendientesActivosQuery(
+            page, pageSize, sector, realizado, fechaDesde, fechaHasta, ascendente);
+
+        var result = await handler.HandleAsync(query, ct);
+        return result.Match(Ok, Problem);
+    }
+
     // HU-33 / RF-45, 45.1, 45.2: listar, ordenar y filtrar pendientes de una internación.
     [HttpGet]
     [ProducesResponseType(typeof(PaginatedList<PendienteDto>), StatusCodes.Status200OK)]

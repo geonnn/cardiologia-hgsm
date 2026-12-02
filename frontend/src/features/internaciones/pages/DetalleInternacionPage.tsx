@@ -37,6 +37,16 @@ import { useInternacionDetalle } from '../hooks/useInternacionDetalle'
 
 type TabInternacion = 'resumen' | 'evoluciones' | 'tratamientos' | 'pendientes'
 
+const TABS_VALIDOS: ReadonlySet<TabInternacion> = new Set([
+  'resumen',
+  'evoluciones',
+  'tratamientos',
+  'pendientes',
+])
+
+const tabDesdeParam = (valor: string | null): TabInternacion =>
+  valor && TABS_VALIDOS.has(valor as TabInternacion) ? (valor as TabInternacion) : 'resumen'
+
 const MS_POR_DIA = 86_400_000
 
 const calcularDiasEntre = (inicioIso: string, finIsoOHoy: string) => {
@@ -56,9 +66,15 @@ export function DetalleInternacionPage() {
   const [searchParams] = useSearchParams()
   const [hoyStr] = useState(hoyIso)
 
-  const desdePacientes = searchParams.get('desde') === 'pacientes'
-  const rutaVolver = desdePacientes ? '/pacientes' : '/camas'
-  const textoVolver = desdePacientes ? 'Volver a pacientes' : 'Volver a camas'
+  const desde = searchParams.get('desde')
+  const rutaVolver =
+    desde === 'pacientes' ? '/pacientes' : desde === 'inicio' ? '/' : '/camas'
+  const textoVolver =
+    desde === 'pacientes'
+      ? 'Volver a pacientes'
+      : desde === 'inicio'
+        ? 'Volver al inicio'
+        : 'Volver a camas'
 
   const {
     internacion,
@@ -71,7 +87,9 @@ export function DetalleInternacionPage() {
     darAlta,
   } = useInternacionDetalle(id)
 
-  const [activeTab, setActiveTab] = useState<TabInternacion>('resumen')
+  const [activeTab, setActiveTab] = useState<TabInternacion>(() =>
+    tabDesdeParam(searchParams.get('tab')),
+  )
   const [editarAbierto, setEditarAbierto] = useState(false)
   const [altaAbierta, setAltaAbierta] = useState(false)
 
@@ -102,9 +120,11 @@ export function DetalleInternacionPage() {
               No se encontró la internación solicitada
             </EmptyTitle>
             <EmptyDescription>
-              {desdePacientes
+              {desde === 'pacientes'
                 ? 'Verificá el enlace o volvé al listado de pacientes.'
-                : 'Verificá el enlace o volvé al mapa de camas.'}
+                : desde === 'inicio'
+                  ? 'Verificá el enlace o volvé a la pantalla de inicio.'
+                  : 'Verificá el enlace o volvé al mapa de camas.'}
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
