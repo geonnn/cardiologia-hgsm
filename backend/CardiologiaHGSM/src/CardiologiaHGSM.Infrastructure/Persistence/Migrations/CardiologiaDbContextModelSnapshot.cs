@@ -33,6 +33,9 @@ namespace CardiologiaHGSM.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(30)")
                         .HasColumnName("Estado");
 
+                    b.Property<DateTimeOffset?>("FechaEliminacion")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("NumeroCama")
                         .HasColumnType("integer");
 
@@ -51,7 +54,8 @@ namespace CardiologiaHGSM.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("NumeroCama", "Sector")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"FechaEliminacion\" IS NULL");
 
                     b.ToTable("Camas");
                 });

@@ -89,7 +89,9 @@ internal sealed class DemoSeed(CardiologiaDbContext dbContext, ILogger<DemoSeed>
 
     private async Task<(Dictionary<(int Numero, Manejo Sector), Cama> Todas, List<Cama> Nuevas)> PrepararCamasAsync(CancellationToken ct)
     {
-        var camas = await dbContext.Camas.ToDictionaryAsync(cama => (cama.NumeroCama, cama.Sector), ct);
+        var camas = await dbContext.Camas
+            .Where(cama => cama.FechaEliminacion == null)
+            .ToDictionaryAsync(cama => (cama.NumeroCama, cama.Sector), ct);
         var nuevas = new List<Cama>();
         foreach (var clave in PlanDemo.Camas)
         {

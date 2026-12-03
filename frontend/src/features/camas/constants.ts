@@ -59,6 +59,7 @@ export const ACCIONES_POR_ESTADO: Record<EstadoCama, ReadonlyArray<AccionCama>> 
     { id: 'nueva-internacion', label: 'Nueva internación' },
     { id: 'bloquear', label: 'Bloquear por aislamiento', accionApi: 'bloquear', mensaje: 'bloqueada' }, // RF-27
     { id: 'deshabilitar', label: 'Deshabilitar cama', accionApi: 'deshabilitar', mensaje: 'deshabilitada' }, // RF-29
+    { id: 'eliminar', label: 'Eliminar cama', tone: 'danger' },
   ],
   ocupada: [
     { id: 'ver-internacion', label: 'Ver internación' },
@@ -66,5 +67,8 @@ export const ACCIONES_POR_ESTADO: Record<EstadoCama, ReadonlyArray<AccionCama>> 
     { id: 'fin-internacion', label: 'Registrar fin de internación' },
   ],
   aislamiento: [{ id: 'desbloquear', label: 'Desbloquear cama', accionApi: 'desbloquear', mensaje: 'desbloqueada' }], // RF-28
-  deshabilitada: [{ id: 'habilitar', label: 'Habilitar cama', accionApi: 'habilitar', mensaje: 'habilitada' }], // RF-30
+  deshabilitada: [
+    { id: 'habilitar', label: 'Habilitar cama', accionApi: 'habilitar', mensaje: 'habilitada' }, // RF-30
+    { id: 'eliminar', label: 'Eliminar cama', tone: 'danger' },
+  ],
 }

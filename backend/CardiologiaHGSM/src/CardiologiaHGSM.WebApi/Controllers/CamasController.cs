@@ -1,5 +1,6 @@
 using CardiologiaHGSM.Application.Camas.Commands.CambiarEstadoCama;
 using CardiologiaHGSM.Application.Camas.Commands.CrearCama;
+using CardiologiaHGSM.Application.Camas.Commands.EliminarCama;
 using CardiologiaHGSM.Application.Camas.Dtos;
 using CardiologiaHGSM.Application.Camas.Queries.ListarCamas;
 using CardiologiaHGSM.Application.Camas.Queries.ObtenerCamaPorId;
@@ -101,6 +102,19 @@ public class CamasController : ApiControllerBase
         [FromServices] ICommandHandler<CambiarEstadoCamaCommand> handler,
         CancellationToken ct)
         => CambiarEstado(id, AccionEstadoCama.Habilitar, handler, ct);
+
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Eliminar(
+        Guid id,
+        [FromServices] ICommandHandler<EliminarCamaCommand> handler,
+        CancellationToken ct)
+    {
+        var result = await handler.HandleAsync(new EliminarCamaCommand(id), ct);
+        return result.Match(_ => NoContent(), Problem);
+    }
 
     private async Task<IActionResult> CambiarEstado(
         Guid id,

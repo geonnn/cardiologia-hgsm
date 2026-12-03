@@ -45,4 +45,16 @@ public static class CamaErrors
     public static readonly Error NoEstaDeshabilitada = Error.Conflict(
         code: "Cama.NoEstaDeshabilitada",
         description: "Solo se puede habilitar una cama que se encuentre deshabilitada.");
+
+    public static readonly Error NoSePuedeEliminarOcupada = Error.Conflict(
+        code: "Cama.NoSePuedeEliminarOcupada",
+        description: "No se puede eliminar una cama que se encuentra ocupada.");
+
+    public static readonly Error NoSePuedeEliminarEnAislamiento = Error.Conflict(
+        code: "Cama.NoSePuedeEliminarEnAislamiento",
+        description: "No se puede eliminar una cama que se encuentra en aislamiento.");
+
+    public static readonly Error YaEliminada = Error.Conflict(
+        code: "Cama.YaEliminada",
+        description: "La cama ya se encuentra eliminada.");
 }

@@ -19,4 +19,6 @@ public sealed record DeshabilitadaState : IEstadoCama
         cama.EstadoCama = new DisponibleState();
         return Result.Success;
     }
+
+    public ErrorOr<Success> ValidarEliminacion() => Result.Success;
 }

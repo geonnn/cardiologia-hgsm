@@ -10,6 +10,7 @@ import { mensajeDeError } from '@/lib/api'
 import { CamaGrid } from '../components/CamaGrid'
 import { CamaGridSkeleton } from '../components/CamaGridSkeleton'
 import { DesbloquearCamaDialog } from '../components/DesbloquearCamaDialog'
+import { EliminarCamaDialog } from '../components/EliminarCamaDialog'
 import { EstadoFilter } from '../components/EstadoFilter'
 import { NuevaCamaDialog } from '../components/NuevaCamaDialog'
 import { OcupacionResumen } from '../components/OcupacionResumen'
@@ -35,12 +36,15 @@ export function CamasPage() {
     setFiltro,
     crearCama,
     cambiarEstado,
+    eliminarCama,
   } = useCamas()
   const [creandoCama, setCreandoCama] = useState(false)
   const [altaAbierta, setAltaAbierta] = useState(false)
   const [camaParaAlta, setCamaParaAlta] = useState<Cama>()
   const [desbloquearAbierto, setDesbloquearAbierto] = useState(false)
   const [camaParaDesbloquear, setCamaParaDesbloquear] = useState<Cama>()
+  const [eliminarAbierto, setEliminarAbierto] = useState(false)
+  const [camaParaEliminar, setCamaParaEliminar] = useState<Cama>()
 
   const camaAislamientoParaAlta = camaParaAlta?.paciente
     ? todas.find((c) => c.bloqueadaPor?.internacionId === camaParaAlta.paciente?.internacionId)
@@ -74,6 +78,16 @@ export function CamasPage() {
       toast.success(`Cama ${cama.numero} de ${cama.sector} desbloqueada`)
     } catch (e) {
       toast.error(mensajeDeError(e))
+    }
+  }
+
+  const confirmarEliminacion = async (cama: Cama) => {
+    try {
+      await eliminarCama(cama)
+      toast.success(`Cama ${cama.numero} de ${cama.sector} eliminada`)
+    } catch (e) {
+      toast.error(mensajeDeError(e))
+      recargar()
     }
   }
 
@@ -112,6 +126,11 @@ export function CamasPage() {
     if (accion.id === 'desbloquear') {
       setCamaParaDesbloquear(cama)
       setDesbloquearAbierto(true)
+      return
+    }
+    if (accion.id === 'eliminar') {
+      setCamaParaEliminar(cama)
+      setEliminarAbierto(true)
       return
     }
     if (!accion.accionApi) {
@@ -250,6 +269,13 @@ export function CamasPage() {
         onOpenChange={setDesbloquearAbierto}
         onConfirmar={confirmarDesbloqueo}
         onVerInternacion={(internacionId) => navigate(`/internaciones/${internacionId}`)}
+      />
+
+      <EliminarCamaDialog
+        open={eliminarAbierto}
+        cama={camaParaEliminar}
+        onOpenChange={setEliminarAbierto}
+        onConfirmar={confirmarEliminacion}
       />
     </>
   )

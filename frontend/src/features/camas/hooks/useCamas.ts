@@ -4,6 +4,7 @@ import {
   aCamas,
   cambiarEstadoCama,
   crearCama as crearCamaApi,
+  eliminarCama as eliminarCamaApi,
   listarCamasRequest,
   type AccionEstadoApi,
   type CamaDto,
@@ -61,6 +62,12 @@ export function useCamas() {
     recargar()
   }
 
+  /** Baja lógica de cama (solo Disponible o Deshabilitada). Si la API devuelve error, se propaga. */
+  const eliminarCama = async (cama: Cama) => {
+    await eliminarCamaApi(cama.id)
+    recargar()
+  }
+
   return {
     sector,
     filtro,
@@ -78,5 +85,6 @@ export function useCamas() {
     setFiltro,
     crearCama,
     cambiarEstado,
+    eliminarCama,
   }
 }
