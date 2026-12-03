@@ -44,7 +44,6 @@ export function InicioPage() {
     camasOcupadas,
     camasDisponibles,
     camasAislamiento,
-    camasDeshabilitadas,
     porcentajeOcupacion,
     internacionesMayorEstadia,
     totalPacientes,
@@ -151,8 +150,8 @@ export function InicioPage() {
           <Card className="gap-2 py-3">
             <CardContent className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
-                  Ocupación general
+                <span className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
+                  Camas ocupadas
                 </span>
                 <span className="grid size-7 place-items-center rounded-lg bg-primary/10 text-primary">
                   <ActivityIcon className="size-3.5" />
@@ -199,7 +198,7 @@ export function InicioPage() {
           <Card className="gap-2 py-3">
             <CardContent className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                <span className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
                   Camas disponibles
                 </span>
                 <span className="grid size-7 place-items-center rounded-lg bg-estado-disponible text-estado-disponible-ink">
@@ -209,7 +208,7 @@ export function InicioPage() {
               <span className="text-2xl leading-none font-extrabold tracking-tight text-foreground tabular-nums">
                 {camasDisponibles}
               </span>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 <strong className="text-foreground">{uco.disponibles}</strong> en UCO ·{' '}
                 <strong className="text-foreground">{sala.disponibles}</strong> en Sala
               </p>
@@ -219,8 +218,8 @@ export function InicioPage() {
           <Card className="gap-2 py-3">
             <CardContent className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
-                  En aislamiento
+                <span className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
+                  Camas en aislamiento
                 </span>
                 <span className="grid size-7 place-items-center rounded-lg bg-estado-aislamiento text-estado-aislamiento-ink">
                   <ShieldAlertIcon className="size-3.5" />
@@ -229,19 +228,14 @@ export function InicioPage() {
               <span className="text-2xl leading-none font-extrabold tracking-tight text-foreground tabular-nums">
                 {camasAislamiento}
               </span>
-              <p className="text-xs text-muted-foreground">
-                {camasDeshabilitadas > 0
-                  ? `${camasDeshabilitadas} ${camasDeshabilitadas === 1 ? 'cama deshabilitada' : 'camas deshabilitadas'}`
-                  : 'Todas las demás camas operativas'}
-              </p>
             </CardContent>
           </Card>
 
           <Card className="gap-2 py-3">
             <CardContent className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
-                  Pacientes en padrón
+                <span className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
+                  Pacientes registrados
                 </span>
                 <span className="grid size-7 place-items-center rounded-lg bg-primary/10 text-primary">
                   <UsersIcon className="size-3.5" />
@@ -250,7 +244,7 @@ export function InicioPage() {
               <span className="text-2xl leading-none font-extrabold tracking-tight text-foreground tabular-nums">
                 {totalPacientes}
               </span>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 <strong className="text-foreground">{camasOcupadas}</strong> con internación activa
                 hoy
               </p>
@@ -272,7 +266,7 @@ export function InicioPage() {
               </CardTitle>
               <Link
                 to="/camas"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
               >
                 <span>Ir a camas</span>
                 <ArrowRightIcon className="size-3.5" />
@@ -302,7 +296,7 @@ export function InicioPage() {
               </CardTitle>
               <Link
                 to="/camas"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
               >
                 <span>Ver todas</span>
                 <ArrowRightIcon className="size-3.5" />
@@ -350,7 +344,7 @@ export function InicioPage() {
                                 </Badge>
                               </div>
                               {item.motivos.length > 0 && (
-                                <p className="truncate text-xs text-muted-foreground">
+                                <p className="truncate text-sm text-muted-foreground">
                                   {item.motivos.join(' · ')}
                                 </p>
                               )}
@@ -396,9 +390,9 @@ export function InicioPage() {
               </CardTitle>
               <Link
                 to="/pacientes"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
               >
-                <span>Ver padrón</span>
+                <span>Ver pacientes registrados</span>
                 <ArrowRightIcon className="size-3.5" />
               </Link>
             </CardHeader>
@@ -427,7 +421,7 @@ export function InicioPage() {
                         >
                           {p.apellido}, {p.nombre}
                         </Link>
-                        <p className="truncate text-xs text-muted-foreground tabular-nums">
+                        <p className="truncate text-sm text-muted-foreground tabular-nums">
                           DNI {p.dni} · {p.edad} años
                         </p>
                       </div>
@@ -475,7 +469,7 @@ function SectorResumenCard({ resumen, titulo }: { resumen: ResumenSector; titulo
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="truncate text-sm font-bold text-foreground">{titulo}</h3>
-          <p className="text-xs text-muted-foreground tabular-nums">
+          <p className="text-sm text-muted-foreground tabular-nums">
             {resumen.ocupadas} de {resumen.habilitadas} camas habilitadas ocupadas
           </p>
         </div>
@@ -501,7 +495,7 @@ function SectorResumenCard({ resumen, titulo }: { resumen: ResumenSector; titulo
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
         <span className="flex items-center gap-1.5 text-muted-foreground">
           <span className="size-2 rounded-full bg-estado-ocupada ring-1 ring-black/15" />
           Ocupadas: <strong className="text-foreground tabular-nums">{resumen.ocupadas}</strong>
@@ -517,7 +511,7 @@ function SectorResumenCard({ resumen, titulo }: { resumen: ResumenSector; titulo
         </span>
         <span className="flex items-center gap-1.5 text-muted-foreground">
           <span className="size-2 rounded-full bg-estado-deshabilitada ring-1 ring-black/15" />
-          Deshab.:{' '}
+          Deshabilitadas:{' '}
           <strong className="text-foreground tabular-nums">{resumen.deshabilitadas}</strong>
         </span>
       </div>
