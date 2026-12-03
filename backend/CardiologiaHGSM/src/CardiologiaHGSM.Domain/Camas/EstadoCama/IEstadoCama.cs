@@ -10,4 +10,5 @@ public interface IEstadoCama
     ErrorOr<Success> Desbloquear(Cama cama);
     ErrorOr<Success> Deshabilitar(Cama cama);
     ErrorOr<Success> Habilitar(Cama cama);
+    ErrorOr<Success> ValidarEliminacion();
 }
