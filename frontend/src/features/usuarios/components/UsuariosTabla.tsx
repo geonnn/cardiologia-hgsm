@@ -40,7 +40,7 @@ export function UsuariosTabla({
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b bg-muted/70 text-xs font-semibold tracking-wide text-primary uppercase">
+            <tr className="border-b bg-muted/70 text-sm font-semibold tracking-wide text-primary uppercase">
               <th className="px-4 py-3 whitespace-nowrap">Apellido</th>
               <th className="px-4 py-3 whitespace-nowrap">Nombre</th>
               <th className="px-4 py-3 whitespace-nowrap">Correo electrónico</th>
@@ -85,7 +85,7 @@ export function UsuariosTabla({
                   </td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
                     {esUnoMismo ? (
-                      <span className="text-xs text-muted-foreground">Tu cuenta</span>
+                      <span className="text-sm text-muted-foreground">Tu cuenta</span>
                     ) : (
                       <div className="inline-flex items-center justify-end gap-1.5">
                         <Button

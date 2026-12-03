@@ -64,7 +64,7 @@ export function DesbloquearCamaDialog({
                       <UserIcon className="size-4 shrink-0" />
                       <span>{bloqueadaPor.nombreCompleto}</span>
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                       <span className="inline-flex items-center gap-1">
                         <BedDoubleIcon className="size-3.5 shrink-0" />
                         <span>
@@ -88,7 +88,7 @@ export function DesbloquearCamaDialog({
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="mt-0.5 h-8 bg-background/80 text-xs font-semibold text-foreground"
+                        className="mt-0.5 h-8 bg-background/80 text-sm font-semibold text-foreground"
                         disabled={desbloqueando}
                         onClick={() => {
                           onOpenChange(false)
