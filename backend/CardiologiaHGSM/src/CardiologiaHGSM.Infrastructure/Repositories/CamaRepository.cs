@@ -13,15 +13,20 @@ public class CamaRepository : RepositoryBase<Cama, Guid>, ICamaRepository
     public CamaRepository(CardiologiaDbContext context) : base(context)
     { }
 
+    private IQueryable<Cama> Activas => _dbSet.Where(c => c.FechaEliminacion == null);
+
+    public override Task<Cama?> GetByIdAsync(Guid id, CancellationToken ct = default)
+        => Activas.FirstOrDefaultAsync(c => c.Id == id, ct);
+
     public async Task<bool> ExisteNumeroEnSectorAsync(int numeroCama, Manejo sector, CancellationToken ct = default)
-        => await _dbSet.AnyAsync(c => c.NumeroCama == numeroCama && c.Sector == sector, ct);
+        => await Activas.AnyAsync(c => c.NumeroCama == numeroCama && c.Sector == sector, ct);
 
     public async Task<IReadOnlyList<CamaConInternacion>> ListarConInternacionActivaAsync(
         Manejo? sector = null,
         EstadoCamaTipo? estado = null,
         CancellationToken ct = default)
     {
-        var query = _dbSet.AsNoTracking();
+        var query = Activas.AsNoTracking();
 
         if (sector is { } s)
             query = query.Where(c => c.Sector == s);
@@ -54,7 +59,7 @@ public class CamaRepository : RepositoryBase<Cama, Guid>, ICamaRepository
 
     public async Task<CamaConInternacion?> GetConInternacionActivaAsync(Guid id, CancellationToken ct = default)
     {
-        var cama = await _dbSet.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id, ct);
+        var cama = await Activas.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id, ct);
         if (cama is null)
             return null;
 
