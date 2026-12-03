@@ -6,7 +6,7 @@ import {
   ChevronRightIcon,
   ClipboardListIcon,
   HeartPulseIcon,
-  LayoutDashboardIcon,
+  HomeIcon,
   LogOutIcon,
   PlusIcon,
   StethoscopeIcon,
@@ -40,7 +40,7 @@ type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean }
 
 /** Vistas principales del servicio: arriba y destacadas. */
 const NAV_PRINCIPAL: ReadonlyArray<NavItem> = [
-  { to: '/', label: 'Inicio', icon: LayoutDashboardIcon, end: true },
+  { to: '/', label: 'Inicio', icon: HomeIcon, end: true },
   { to: '/camas', label: 'Mapa de Camas', icon: BedDoubleIcon },
   { to: '/pacientes', label: 'Pacientes', icon: UsersIcon },
 ]
@@ -187,7 +187,7 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
           <p className="truncate text-sm font-semibold text-white">
             {usuario ? `${usuario.nombre} ${usuario.apellido}` : 'Personal de Guardia'}
           </p>
-          <p className="truncate text-xs text-primary-foreground/75">{usuario?.email ?? 'Servicio Cardiología'}</p>
+          <p className="truncate text-sm text-primary-foreground/75">{usuario?.email ?? 'Servicio Cardiología'}</p>
         </div>
         <button
           type="button"
