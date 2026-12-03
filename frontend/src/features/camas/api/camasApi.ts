@@ -96,3 +96,8 @@ export async function crearCama({ numero, sector }: NuevaCama): Promise<string> 
 export async function cambiarEstadoCama(id: string, accion: AccionEstadoApi): Promise<void> {
   await api.post(`/camas/${id}/${accion}`)
 }
+
+/** DELETE api/camas/{id} — Baja lógica de cama (solo Disponible o Deshabilitada). */
+export async function eliminarCama(id: string): Promise<void> {
+  await api.delete(`/camas/${id}`)
+}

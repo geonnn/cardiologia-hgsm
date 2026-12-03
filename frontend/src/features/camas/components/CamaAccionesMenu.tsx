@@ -1,4 +1,4 @@
-import { EllipsisVerticalIcon } from 'lucide-react'
+import { EllipsisVerticalIcon, Trash2Icon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -6,6 +6,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
@@ -30,6 +31,9 @@ export function CamaAccionesMenu({ cama, open, onOpenChange, onAccion, triggerCl
         ]
       : ACCIONES_POR_ESTADO[cama.estado]
 
+  const accionesPrincipales = acciones.filter((accion) => accion.tone !== 'danger')
+  const accionesPeligrosas = acciones.filter((accion) => accion.tone === 'danger')
+
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
@@ -47,23 +51,36 @@ export function CamaAccionesMenu({ cama, open, onOpenChange, onAccion, triggerCl
           Cama {cama.numero} · {cama.sector}
         </DropdownMenuLabel>
         <DropdownMenuGroup>
-          {acciones.map((accion) => (
+          {accionesPrincipales.map((accion) => (
             <DropdownMenuItem
               key={accion.id}
-              variant={accion.tone === 'danger' ? 'destructive' : 'default'}
+              variant="default"
               // Resaltado visible al pasar el mouse o navegar con el teclado (el `accent` del tema casi no se distingue del fondo)
-              className={cn(
-                'min-h-11 cursor-pointer font-semibold transition-colors',
-                accion.tone === 'danger'
-                  ? 'hover:bg-destructive/10 focus:bg-destructive/10'
-                  : 'hover:bg-primary/10 hover:text-primary focus:bg-primary/10 focus:text-primary',
-              )}
+              className="min-h-11 cursor-pointer font-semibold transition-colors hover:bg-primary/10 hover:text-primary focus:bg-primary/10 focus:text-primary"
               onSelect={() => onAccion(cama, accion)}
             >
               {accion.label}
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>
+        {accionesPeligrosas.length > 0 && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              {accionesPeligrosas.map((accion) => (
+                <DropdownMenuItem
+                  key={accion.id}
+                  variant="destructive"
+                  className="min-h-11 cursor-pointer font-semibold transition-colors hover:bg-destructive/10 focus:bg-destructive/10"
+                  onSelect={() => onAccion(cama, accion)}
+                >
+                  <Trash2Icon />
+                  {accion.label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuGroup>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )
