@@ -168,7 +168,7 @@ function RegistrarAltaForm({
         </Field>
       </FieldGroup>
 
-      <div className="flex items-start gap-2.5 rounded-lg border border-primary/20 bg-primary/5 px-3.5 py-2.5 text-xs text-primary">
+      <div className="flex items-start gap-2.5 rounded-lg border border-primary/20 bg-primary/5 px-3.5 py-2.5 text-sm text-primary">
         <InfoIcon className="mt-0.5 size-4 shrink-0" />
         <span>
           Al confirmar el egreso, la cama <strong>{camaDescripcion}</strong>

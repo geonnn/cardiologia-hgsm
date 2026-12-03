@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
+import { PageTitle } from '@/components/layout'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -196,22 +197,25 @@ export function DetalleInternacionPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4">
-      {/* Navegación superior */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button type="button" variant="outline" size="sm" onClick={() => navigate(rutaVolver)}>
-          <ArrowLeftIcon className="size-4" />
-          <span>{textoVolver}</span>
-        </Button>
+      {/* Encabezado y navegación superior */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <PageTitle>Ficha de internación</PageTitle>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={() => navigate(rutaVolver)}>
+            <ArrowLeftIcon className="size-4" />
+            <span>{textoVolver}</span>
+          </Button>
 
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => navigate(`/pacientes/${paciente.id}`)}
-        >
-          <UserIcon className="size-4" />
-          <span>Ver ficha del paciente</span>
-        </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => navigate(`/pacientes/${paciente.id}`)}
+          >
+            <UserIcon className="size-4" />
+            <span>Ver ficha del paciente</span>
+          </Button>
+        </div>
       </div>
 
       {/* Banner principal de la internación */}
@@ -268,12 +272,12 @@ export function DetalleInternacionPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-xl font-extrabold tracking-tight text-primary sm:text-2xl">
+              <h2 className="text-xl font-extrabold tracking-tight text-primary sm:text-2xl">
                 {pacienteNombre}
-              </h1>
+              </h2>
               <Badge
                 variant="secondary"
-                className="rounded-md bg-primary/10 px-2 font-mono text-xs font-semibold text-primary"
+                className="rounded-md bg-primary/10 px-2 font-mono text-sm font-semibold text-primary"
               >
                 DNI {paciente.dni}
               </Badge>
@@ -388,7 +392,7 @@ export function DetalleInternacionPage() {
           )}
         >
           <FileTextIcon className="size-4" />
-          <span>Evoluciones</span>
+          <span>Evolución</span>
         </button>
 
         <button
@@ -435,7 +439,7 @@ export function DetalleInternacionPage() {
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
-                <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                <span className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                   Motivos de internación
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -443,7 +447,7 @@ export function DetalleInternacionPage() {
                     <Badge
                       key={m.id}
                       variant="secondary"
-                      className="border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary"
+                      className="border border-primary/20 bg-primary/10 px-2.5 py-1 text-sm font-semibold text-primary"
                     >
                       {m.nombre}
                     </Badge>
@@ -452,7 +456,7 @@ export function DetalleInternacionPage() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                <span className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                   Enfermedad actual
                 </span>
                 <div className="rounded-lg border bg-muted/30 p-3 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
@@ -462,7 +466,7 @@ export function DetalleInternacionPage() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1">
-                  <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  <span className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                     Obra social
                   </span>
                   <span className="text-sm font-medium text-foreground">
@@ -473,7 +477,7 @@ export function DetalleInternacionPage() {
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  <span className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                     Aislamiento
                   </span>
                   {!internacion.aislamiento && !camaAislamientoDescripcion ? (
@@ -518,7 +522,7 @@ export function DetalleInternacionPage() {
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                <span className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                   Parámetros / Antropometría
                 </span>
                 <div className="rounded-lg border bg-muted/30 p-3 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
@@ -529,7 +533,7 @@ export function DetalleInternacionPage() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                <span className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                   Tratamiento previo
                 </span>
                 <div className="rounded-lg border bg-muted/30 p-3 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
@@ -540,7 +544,7 @@ export function DetalleInternacionPage() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                <span className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                   Observaciones
                 </span>
                 <div className="rounded-lg border bg-muted/30 p-3 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">

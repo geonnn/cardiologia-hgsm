@@ -201,7 +201,7 @@ function NuevaInternacionForm() {
             Nueva internación
           </h1>
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Los campos marcados con <span className="text-destructive">*</span> son obligatorios.
         </p>
       </div>
@@ -246,7 +246,7 @@ function NuevaInternacionForm() {
               <div className="flex flex-col gap-5 xl:col-span-7">
                 {/* 1. Paciente y ubicación */}
                 <FieldGroup className="gap-3.5">
-                  <h2 className="text-xs font-bold tracking-wide text-primary uppercase">
+                  <h2 className="text-sm font-bold tracking-wide text-primary uppercase">
                     1. Paciente y ubicación
                   </h2>
 
@@ -371,7 +371,7 @@ function NuevaInternacionForm() {
 
                 {/* 2. Motivo y cuadro clínico */}
                 <FieldGroup className="gap-3.5">
-                  <h2 className="text-xs font-bold tracking-wide text-primary uppercase">
+                  <h2 className="text-sm font-bold tracking-wide text-primary uppercase">
                     2. Motivo y cuadro clínico
                   </h2>
 
@@ -389,7 +389,6 @@ function NuevaInternacionForm() {
                     <Textarea
                       id="nueva-int-enfermedad"
                       rows={3}
-                      placeholder="Descripción del cuadro clínico actual que motiva el ingreso…"
                       value={enfermedadActual}
                       onChange={(e) => setEnfermedadActual(e.target.value)}
                       aria-invalid={errores.enfermedadActual ? true : undefined}
@@ -425,7 +424,6 @@ function NuevaInternacionForm() {
                       <Input
                         id="nueva-int-aislamiento"
                         maxLength={MAX_LONGITUD_AISLAMIENTO}
-                        placeholder="Ej. Contacto, Respiratorio"
                         className="h-10"
                         value={aislamiento}
                         onChange={(e) => setAislamiento(e.target.value)}
@@ -472,7 +470,7 @@ function NuevaInternacionForm() {
               {/* Columna derecha: datos clínicos opcionales */}
               <div className="flex flex-col gap-3.5 border-t pt-5 xl:col-span-5 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-6">
                 <FieldGroup className="gap-3.5">
-                  <h2 className="text-xs font-bold tracking-wide text-primary uppercase">
+                  <h2 className="text-sm font-bold tracking-wide text-primary uppercase">
                     3. Antropometría, tratamientos y observaciones (opcional)
                   </h2>
 
@@ -483,7 +481,7 @@ function NuevaInternacionForm() {
                     <Textarea
                       id="nueva-int-parametros"
                       rows={2}
-                      placeholder="Peso, talla, superficie corporal, balance hídrico inicial…"
+                      placeholder=""
                       value={parametrosAntropometria}
                       onChange={(e) => setParametrosAntropometria(e.target.value)}
                     />
@@ -494,7 +492,7 @@ function NuevaInternacionForm() {
                     <Textarea
                       id="nueva-int-trat-previo"
                       rows={2}
-                      placeholder="Medicación habitual previa al ingreso…"
+                      placeholder=""
                       value={tratamientoPrevio}
                       onChange={(e) => setTratamientoPrevio(e.target.value)}
                     />
@@ -507,7 +505,7 @@ function NuevaInternacionForm() {
                     <Textarea
                       id="nueva-int-trat-actual"
                       rows={3}
-                      placeholder="Si se completa, se registra automáticamente como primer tratamiento de la internación…"
+                      placeholder=""
                       value={tratamientoActual}
                       onChange={(e) => setTratamientoActual(e.target.value)}
                     />
@@ -518,7 +516,7 @@ function NuevaInternacionForm() {
                     <Textarea
                       id="nueva-int-obs"
                       rows={2}
-                      placeholder="Aclaraciones relevantes para la guardia o el equipo médico…"
+                      placeholder=""
                       value={observaciones}
                       onChange={(e) => setObservaciones(e.target.value)}
                     />

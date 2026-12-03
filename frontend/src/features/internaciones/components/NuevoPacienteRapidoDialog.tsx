@@ -282,7 +282,7 @@ function NuevoPacienteRapidoForm({
         )}
 
         <FieldGroup className="gap-3">
-          <p className="text-xs font-bold tracking-wide text-primary uppercase">
+          <p className="text-sm font-bold tracking-wide text-primary uppercase">
             Datos personales obligatorios
           </p>
 
@@ -416,7 +416,7 @@ function NuevoPacienteRapidoForm({
           onToggle={(e) => setOpcionalesAbiertos(e.currentTarget.open)}
           className="group rounded-lg border bg-muted/20"
         >
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-2.5 text-xs font-bold tracking-wide text-primary uppercase select-none marker:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-2.5 text-sm font-bold tracking-wide text-primary uppercase select-none marker:hidden">
             <span>Perfil clínico y contacto familiar (opcional)</span>
             <ChevronDownIcon className="size-4 transition-transform group-open:rotate-180" />
           </summary>
@@ -424,7 +424,7 @@ function NuevoPacienteRapidoForm({
           <div className="grid grid-cols-1 gap-5 border-t px-4 py-4 lg:grid-cols-12">
             {/* Columna izquierda: perfil clínico */}
             <div className="flex flex-col gap-3.5 lg:col-span-7">
-              <p className="text-xs font-bold tracking-wide text-primary uppercase">
+              <p className="text-sm font-bold tracking-wide text-primary uppercase">
                 Perfil clínico
               </p>
 
@@ -478,7 +478,7 @@ function NuevoPacienteRapidoForm({
 
             {/* Columna derecha: contacto familiar */}
             <div className="flex flex-col gap-3.5 border-t pt-4 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5">
-              <p className="text-xs font-bold tracking-wide text-primary uppercase">
+              <p className="text-sm font-bold tracking-wide text-primary uppercase">
                 Contacto familiar
               </p>
 

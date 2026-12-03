@@ -110,7 +110,7 @@ export function PendientesInternacionPanel({
         <CardContent className="flex flex-wrap items-end justify-between gap-3 p-4">
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex flex-col gap-1">
-              <label htmlFor="pend-estado" className="text-xs font-semibold text-primary">
+              <label htmlFor="pend-estado" className="text-sm font-semibold text-primary">
                 Estado
               </label>
               <Select
@@ -129,7 +129,7 @@ export function PendientesInternacionPanel({
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="pend-desde" className="text-xs font-semibold text-primary">
+              <label htmlFor="pend-desde" className="text-sm font-semibold text-primary">
                 Carga desde
               </label>
               <Input
@@ -138,12 +138,12 @@ export function PendientesInternacionPanel({
                 max={fechaHasta || undefined}
                 value={fechaDesde}
                 onChange={(e) => setFechaDesde(e.target.value)}
-                className="h-9 w-40 bg-card text-xs"
+                className="h-9 w-40 bg-card text-sm"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="pend-hasta" className="text-xs font-semibold text-primary">
+              <label htmlFor="pend-hasta" className="text-sm font-semibold text-primary">
                 Carga hasta
               </label>
               <Input
@@ -152,12 +152,12 @@ export function PendientesInternacionPanel({
                 min={fechaDesde || undefined}
                 value={fechaHasta}
                 onChange={(e) => setFechaHasta(e.target.value)}
-                className="h-9 w-40 bg-card text-xs"
+                className="h-9 w-40 bg-card text-sm"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="pend-orden" className="text-xs font-semibold text-primary">
+              <label htmlFor="pend-orden" className="text-sm font-semibold text-primary">
                 Orden
               </label>
               <Select
@@ -194,7 +194,7 @@ export function PendientesInternacionPanel({
                 <span>Nuevo pendiente</span>
               </Button>
             ) : (
-              <Badge variant="outline" className="h-8 px-2.5 text-xs font-medium text-muted-foreground">
+              <Badge variant="outline" className="h-8 px-2.5 text-sm font-medium text-muted-foreground">
                 Internación finalizada · solo lectura
               </Badge>
             )}
@@ -348,7 +348,7 @@ export function PendientesInternacionPanel({
                         {item.descripcion}
                       </p>
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground tabular-nums">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground tabular-nums">
                         <span className="inline-flex items-center gap-1">
                           <CalendarIcon className="size-3.5" />
                           <span>

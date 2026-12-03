@@ -254,7 +254,7 @@ function EditarInternacionForm({
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Columna izquierda: ubicación, motivos y enfermedad actual */}
         <FieldGroup className="gap-3.5 lg:col-span-7">
-          <p className="text-xs font-bold tracking-wide text-primary uppercase">
+          <p className="text-sm font-bold tracking-wide text-primary uppercase">
             Ubicación y datos de ingreso
           </p>
 
@@ -312,7 +312,7 @@ function EditarInternacionForm({
                     <>
                       <SelectSeparator />
                       <SelectGroup>
-                        <SelectLabel>Camas ocupadas (intercambio / swap)</SelectLabel>
+                        <SelectLabel>Camas ocupadas (intercambio)</SelectLabel>
                         {camasOcupadasOtras.map((c) => (
                           <SelectItem key={c.id} value={c.id}>
                             {c.sector} #{c.numeroCama} —{' '}
@@ -331,7 +331,7 @@ function EditarInternacionForm({
 
             <Field>
               <FieldLabel htmlFor="editar-int-manejo">
-                Tipo de tratamiento <span className="text-destructive">*</span>
+                Manejo de la internación <span className="text-destructive">*</span>
               </FieldLabel>
               <Select value={manejo} onValueChange={(v) => setManejo(v as Manejo)}>
                 <SelectTrigger id="editar-int-manejo">
@@ -349,7 +349,7 @@ function EditarInternacionForm({
           </div>
 
           {camaDestinoSwap && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
+            <div className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-950">
               <ArrowLeftRightIcon className="mt-0.5 size-4 shrink-0 text-amber-700" />
               <span>
                 <strong>Intercambio automático (swap):</strong> al guardar,{' '}
@@ -420,7 +420,7 @@ function EditarInternacionForm({
           </div>
 
           <Separator />
-          <p className="text-xs font-bold tracking-wide text-primary uppercase">
+          <p className="text-sm font-bold tracking-wide text-primary uppercase">
             Motivo y cuadro clínico
           </p>
 
@@ -448,7 +448,7 @@ function EditarInternacionForm({
 
         {/* Columna derecha: aislamiento y datos clínicos complementarios */}
         <FieldGroup className="gap-3.5 border-t pt-4 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5">
-          <p className="text-xs font-bold tracking-wide text-primary uppercase">
+          <p className="text-sm font-bold tracking-wide text-primary uppercase">
             Aislamiento y datos complementarios
           </p>
 
@@ -457,7 +457,6 @@ function EditarInternacionForm({
             <Input
               id="editar-int-aislamiento"
               maxLength={MAX_LONGITUD_AISLAMIENTO}
-              placeholder="Ej. Contacto, Respiratorio"
               className="h-10"
               value={aislamiento}
               onChange={(e) => setAislamiento(e.target.value)}

@@ -47,7 +47,7 @@ export function TratamientoDialog({
           <DialogDescription>
             {esEdicion
               ? 'Modificá la descripción y/o fecha del último esquema de indicaciones registrado.'
-              : 'Registrá las indicaciones médicas, fármacos y dosis vigentes para esta internación.'}
+              : 'Registrá las indicaciones médicas para esta internación.'}
           </DialogDescription>
         </DialogHeader>
 
@@ -151,7 +151,7 @@ function TratamientoForm({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 gap-1.5 px-2 text-xs font-semibold text-primary hover:bg-primary/10 hover:text-primary"
+                className="h-7 gap-1.5 px-2 text-sm font-semibold text-primary hover:bg-primary/10 hover:text-primary"
                 onClick={() => {
                   setDescripcion(esquemaVigente)
                   if (errores.descripcion) {
@@ -167,7 +167,6 @@ function TratamientoForm({
           <Textarea
             id="tratamiento-descripcion"
             rows={7}
-            placeholder="Ej.: AAS 100 mg/día VO, Clopidogrel 75 mg/día VO, Atorvastatina 80 mg/día, Furosemida 20 mg c/12 h EV…"
             value={descripcion}
             onChange={(e) => {
               setDescripcion(e.target.value)

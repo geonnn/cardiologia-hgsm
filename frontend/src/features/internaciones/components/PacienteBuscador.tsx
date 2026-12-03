@@ -77,7 +77,7 @@ export function PacienteBuscador({
             type="button"
             variant="link"
             size="xs"
-            className="h-auto gap-1 p-0 text-xs font-semibold text-brand"
+            className="h-auto gap-1 p-0 text-sm font-semibold text-brand"
             onClick={solicitarAltaRapida}
           >
             <PlusIcon className="size-3.5" strokeWidth={2.5} />
@@ -96,7 +96,7 @@ export function PacienteBuscador({
               <p className="truncate text-sm font-bold text-foreground">
                 {seleccionado.apellido}, {seleccionado.nombre}
               </p>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                 <Badge
                   variant="secondary"
                   className="rounded bg-primary/10 px-1.5 py-0 font-mono text-[11px] font-semibold text-primary"
@@ -153,9 +153,9 @@ export function PacienteBuscador({
               className="absolute inset-x-0 top-full z-50 mt-1 max-h-60 overflow-y-auto rounded-lg border bg-popover py-1 text-popover-foreground shadow-md"
             >
               {query.error ? (
-                <li className="px-3 py-2.5 text-center text-xs text-destructive">{query.error}</li>
+                <li className="px-3 py-2.5 text-center text-sm text-destructive">{query.error}</li>
               ) : query.cargando && resultados.length === 0 ? (
-                <li className="px-3 py-2.5 text-center text-xs text-muted-foreground">
+                <li className="px-3 py-2.5 text-center text-sm text-muted-foreground">
                   Buscando pacientes…
                 </li>
               ) : resultados.length > 0 ? (
@@ -207,7 +207,7 @@ export function PacienteBuscador({
                               </Badge>
                             )}
                           </span>
-                          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                          <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
                             DNI {p.dni} • {p.edad} años
                           </span>
                         </button>
@@ -216,7 +216,7 @@ export function PacienteBuscador({
                   })}
                 </>
               ) : (
-                <li className="flex flex-col items-center gap-2 px-3 py-3 text-center text-xs text-muted-foreground">
+                <li className="flex flex-col items-center gap-2 px-3 py-3 text-center text-sm text-muted-foreground">
                   <span>
                     {busquedaDebounced
                       ? 'No se encontraron pacientes'

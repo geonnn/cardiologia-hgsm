@@ -115,7 +115,7 @@ export function TratamientosInternacionPanel({
         <CardContent className="flex flex-wrap items-end justify-between gap-3 p-4">
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex flex-col gap-1">
-              <label htmlFor="trat-desde" className="text-xs font-semibold text-primary">
+              <label htmlFor="trat-desde" className="text-sm font-semibold text-primary">
                 Fecha desde
               </label>
               <Input
@@ -124,12 +124,12 @@ export function TratamientosInternacionPanel({
                 max={fechaHasta || undefined}
                 value={fechaDesde}
                 onChange={(e) => setFechaDesde(e.target.value)}
-                className="h-9 w-40 bg-card text-xs"
+                className="h-9 w-40 bg-card text-sm"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="trat-hasta" className="text-xs font-semibold text-primary">
+              <label htmlFor="trat-hasta" className="text-sm font-semibold text-primary">
                 Fecha hasta
               </label>
               <Input
@@ -138,12 +138,12 @@ export function TratamientosInternacionPanel({
                 min={fechaDesde || undefined}
                 value={fechaHasta}
                 onChange={(e) => setFechaHasta(e.target.value)}
-                className="h-9 w-40 bg-card text-xs"
+                className="h-9 w-40 bg-card text-sm"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="trat-orden" className="text-xs font-semibold text-primary">
+              <label htmlFor="trat-orden" className="text-sm font-semibold text-primary">
                 Orden
               </label>
               <Select
@@ -180,7 +180,7 @@ export function TratamientosInternacionPanel({
                 <span>Nuevo tratamiento</span>
               </Button>
             ) : (
-              <Badge variant="outline" className="h-8 px-2.5 text-xs font-medium text-muted-foreground">
+              <Badge variant="outline" className="h-8 px-2.5 text-sm font-medium text-muted-foreground">
                 Internación finalizada · solo lectura
               </Badge>
             )}
@@ -281,7 +281,7 @@ export function TratamientosInternacionPanel({
 
                         <Badge
                           variant="secondary"
-                          className="inline-flex items-center gap-1.5 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary tabular-nums"
+                          className="inline-flex items-center gap-1.5 bg-primary/10 px-2.5 py-1 text-sm font-semibold text-primary tabular-nums"
                         >
                           <CalendarIcon className="size-3.5" />
                           <span>{formatearFechaHora(item.fecha)}</span>

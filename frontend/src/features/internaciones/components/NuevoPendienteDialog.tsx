@@ -99,14 +99,13 @@ function NuevoPendienteForm({
             <FieldLabel htmlFor="pendiente-titulo">
               Título <span className="text-destructive">*</span>
             </FieldLabel>
-            <span className="text-xs text-muted-foreground tabular-nums">
+            <span className="text-sm text-muted-foreground tabular-nums">
               {titulo.length}/{MAX_LONGITUD_TITULO_PENDIENTE}
             </span>
           </div>
           <Input
             id="pendiente-titulo"
             maxLength={MAX_LONGITUD_TITULO_PENDIENTE}
-            placeholder="Ej.: Ecocardiograma de control"
             className="h-10"
             value={titulo}
             onChange={(e) => {
@@ -126,7 +125,6 @@ function NuevoPendienteForm({
           <Textarea
             id="pendiente-descripcion"
             rows={4}
-            placeholder="Detallá el estudio, interconsulta o acción asistencial a realizar…"
             value={descripcion}
             onChange={(e) => {
               setDescripcion(e.target.value)

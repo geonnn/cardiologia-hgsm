@@ -34,7 +34,7 @@ export function NuevaEvolucionDialog({
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="text-xl font-extrabold text-primary">
-            Nueva evolución clínica
+            Nueva nota de evolución
           </DialogTitle>
           <DialogDescription>
             Documentá el estado clínico actual, novedades del pase de sala y respuesta terapéutica.
@@ -121,7 +121,6 @@ function NuevaEvolucionForm({
           <Textarea
             id="evolucion-detalle"
             rows={7}
-            placeholder="Paciente estable hemodinámicamente, afebril, sin ángor ni disnea. ECG sin cambios agudos…"
             value={detalle}
             onChange={(e) => {
               setDetalle(e.target.value)
