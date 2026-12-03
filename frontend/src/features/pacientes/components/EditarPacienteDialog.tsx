@@ -154,7 +154,7 @@ function EditarPacienteForm({
       )}
 
       <FieldGroup className="gap-4">
-        <p className="text-xs font-bold tracking-wide text-primary uppercase">Datos personales</p>
+        <p className="text-sm font-bold tracking-wide text-primary uppercase">Datos personales</p>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field data-invalid={errores.nombre ? true : undefined}>
@@ -233,7 +233,7 @@ function EditarPacienteForm({
         </div>
 
         <Separator />
-        <p className="text-xs font-bold tracking-wide text-primary uppercase">Perfil clínico</p>
+        <p className="text-sm font-bold tracking-wide text-primary uppercase">Perfil clínico</p>
 
         <Field data-invalid={errores.medicoDeCabecera ? true : undefined}>
           <FieldLabel htmlFor="editar-medico">Médico de cabecera</FieldLabel>

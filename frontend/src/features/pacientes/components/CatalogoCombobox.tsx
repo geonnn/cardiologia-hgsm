@@ -46,7 +46,7 @@ export function CatalogoCombobox({
 
   return (
     <Field ref={containerRef} className="relative gap-1.5">
-      <FieldLabel htmlFor={inputId} className="text-xs font-semibold text-primary">
+      <FieldLabel htmlFor={inputId} className="text-sm font-semibold text-primary">
         {label}
       </FieldLabel>
 
@@ -104,7 +104,7 @@ export function CatalogoCombobox({
                   </li>
                 ))
               ) : (
-                <li className="px-3 py-2 text-center text-xs text-muted-foreground">
+                <li className="px-3 py-2 text-center text-sm text-muted-foreground">
                   No hay coincidencias
                 </li>
               )}

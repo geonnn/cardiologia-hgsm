@@ -36,7 +36,7 @@ export function PacientesTabla({
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b bg-muted/70 text-xs font-semibold tracking-wide text-primary uppercase">
+            <tr className="border-b bg-muted/70 text-sm font-semibold tracking-wide text-primary uppercase">
               <th className="px-4 py-3 whitespace-nowrap">DNI</th>
               <th className="px-4 py-3 whitespace-nowrap">Apellido y Nombre</th>
               <th className="px-4 py-3 whitespace-nowrap">Sexo</th>
@@ -51,7 +51,7 @@ export function PacientesTabla({
                 <td className="px-4 py-3 whitespace-nowrap">
                   <Badge
                     variant="secondary"
-                    className="rounded-md bg-primary/10 px-2 font-mono text-xs font-semibold text-primary"
+                    className="rounded-md bg-primary/10 px-2 font-mono text-sm font-semibold text-primary"
                   >
                     {p.dni}
                   </Badge>
@@ -101,7 +101,7 @@ export function PacientesTabla({
                       title="Ver historia clínica"
                     >
                       <EyeIcon className="size-3.5" />
-                      <span>Ficha</span>
+                      <span>Ver ficha</span>
                     </Button>
                   </div>
                 </td>

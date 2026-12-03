@@ -53,7 +53,7 @@ export function FactoresRiesgoCombobox({
             <Badge
               key={opt.id}
               variant="secondary"
-              className="h-7 gap-1 border border-primary/20 bg-primary/10 px-2.5 text-xs font-semibold text-primary"
+              className="h-7 gap-1 border border-primary/20 bg-primary/10 px-2.5 text-sm font-semibold text-primary"
             >
               <span>{opt.nombre}</span>
               <button
@@ -104,7 +104,7 @@ export function FactoresRiesgoCombobox({
                     }}
                   >
                     <span>{opt.nombre}</span>
-                    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                    <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
                       <PlusIcon className="size-3" />
                       Agregar
                     </span>
@@ -112,7 +112,7 @@ export function FactoresRiesgoCombobox({
                 </li>
               ))
             ) : (
-              <li className="px-3 py-2 text-center text-xs text-muted-foreground">
+              <li className="px-3 py-2 text-center text-sm text-muted-foreground">
                 {options.length > 0 && options.length === selectedIds.length
                   ? 'Todas las opciones han sido seleccionadas'
                   : 'No se encontraron coincidencias'}
