@@ -241,8 +241,8 @@ export function PendientesInternacionPanel({
                 {tieneFiltrosActivos
                   ? 'Probá cambiando el estado o limpiando el rango de fechas.'
                   : estaActiva
-                    ? 'Registrá estudios, interconsultas o tareas asistenciales para hacer seguimiento durante la internación.'
-                    : 'No se registraron pendientes asistenciales durante esta internación.'}
+                    ? ''
+                    : 'No se registraron pendientes durante esta internación.'}
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>

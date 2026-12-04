@@ -183,7 +183,7 @@ export function EvolucionesInternacionPanel({
                 {tieneFiltrosActivos
                   ? 'Probá ampliando o limpiando el rango de fechas.'
                   : estaActiva
-                    ? 'Registrá notas diarias de evolución clínica para documentar el curso de la internación.'
+                    ? ''
                     : 'No se registraron notas de evolución durante esta internación.'}
               </EmptyDescription>
             </EmptyHeader>
@@ -201,7 +201,7 @@ export function EvolucionesInternacionPanel({
                   onClick={() => setDialogoAbierto(true)}
                 >
                   <PlusIcon className="size-4" strokeWidth={2.5} />
-                  <span>Nueva evolución</span>
+                  <span>Nueva nota de evolución</span>
                 </Button>
               ) : null}
             </EmptyContent>
