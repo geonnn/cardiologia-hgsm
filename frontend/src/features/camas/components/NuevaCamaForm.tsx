@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { codigosDeError, mensajeDeError } from '@/lib/api'
 import type { Cama, NuevaCama, Sector } from '../types'
 import { tieneErrores, validarNuevaCama } from '../validaciones'
@@ -26,7 +27,7 @@ export function NuevaCamaForm({ sectorInicial, camasExistentes, onSubmit, accion
   const [sector, setSector] = useState(sectorInicial)
   // Los errores se muestran recién después del primer intento de envío, y luego se actualizan en vivo.
   const [intentoEnviar, setIntentoEnviar] = useState(false)
-  const [enviando, setEnviando] = useState(false)
+  const { ejecutando: enviando, ejecutar } = useBloqueoAccion()
   // Errores devueltos por la API (ej. 409 número duplicado). Se limpian al editar.
   const [errorServidorNumero, setErrorServidorNumero] = useState<string | null>(null)
   const [errorServidorGeneral, setErrorServidorGeneral] = useState<string | null>(null)
@@ -51,9 +52,8 @@ export function NuevaCamaForm({ sectorInicial, camasExistentes, onSubmit, accion
       return
     }
 
-    setEnviando(true)
     try {
-      await onSubmit({ numero: Number(numero.trim()), sector })
+      await ejecutar(() => onSubmit({ numero: Number(numero.trim()), sector }), 'en-exito')
     } catch (error) {
       const mensaje = mensajeDeError(error)
       if (codigosDeError(error).some((c) => ERRORES_DE_NUMERO.includes(c))) {
@@ -62,8 +62,6 @@ export function NuevaCamaForm({ sectorInicial, camasExistentes, onSubmit, accion
       } else {
         setErrorServidorGeneral(mensaje)
       }
-    } finally {
-      setEnviando(false)
     }
   }
 

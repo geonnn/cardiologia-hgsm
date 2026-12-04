@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { codigosDeError, mensajeDeError } from '@/lib/api'
 import type { CatalogoConfig, ItemCatalogo } from '../types'
 import { validarNombreCatalogo } from '../validaciones'
@@ -28,7 +29,7 @@ export function CatalogoForm({ config, nombreInicial = '', excluirId, existentes
   const [nombre, setNombre] = useState(nombreInicial)
   // Los errores se muestran recién después del primer intento de envío, y luego se actualizan en vivo.
   const [intentoEnviar, setIntentoEnviar] = useState(false)
-  const [enviando, setEnviando] = useState(false)
+  const { ejecutando: enviando, ejecutar } = useBloqueoAccion()
   // Errores devueltos por la API (ej. 409 nombre duplicado). Se limpian al editar.
   const [errorServidorNombre, setErrorServidorNombre] = useState<string | null>(null)
   const [errorServidorGeneral, setErrorServidorGeneral] = useState<string | null>(null)
@@ -50,9 +51,8 @@ export function CatalogoForm({ config, nombreInicial = '', excluirId, existentes
       return
     }
 
-    setEnviando(true)
     try {
-      await onSubmit(nombre.trim())
+      await ejecutar(() => onSubmit(nombre.trim()), 'en-exito')
     } catch (error) {
       const mensaje = mensajeDeError(error)
       if (codigosDeError(error).some((c) => ERRORES_DE_NOMBRE.includes(c))) {
@@ -61,8 +61,6 @@ export function CatalogoForm({ config, nombreInicial = '', excluirId, existentes
       } else {
         setErrorServidorGeneral(mensaje)
       }
-    } finally {
-      setEnviando(false)
     }
   }
 
