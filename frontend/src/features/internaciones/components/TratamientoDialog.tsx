@@ -13,6 +13,7 @@ import {
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
 import { ahoraInputLocal, inputLocalAIsoUtc, isoAInputLocal } from '@/lib/fechas'
 import type { Tratamiento } from '../api/internacionesApi'
@@ -82,7 +83,7 @@ function TratamientoForm({
   const [descripcion, setDescripcion] = useState(tratamiento?.descripcion ?? '')
   const [errores, setErrores] = useState<ErroresTratamiento>({})
   const [errorServidor, setErrorServidor] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
+  const { ejecutando: enviando, ejecutar } = useBloqueoAccion()
 
   const enviar = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -98,16 +99,17 @@ function TratamientoForm({
     setErrores(validacion)
     if (Object.keys(validacion).length > 0) return
 
-    setEnviando(true)
     try {
-      await onSubmit({
-        descripcion: descripcion.trim(),
-        fecha: fechaModificada && fecha ? inputLocalAIsoUtc(fecha) : null,
-      })
+      await ejecutar(
+        () =>
+          onSubmit({
+            descripcion: descripcion.trim(),
+            fecha: fechaModificada && fecha ? inputLocalAIsoUtc(fecha) : null,
+          }),
+        'en-exito',
+      )
     } catch (err: unknown) {
       setErrorServidor(mensajeDeError(err))
-    } finally {
-      setEnviando(false)
     }
   }
 

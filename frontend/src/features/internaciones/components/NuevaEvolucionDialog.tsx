@@ -12,6 +12,7 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
 import { ahoraInputLocal, inputLocalAIsoUtc } from '@/lib/fechas'
 import type { CrearEvolucionRequest } from '../api/internacionesApi'
@@ -37,7 +38,7 @@ export function NuevaEvolucionDialog({
             Nueva nota de evolución
           </DialogTitle>
           <DialogDescription>
-            Documentá el estado clínico actual, novedades del pase de sala y respuesta terapéutica.
+            Documentá la evolución de la internación.
           </DialogDescription>
         </DialogHeader>
 
@@ -62,7 +63,7 @@ function NuevaEvolucionForm({
   const [detalle, setDetalle] = useState('')
   const [errores, setErrores] = useState<ErroresNuevaEvolucion>({})
   const [errorServidor, setErrorServidor] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
+  const { ejecutando: enviando, ejecutar } = useBloqueoAccion()
 
   const enviar = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -73,16 +74,17 @@ function NuevaEvolucionForm({
     setErrores(validacion)
     if (Object.keys(validacion).length > 0) return
 
-    setEnviando(true)
     try {
-      await onSubmit({
-        fecha: inputLocalAIsoUtc(fecha),
-        detalle: detalle.trim(),
-      })
+      await ejecutar(
+        () =>
+          onSubmit({
+            fecha: inputLocalAIsoUtc(fecha),
+            detalle: detalle.trim(),
+          }),
+        'en-exito',
+      )
     } catch (err: unknown) {
       setErrorServidor(mensajeDeError(err))
-    } finally {
-      setEnviando(false)
     }
   }
 

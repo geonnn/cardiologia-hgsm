@@ -38,6 +38,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
 import { formatearFechaHora } from '@/lib/fechas'
 import { cn } from '@/lib/utils'
@@ -58,7 +59,12 @@ export function TratamientosInternacionPanel({
   const [dialogoAbierto, setDialogoAbierto] = useState(false)
   const [tratamientoEnEdicion, setTratamientoEnEdicion] = useState<Tratamiento | null>(null)
   const [tratamientoAEliminar, setTratamientoAEliminar] = useState<Tratamiento | null>(null)
-  const [eliminando, setEliminando] = useState(false)
+  const modalEliminarAbierto = Boolean(tratamientoAEliminar)
+  const {
+    ejecutando: eliminando,
+    bloqueado: bloqueoEliminacion,
+    ejecutar: ejecutarEliminacion,
+  } = useBloqueoAccion(modalEliminarAbierto)
 
   const {
     page,
@@ -94,18 +100,17 @@ export function TratamientosInternacionPanel({
     setDialogoAbierto(true)
   }
 
-  const confirmarEliminacion = async () => {
-    if (!tratamientoAEliminar || eliminando) return
-    setEliminando(true)
-    try {
-      await eliminar(tratamientoAEliminar.id)
-      toast.success('Tratamiento eliminado correctamente')
-      setTratamientoAEliminar(null)
-    } catch (err: unknown) {
-      toast.error(mensajeDeError(err))
-    } finally {
-      setEliminando(false)
-    }
+  const confirmarEliminacion = () => {
+    if (!tratamientoAEliminar) return
+    return ejecutarEliminacion(async () => {
+      try {
+        await eliminar(tratamientoAEliminar.id)
+        toast.success('Tratamiento eliminado correctamente')
+        setTratamientoAEliminar(null)
+      } catch (err: unknown) {
+        toast.error(mensajeDeError(err))
+      }
+    })
   }
 
   return (
@@ -227,8 +232,8 @@ export function TratamientosInternacionPanel({
                 {tieneFiltrosActivos
                   ? 'Probá ampliando o limpiando el rango de fechas.'
                   : estaActiva
-                    ? 'Registrá el esquema terapéutico e indicaciones vigentes del paciente internado.'
-                    : 'No se registraron tratamientos ni indicaciones durante esta internación.'}
+                    ? ''
+                    : 'No se registraron tratamientos durante esta internación.'}
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
@@ -410,14 +415,14 @@ export function TratamientosInternacionPanel({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel size="lg" className="h-10 px-4" disabled={eliminando}>
+            <AlertDialogCancel size="lg" className="h-10 px-4" disabled={bloqueoEliminacion}>
               Cancelar
             </AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               size="lg"
               className="h-10 px-4"
-              disabled={eliminando}
+              disabled={bloqueoEliminacion}
               onClick={(e) => {
                 e.preventDefault()
                 void confirmarEliminacion()

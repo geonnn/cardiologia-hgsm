@@ -42,6 +42,7 @@ import {
   type Sexo,
 } from '@/features/pacientes'
 import { useApiQuery } from '@/hooks/useApiQuery'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { api, mensajeDeError } from '@/lib/api'
 import { hoyIso } from '@/lib/fechas'
 import { obtenerPacientePorIdRequest, type PacienteDetalleDto } from '../api/internacionesApi'
@@ -146,7 +147,7 @@ function NuevoPacienteRapidoForm({
   const [erroresPaciente, setErroresPaciente] = useState<ErroresPaciente>({})
   const [erroresContacto, setErroresContacto] = useState<ErroresContacto>({})
   const [errorServidor, setErrorServidor] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
+  const { ejecutando: enviando, ejecutar } = useBloqueoAccion()
 
   const nombreRef = useRef<HTMLInputElement>(null)
   const apellidoRef = useRef<HTMLInputElement>(null)
@@ -207,60 +208,59 @@ function NuevoPacienteRapidoForm({
       return
     }
 
-    setEnviando(true)
     try {
-      const medicoId = medicoDeCabecera.trim()
-        ? await obtenerOCrearMedicoDeCabecera(medicoDeCabecera.trim())
-        : null
+      await ejecutar(async () => {
+        const medicoId = medicoDeCabecera.trim()
+          ? await obtenerOCrearMedicoDeCabecera(medicoDeCabecera.trim())
+          : null
 
-      const nuevoId = await crearPaciente({
-        nombre: nombre.trim(),
-        apellido: apellido.trim(),
-        dni: dni.trim(),
-        sexo,
-        fechaNacimiento,
-        antecedentes: antecedentes.trim() || null,
-        medicoDeCabeceraId: medicoId,
-        factorDeRiesgoIds: factoresSeleccionados,
-        contactos: tieneAlgunDatoContacto
-          ? [
-              {
-                nombre: contactoNombre.trim(),
-                telefono: contactoTelefono.trim(),
-                apellido: contactoApellido.trim() || null,
-                parentesco: contactoParentesco.trim() || null,
-              },
-            ]
-          : undefined,
-      })
-
-      let seleccionado: PacienteSeleccionado
-      try {
-        const { data } = await api.request<PacienteDetalleDto>(obtenerPacientePorIdRequest(nuevoId))
-        seleccionado = {
-          id: data.id,
-          nombre: data.nombre,
-          apellido: data.apellido,
-          dni: data.dni,
-          edad: data.edad,
-          sexo: data.sexo,
-        }
-      } catch {
-        seleccionado = {
-          id: nuevoId,
+        const nuevoId = await crearPaciente({
           nombre: nombre.trim(),
           apellido: apellido.trim(),
           dni: dni.trim(),
-          edad: calcularEdadLocal(fechaNacimiento),
           sexo,
-        }
-      }
+          fechaNacimiento,
+          antecedentes: antecedentes.trim() || null,
+          medicoDeCabeceraId: medicoId,
+          factorDeRiesgoIds: factoresSeleccionados,
+          contactos: tieneAlgunDatoContacto
+            ? [
+                {
+                  nombre: contactoNombre.trim(),
+                  telefono: contactoTelefono.trim(),
+                  apellido: contactoApellido.trim() || null,
+                  parentesco: contactoParentesco.trim() || null,
+                },
+              ]
+            : undefined,
+        })
 
-      onCreado(seleccionado)
+        let seleccionado: PacienteSeleccionado
+        try {
+          const { data } = await api.request<PacienteDetalleDto>(obtenerPacientePorIdRequest(nuevoId))
+          seleccionado = {
+            id: data.id,
+            nombre: data.nombre,
+            apellido: data.apellido,
+            dni: data.dni,
+            edad: data.edad,
+            sexo: data.sexo,
+          }
+        } catch {
+          seleccionado = {
+            id: nuevoId,
+            nombre: nombre.trim(),
+            apellido: apellido.trim(),
+            dni: dni.trim(),
+            edad: calcularEdadLocal(fechaNacimiento),
+            sexo,
+          }
+        }
+
+        onCreado(seleccionado)
+      }, 'en-exito')
     } catch (err: unknown) {
       setErrorServidor(mensajeDeError(err))
-    } finally {
-      setEnviando(false)
     }
   }
 

@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
 import { ahoraInputLocal, inputLocalAIsoUtc } from '@/lib/fechas'
 import type { CondicionAlta, RegistrarAltaPayload } from '../api/internacionesApi'
@@ -89,7 +90,7 @@ function RegistrarAltaForm({
   const [fechaFin, setFechaFin] = useState(ahoraStr)
   const [errores, setErrores] = useState<ErroresRegistrarAlta>({})
   const [errorServidor, setErrorServidor] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
+  const { ejecutando: enviando, ejecutar } = useBloqueoAccion()
 
   const enviar = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -104,16 +105,17 @@ function RegistrarAltaForm({
     setErrores(validacion)
     if (Object.keys(validacion).length > 0) return
 
-    setEnviando(true)
     try {
-      await onSubmit({
-        condicionAlta,
-        fechaFin: inputLocalAIsoUtc(fechaFin),
-      })
+      await ejecutar(
+        () =>
+          onSubmit({
+            condicionAlta,
+            fechaFin: inputLocalAIsoUtc(fechaFin),
+          }),
+        'en-exito',
+      )
     } catch (err: unknown) {
       setErrorServidor(mensajeDeError(err))
-    } finally {
-      setEnviando(false)
     }
   }
 

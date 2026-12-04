@@ -36,6 +36,7 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { useApiQuery } from '@/hooks/useApiQuery'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
 import { ahoraInputLocal, inputLocalAIsoUtc, isoAInputLocal } from '@/lib/fechas'
 import {
@@ -140,7 +141,7 @@ function EditarInternacionForm({
 
   const [errores, setErrores] = useState<ErroresModificarInternacion>({})
   const [errorServidor, setErrorServidor] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
+  const { ejecutando: enviando, ejecutar: ejecutarGuardado } = useBloqueoAccion()
 
   const camas = camasQuery.data ?? []
   const camasDisponibles = camas.filter((c) => c.estado === 'Disponible')
@@ -220,26 +221,27 @@ function EditarInternacionForm({
   }
 
   const guardar = async () => {
-    setEnviando(true)
     try {
-      await onSubmit({
-        camaId,
-        fechaInternacion: inputLocalAIsoUtc(fechaInternacion),
-        manejo,
-        enfermedadActual: enfermedadActual.trim(),
-        motivoInternacionIds: motivoIds,
-        obraSocialId: obraSocialId ? Number(obraSocialId) : null,
-        aislamiento: aislamiento.trim() || null,
-        // En un swap el backend libera las camas aisladas de ambos pacientes
-        camaAislamientoId: camaDestinoSwap ? null : camaAislamientoId || null,
-        parametrosAntropometria: parametrosAntropometria.trim() || null,
-        tratamientoPrevio: tratamientoPrevio.trim() || null,
-        observaciones: observaciones.trim() || null,
-      }, camasAisladasALiberar.length > 0)
+      await ejecutarGuardado(async () => {
+        await onSubmit({
+          camaId,
+          fechaInternacion: inputLocalAIsoUtc(fechaInternacion),
+          manejo,
+          enfermedadActual: enfermedadActual.trim(),
+          motivoInternacionIds: motivoIds,
+          obraSocialId: obraSocialId ? Number(obraSocialId) : null,
+          aislamiento: aislamiento.trim() || null,
+          // En un swap el backend libera las camas aisladas de ambos pacientes
+          camaAislamientoId: camaDestinoSwap ? null : camaAislamientoId || null,
+          parametrosAntropometria: parametrosAntropometria.trim() || null,
+          tratamientoPrevio: tratamientoPrevio.trim() || null,
+          observaciones: observaciones.trim() || null,
+        }, camasAisladasALiberar.length > 0)
+        setConfirmarSwapAbierto(false)
+      }, 'en-exito')
     } catch (err: unknown) {
+      setConfirmarSwapAbierto(false)
       setErrorServidor(mensajeDeError(err))
-    } finally {
-      setEnviando(false)
     }
   }
 
@@ -549,7 +551,10 @@ function EditarInternacionForm({
         </Button>
       </DialogFooter>
 
-      <AlertDialog open={confirmarSwapAbierto} onOpenChange={setConfirmarSwapAbierto}>
+      <AlertDialog
+        open={confirmarSwapAbierto}
+        onOpenChange={(abierto) => !enviando && setConfirmarSwapAbierto(abierto)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="text-lg font-extrabold text-primary">
@@ -581,18 +586,23 @@ function EditarInternacionForm({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel size="lg" className="h-10 px-4">
+            <AlertDialogCancel
+              size="lg"
+              className="h-10 px-4"
+              disabled={enviando || !confirmarSwapAbierto}
+            >
               Volver
             </AlertDialogCancel>
             <AlertDialogAction
               size="lg"
               className="h-10 px-4"
-              onClick={() => {
-                setConfirmarSwapAbierto(false)
+              disabled={enviando || !confirmarSwapAbierto}
+              onClick={(e) => {
+                e.preventDefault()
                 void guardar()
               }}
             >
-              Confirmar swap
+              {enviando ? 'Confirmando…' : 'Confirmar swap'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

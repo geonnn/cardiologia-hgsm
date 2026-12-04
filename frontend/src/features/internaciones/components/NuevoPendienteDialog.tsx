@@ -12,6 +12,7 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
 import type { AgregarPendienteRequest } from '../api/internacionesApi'
 import { MAX_LONGITUD_TITULO_PENDIENTE } from '../constants'
@@ -37,7 +38,7 @@ export function NuevoPendienteDialog({
             Nuevo pendiente
           </DialogTitle>
           <DialogDescription>
-            Registrá una tarea, estudio o interconsulta pendiente para esta internación.
+            Registrá una tarea pendiente para esta internación.
           </DialogDescription>
         </DialogHeader>
 
@@ -61,7 +62,7 @@ function NuevoPendienteForm({
   const [descripcion, setDescripcion] = useState('')
   const [errores, setErrores] = useState<ErroresNuevoPendiente>({})
   const [errorServidor, setErrorServidor] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
+  const { ejecutando: enviando, ejecutar } = useBloqueoAccion()
 
   const enviar = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -72,16 +73,17 @@ function NuevoPendienteForm({
     setErrores(validacion)
     if (Object.keys(validacion).length > 0) return
 
-    setEnviando(true)
     try {
-      await onSubmit({
-        titulo: titulo.trim(),
-        descripcion: descripcion.trim(),
-      })
+      await ejecutar(
+        () =>
+          onSubmit({
+            titulo: titulo.trim(),
+            descripcion: descripcion.trim(),
+          }),
+        'en-exito',
+      )
     } catch (err: unknown) {
       setErrorServidor(mensajeDeError(err))
-    } finally {
-      setEnviando(false)
     }
   }
 
