@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { BedDoubleIcon, ExternalLinkIcon, ShieldAlertIcon, UserIcon } from 'lucide-react'
 import {
   AlertDialog,
@@ -11,6 +10,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import type { Cama } from '../types'
 
 interface DesbloquearCamaDialogProps {
@@ -29,22 +29,21 @@ export function DesbloquearCamaDialog({
   onConfirmar,
   onVerInternacion,
 }: DesbloquearCamaDialogProps) {
-  const [desbloqueando, setDesbloqueando] = useState(false)
+  const { ejecutando: desbloqueando, bloqueado, ejecutar } = useBloqueoAccion(open)
 
   if (!cama) return null
 
   const { bloqueadaPor } = cama
   const descripcionCama = `${cama.sector} #${cama.numero}`
 
-  const confirmar = async () => {
-    setDesbloqueando(true)
-    try {
-      await onConfirmar(cama)
-    } finally {
-      setDesbloqueando(false)
-      onOpenChange(false)
-    }
-  }
+  const confirmar = () =>
+    ejecutar(async () => {
+      try {
+        await onConfirmar(cama)
+      } finally {
+        onOpenChange(false)
+      }
+    }, 'siempre')
 
   return (
     <AlertDialog open={open} onOpenChange={(next) => !desbloqueando && onOpenChange(next)}>
@@ -64,7 +63,7 @@ export function DesbloquearCamaDialog({
                       <UserIcon className="size-4 shrink-0" />
                       <span>{bloqueadaPor.nombreCompleto}</span>
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                       <span className="inline-flex items-center gap-1">
                         <BedDoubleIcon className="size-3.5 shrink-0" />
                         <span>
@@ -88,8 +87,8 @@ export function DesbloquearCamaDialog({
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="mt-0.5 h-8 bg-background/80 text-xs font-semibold text-foreground"
-                        disabled={desbloqueando}
+                        className="mt-0.5 h-8 bg-background/80 text-sm font-semibold text-foreground"
+                        disabled={bloqueado}
                         onClick={() => {
                           onOpenChange(false)
                           onVerInternacion(bloqueadaPor.internacionId)
@@ -123,13 +122,13 @@ export function DesbloquearCamaDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel size="lg" className="h-10 px-4" disabled={desbloqueando}>
+          <AlertDialogCancel size="lg" className="h-10 px-4" disabled={bloqueado}>
             Cancelar
           </AlertDialogCancel>
           <AlertDialogAction
             size="lg"
             className="h-10 px-4"
-            disabled={desbloqueando}
+            disabled={bloqueado}
             onClick={(e) => {
               e.preventDefault()
               void confirmar()

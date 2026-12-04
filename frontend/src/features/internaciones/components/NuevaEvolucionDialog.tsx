@@ -12,6 +12,7 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
 import { ahoraInputLocal, inputLocalAIsoUtc } from '@/lib/fechas'
 import type { CrearEvolucionRequest } from '../api/internacionesApi'
@@ -34,10 +35,10 @@ export function NuevaEvolucionDialog({
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="text-xl font-extrabold text-primary">
-            Nueva evolución clínica
+            Nueva nota de evolución
           </DialogTitle>
           <DialogDescription>
-            Documentá el estado clínico actual, novedades del pase de sala y respuesta terapéutica.
+            Documentá la evolución de la internación.
           </DialogDescription>
         </DialogHeader>
 
@@ -62,7 +63,7 @@ function NuevaEvolucionForm({
   const [detalle, setDetalle] = useState('')
   const [errores, setErrores] = useState<ErroresNuevaEvolucion>({})
   const [errorServidor, setErrorServidor] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
+  const { ejecutando: enviando, ejecutar } = useBloqueoAccion()
 
   const enviar = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -73,16 +74,17 @@ function NuevaEvolucionForm({
     setErrores(validacion)
     if (Object.keys(validacion).length > 0) return
 
-    setEnviando(true)
     try {
-      await onSubmit({
-        fecha: inputLocalAIsoUtc(fecha),
-        detalle: detalle.trim(),
-      })
+      await ejecutar(
+        () =>
+          onSubmit({
+            fecha: inputLocalAIsoUtc(fecha),
+            detalle: detalle.trim(),
+          }),
+        'en-exito',
+      )
     } catch (err: unknown) {
       setErrorServidor(mensajeDeError(err))
-    } finally {
-      setEnviando(false)
     }
   }
 
@@ -121,7 +123,6 @@ function NuevaEvolucionForm({
           <Textarea
             id="evolucion-detalle"
             rows={7}
-            placeholder="Paciente estable hemodinámicamente, afebril, sin ángor ni disnea. ECG sin cambios agudos…"
             value={detalle}
             onChange={(e) => {
               setDetalle(e.target.value)

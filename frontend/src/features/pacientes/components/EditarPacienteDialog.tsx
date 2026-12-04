@@ -21,6 +21,7 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { useApiQuery } from '@/hooks/useApiQuery'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
 import { hoyIso } from '@/lib/fechas'
 import {
@@ -107,7 +108,7 @@ function EditarPacienteForm({
 
   const [errores, setErrores] = useState<ErroresPaciente>({})
   const [errorServidor, setErrorServidor] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
+  const { ejecutando: enviando, ejecutar } = useBloqueoAccion()
 
   const catalogosError = factoresQuery.error ?? medicosQuery.error
 
@@ -126,22 +127,23 @@ function EditarPacienteForm({
     setErrores(validacion)
     if (Object.keys(validacion).length > 0) return
 
-    setEnviando(true)
     try {
-      await onSubmit({
-        nombre: nombre.trim(),
-        apellido: apellido.trim(),
-        dni: dni.trim(),
-        sexo,
-        fechaNacimiento,
-        antecedentes: antecedentes.trim() || null,
-        medicoDeCabeceraNombre: medicoDeCabecera.trim(),
-        factorDeRiesgoIds: factoresSeleccionados,
-      })
+      await ejecutar(
+        () =>
+          onSubmit({
+            nombre: nombre.trim(),
+            apellido: apellido.trim(),
+            dni: dni.trim(),
+            sexo,
+            fechaNacimiento,
+            antecedentes: antecedentes.trim() || null,
+            medicoDeCabeceraNombre: medicoDeCabecera.trim(),
+            factorDeRiesgoIds: factoresSeleccionados,
+          }),
+        'en-exito',
+      )
     } catch (err: unknown) {
       setErrorServidor(mensajeDeError(err))
-    } finally {
-      setEnviando(false)
     }
   }
 
@@ -154,7 +156,7 @@ function EditarPacienteForm({
       )}
 
       <FieldGroup className="gap-4">
-        <p className="text-xs font-bold tracking-wide text-primary uppercase">Datos personales</p>
+        <p className="text-sm font-bold tracking-wide text-primary uppercase">Datos personales</p>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field data-invalid={errores.nombre ? true : undefined}>
@@ -233,7 +235,7 @@ function EditarPacienteForm({
         </div>
 
         <Separator />
-        <p className="text-xs font-bold tracking-wide text-primary uppercase">Perfil clínico</p>
+        <p className="text-sm font-bold tracking-wide text-primary uppercase">Perfil clínico</p>
 
         <Field data-invalid={errores.medicoDeCabecera ? true : undefined}>
           <FieldLabel htmlFor="editar-medico">Médico de cabecera</FieldLabel>

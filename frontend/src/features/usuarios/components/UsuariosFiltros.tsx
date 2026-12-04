@@ -48,7 +48,7 @@ export function UsuariosFiltros(props: UsuariosFiltrosProps) {
               variant="link"
               size="xs"
               onClick={props.onLimpiar}
-              className="h-auto p-0 text-xs font-semibold text-brand"
+              className="h-auto p-0 text-sm font-semibold text-brand"
             >
               Limpiar
             </Button>
@@ -58,7 +58,7 @@ export function UsuariosFiltros(props: UsuariosFiltrosProps) {
         <CardContent className="flex flex-col gap-4">
           {/* Búsqueda combinada (RF-08.3): cada campo es opcional y se combinan */}
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1.5 text-xs font-semibold text-primary">Buscar usuario</legend>
+            <legend className="mb-1.5 text-sm font-semibold text-primary">Buscar usuario</legend>
             <CampoBusqueda id="usuarios-buscar-apellido" label="Apellido" value={props.apellido} onChange={props.onApellidoChange} />
             <CampoBusqueda id="usuarios-buscar-nombre" label="Nombre" value={props.nombre} onChange={props.onNombreChange} />
             <CampoBusqueda
@@ -71,7 +71,7 @@ export function UsuariosFiltros(props: UsuariosFiltrosProps) {
 
           {/* Orden (RF-08.1) */}
           <Field className="gap-1.5">
-            <FieldLabel htmlFor="usuarios-orden" className="text-xs font-semibold text-primary">
+            <FieldLabel htmlFor="usuarios-orden" className="text-sm font-semibold text-primary">
               Ordenar por
             </FieldLabel>
             <Select value={props.orden} onValueChange={(v) => props.onOrdenChange(v as OrdenUsuarios)}>
@@ -90,7 +90,7 @@ export function UsuariosFiltros(props: UsuariosFiltrosProps) {
 
           {/* Rango de fecha de carga (RF-08.2) */}
           <Field className="gap-1.5" data-invalid={rangoInvalido ? true : undefined}>
-            <FieldLabel className="text-xs font-semibold text-primary">Fecha de carga</FieldLabel>
+            <FieldLabel className="text-sm font-semibold text-primary">Fecha de carga</FieldLabel>
             <div className="grid grid-cols-2 gap-2">
               <div className="flex flex-col gap-1">
                 <span className="text-[11px] text-muted-foreground">Desde</span>
@@ -100,7 +100,7 @@ export function UsuariosFiltros(props: UsuariosFiltrosProps) {
                   value={props.fechaDesde}
                   max={props.fechaHasta || undefined}
                   onChange={(e) => props.onFechaDesdeChange(e.target.value)}
-                  className="h-9 bg-card px-2 text-xs"
+                  className="h-9 bg-card px-2 text-sm"
                 />
               </div>
               <div className="flex flex-col gap-1">
@@ -111,7 +111,7 @@ export function UsuariosFiltros(props: UsuariosFiltrosProps) {
                   value={props.fechaHasta}
                   min={props.fechaDesde || undefined}
                   onChange={(e) => props.onFechaHastaChange(e.target.value)}
-                  className="h-9 bg-card px-2 text-xs"
+                  className="h-9 bg-card px-2 text-sm"
                 />
               </div>
             </div>

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -9,6 +8,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import type { ItemCatalogo } from '../types'
 
 interface EliminarCatalogoDialogProps {
@@ -24,17 +24,17 @@ interface EliminarCatalogoDialogProps {
 
 /** Confirmación antes de eliminar un elemento del catálogo. */
 export function EliminarCatalogoDialog({ open, item, restriccion, onOpenChange, onConfirmar }: EliminarCatalogoDialogProps) {
-  const [eliminando, setEliminando] = useState(false)
+  const { ejecutando: eliminando, bloqueado, ejecutar } = useBloqueoAccion(open)
 
-  const confirmar = async () => {
+  const confirmar = () => {
     if (!item) return
-    setEliminando(true)
-    try {
-      await onConfirmar(item)
-    } finally {
-      setEliminando(false)
-      onOpenChange(false)
-    }
+    return ejecutar(async () => {
+      try {
+        await onConfirmar(item)
+      } finally {
+        onOpenChange(false)
+      }
+    }, 'siempre')
   }
 
   return (
@@ -49,14 +49,14 @@ export function EliminarCatalogoDialog({ open, item, restriccion, onOpenChange, 
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel size="lg" className="h-11 px-4" disabled={eliminando}>
+          <AlertDialogCancel size="lg" className="h-11 px-4" disabled={bloqueado}>
             Cancelar
           </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             size="lg"
             className="h-11 px-4"
-            disabled={eliminando}
+            disabled={bloqueado}
             onClick={(e) => {
               // Radix cierra el diálogo al hacer clic: se cierra recién cuando responde la API
               e.preventDefault()

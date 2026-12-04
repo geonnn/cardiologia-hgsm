@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { useApiQuery } from '@/hooks/useApiQuery'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
 import { hoyIso } from '@/lib/fechas'
 import { listarTiposEstudioRequest, type TipoEstudio } from '../api/catalogosApi'
@@ -72,7 +73,7 @@ function NuevoEstudioForm({
   const [descripcion, setDescripcion] = useState('')
   const [errores, setErrores] = useState<ErroresEstudio>({})
   const [errorServidor, setErrorServidor] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
+  const { ejecutando: enviando, ejecutar } = useBloqueoAccion()
 
   // Si aún no eligió manualmente, preseleccionar el primer tipo disponible sin usar effect
   const tipoEfectivo: number | '' = tipoEstudioId !== '' ? tipoEstudioId : (tipos[0]?.id ?? '')
@@ -91,18 +92,19 @@ function NuevoEstudioForm({
     setErrores(validacion)
     if (Object.keys(validacion).length > 0) return
 
-    setEnviando(true)
     try {
-      await onSubmit({
-        tipoEstudioId: Number(tipoEfectivo),
-        titulo: titulo.trim(),
-        fecha,
-        descripcion: descripcion.trim(),
-      })
+      await ejecutar(
+        () =>
+          onSubmit({
+            tipoEstudioId: Number(tipoEfectivo),
+            titulo: titulo.trim(),
+            fecha,
+            descripcion: descripcion.trim(),
+          }),
+        'en-exito',
+      )
     } catch (err: unknown) {
       setErrorServidor(mensajeDeError(err))
-    } finally {
-      setEnviando(false)
     }
   }
 

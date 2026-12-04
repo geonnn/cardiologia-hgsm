@@ -13,6 +13,7 @@ import {
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { ROL_USUARIO } from '@/lib/sesion'
 import { erroresPorCampo } from '../erroresApi'
 import {
@@ -69,7 +70,7 @@ function NuevoUsuarioForm({ roles, onCrear }: Pick<NuevoUsuarioDialogProps, 'rol
     rol: '',
   })
   const [intentoEnviar, setIntentoEnviar] = useState(false)
-  const [enviando, setEnviando] = useState(false)
+  const { ejecutando: enviando, ejecutar } = useBloqueoAccion()
   const [erroresServidor, setErroresServidor] = useState<ErroresNuevoUsuario>({})
   const [errorGeneral, setErrorGeneral] = useState<string>()
 
@@ -97,16 +98,13 @@ function NuevoUsuarioForm({ roles, onCrear }: Pick<NuevoUsuarioDialogProps, 'rol
       return
     }
 
-    setEnviando(true)
     try {
-      await onCrear(datosAEnviar)
+      await ejecutar(() => onCrear(datosAEnviar), 'en-exito')
     } catch (err) {
       const { porCampo, general } = erroresPorCampo(err, CAMPOS_API)
       setErroresServidor(porCampo)
       setErrorGeneral(general)
       enfocarPrimerError(porCampo)
-    } finally {
-      setEnviando(false)
     }
   }
 
@@ -195,7 +193,7 @@ function NuevoUsuarioForm({ roles, onCrear }: Pick<NuevoUsuarioDialogProps, 'rol
 
       <DialogFooter>
         <DialogClose asChild>
-          <Button variant="outline" size="lg" className="h-11 px-4" disabled={enviando}>
+          <Button type="button" variant="outline" size="lg" className="h-11 px-4" disabled={enviando}>
             Cancelar
           </Button>
         </DialogClose>

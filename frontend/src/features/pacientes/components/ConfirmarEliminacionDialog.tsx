@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -9,6 +8,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 
 interface ConfirmarEliminacionDialogProps {
   open: boolean
@@ -26,17 +26,16 @@ export function ConfirmarEliminacionDialog({
   onOpenChange,
   onConfirmar,
 }: ConfirmarEliminacionDialogProps) {
-  const [eliminando, setEliminando] = useState(false)
+  const { ejecutando: eliminando, bloqueado, ejecutar } = useBloqueoAccion(open)
 
-  const confirmar = async () => {
-    setEliminando(true)
-    try {
-      await onConfirmar()
-    } finally {
-      setEliminando(false)
-      onOpenChange(false)
-    }
-  }
+  const confirmar = () =>
+    ejecutar(async () => {
+      try {
+        await onConfirmar()
+      } finally {
+        onOpenChange(false)
+      }
+    }, 'siempre')
 
   return (
     <AlertDialog open={open} onOpenChange={(next) => !eliminando && onOpenChange(next)}>
@@ -48,14 +47,14 @@ export function ConfirmarEliminacionDialog({
           <AlertDialogDescription className="wrap-anywhere">{descripcion}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel size="lg" className="h-10 px-4" disabled={eliminando}>
+          <AlertDialogCancel size="lg" className="h-10 px-4" disabled={bloqueado}>
             Cancelar
           </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             size="lg"
             className="h-10 px-4"
-            disabled={eliminando}
+            disabled={bloqueado}
             onClick={(e) => {
               e.preventDefault()
               void confirmar()

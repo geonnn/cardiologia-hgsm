@@ -6,7 +6,7 @@ import {
   ChevronRightIcon,
   ClipboardListIcon,
   HeartPulseIcon,
-  LayoutDashboardIcon,
+  HomeIcon,
   LogOutIcon,
   PlusIcon,
   StethoscopeIcon,
@@ -27,6 +27,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { cerrarSesion } from '@/features/auth/api/authApi'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { esAdministrador, useSesion } from '@/lib/sesion'
 import { cn } from '@/lib/utils'
 
@@ -40,7 +41,7 @@ type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean }
 
 /** Vistas principales del servicio: arriba y destacadas. */
 const NAV_PRINCIPAL: ReadonlyArray<NavItem> = [
-  { to: '/', label: 'Inicio', icon: LayoutDashboardIcon, end: true },
+  { to: '/', label: 'Inicio', icon: HomeIcon, end: true },
   { to: '/camas', label: 'Mapa de Camas', icon: BedDoubleIcon },
   { to: '/pacientes', label: 'Pacientes', icon: UsersIcon },
 ]
@@ -64,20 +65,23 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
   // El administrador sólo ve la gestión de usuarios; el resto del personal, las funciones asistenciales
   const admin = esAdministrador(usuario)
   const [confirmarSalidaAbierto, setConfirmarSalidaAbierto] = useState(false)
-  const [cerrandoSesion, setCerrandoSesion] = useState(false)
+  const {
+    ejecutando: cerrandoSesion,
+    bloqueado: bloqueoSalida,
+    ejecutar: ejecutarSalida,
+  } = useBloqueoAccion(confirmarSalidaAbierto)
 
   // RF-04: al borrarse la sesión, RequireAuth redirige al login
-  const confirmarSalida = async () => {
-    setCerrandoSesion(true)
-    try {
-      await cerrarSesion()
-    } catch {
-      // La sesión local ya se borró; si la API no respondió, igual se sale
-    } finally {
-      setCerrandoSesion(false)
-      setConfirmarSalidaAbierto(false)
-    }
-  }
+  const confirmarSalida = () =>
+    ejecutarSalida(async () => {
+      try {
+        await cerrarSesion()
+      } catch {
+        // La sesión local ya se borró; si la API no respondió, igual se sale
+      } finally {
+        setConfirmarSalidaAbierto(false)
+      }
+    }, 'siempre')
 
   return (
     <>
@@ -187,7 +191,7 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
           <p className="truncate text-sm font-semibold text-white">
             {usuario ? `${usuario.nombre} ${usuario.apellido}` : 'Personal de Guardia'}
           </p>
-          <p className="truncate text-xs text-primary-foreground/75">{usuario?.email ?? 'Servicio Cardiología'}</p>
+          <p className="truncate text-sm text-primary-foreground/75">{usuario?.email ?? 'Servicio Cardiología'}</p>
         </div>
         <button
           type="button"
@@ -216,14 +220,14 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel size="lg" className="h-10 px-4" disabled={cerrandoSesion}>
+          <AlertDialogCancel size="lg" className="h-10 px-4" disabled={bloqueoSalida}>
             Cancelar
           </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             size="lg"
             className="h-10 px-4"
-            disabled={cerrandoSesion}
+            disabled={bloqueoSalida}
             onClick={(e) => {
               // Radix cierra el diálogo al hacer clic: se cierra recién cuando responde la API
               e.preventDefault()

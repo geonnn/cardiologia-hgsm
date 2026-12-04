@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
+import { PageTitle } from '@/components/layout'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -212,7 +213,8 @@ export function DetallePacientePage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4">
-      <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <PageTitle>Ficha de paciente</PageTitle>
         <Button type="button" variant="outline" size="sm" onClick={() => navigate('/pacientes')}>
           <ArrowLeftIcon className="size-4" />
           <span>Volver a pacientes</span>
@@ -228,12 +230,12 @@ export function DetallePacientePage() {
           <div className="flex min-w-0 items-center gap-4">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="truncate text-xl font-extrabold tracking-tight text-primary sm:text-2xl">
+                <h2 className="truncate text-xl font-extrabold tracking-tight text-primary sm:text-2xl">
                   {paciente.apellido}, {paciente.nombre}
-                </h1>
+                </h2>
                 <Badge
                   variant="secondary"
-                  className="rounded-md bg-primary/10 px-2 font-mono text-xs font-semibold text-primary"
+                  className="rounded-md bg-primary/10 px-2 font-mono text-sm font-semibold text-primary"
                 >
                   DNI {paciente.dni}
                 </Badge>
@@ -361,7 +363,7 @@ export function DetallePacientePage() {
         >
           <StethoscopeIcon className="size-4" />
           <span>Estudios médicos</span>
-          <Badge variant="secondary" className="h-5 px-1.5 text-xs tabular-nums">
+          <Badge variant="secondary" className="h-5 px-1.5 text-sm tabular-nums">
             {estudios.length}
           </Badge>
         </button>
@@ -394,7 +396,7 @@ export function DetallePacientePage() {
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
-                <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                <span className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                   Factores de riesgo cardiovascular
                 </span>
                 {paciente.factoresDeRiesgo.length > 0 ? (
@@ -403,7 +405,7 @@ export function DetallePacientePage() {
                       <Badge
                         key={f.id}
                         variant="secondary"
-                        className="border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary"
+                        className="border border-primary/20 bg-primary/10 px-2.5 py-1 text-sm font-semibold text-primary"
                       >
                         {f.nombre}
                       </Badge>
@@ -417,7 +419,7 @@ export function DetallePacientePage() {
               </div>
 
               <div className="flex flex-col gap-2">
-                <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                <span className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                   Antecedentes clínicos relevantes
                 </span>
                 <div className="rounded-lg border bg-muted/30 p-3.5 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
@@ -430,7 +432,7 @@ export function DetallePacientePage() {
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                <span className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                   Médico de cabecera
                 </span>
                 <span className="text-sm font-medium text-foreground">
@@ -448,7 +450,7 @@ export function DetallePacientePage() {
                 Contactos familiares
               </CardTitle>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground">
+                <span className="text-sm text-muted-foreground">
                   {paciente.contactos.length} de {MAX_CONTACTOS}
                 </span>
                 {paciente.contactos.length < MAX_CONTACTOS && (
@@ -521,7 +523,7 @@ export function DetallePacientePage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold text-primary">Estudios complementarios realizados</h2>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Registro cronológico ordenado del más reciente al más antiguo
               </p>
             </div>
@@ -591,7 +593,7 @@ export function DetallePacientePage() {
                       </CardTitle>
                     </div>
                     <div className="flex shrink-0 items-center gap-3">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground tabular-nums">
+                      <span className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground tabular-nums">
                         <CalendarIcon className="size-3.5" />
                         <span>{formatearFecha(est.fecha)}</span>
                       </span>

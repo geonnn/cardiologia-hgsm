@@ -201,7 +201,7 @@ export function NuevoPacientePage() {
         <form noValidate onSubmit={enviar} aria-busy={enviando}>
           <CardHeader className="border-b px-6 pt-6 pb-4">
             <PageTitle>Registrar nuevo paciente</PageTitle>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Los campos marcados con <span className="text-destructive">*</span> son obligatorios.
             </p>
           </CardHeader>
@@ -377,7 +377,7 @@ export function NuevoPacientePage() {
                         className="flex flex-col gap-4 rounded-lg border bg-muted/25 p-4"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-bold tracking-wide text-primary uppercase">
+                          <span className="text-sm font-bold tracking-wide text-primary uppercase">
                             Contacto #{idx + 1}
                           </span>
                           <Button

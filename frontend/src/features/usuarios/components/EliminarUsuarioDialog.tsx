@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -9,6 +8,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import type { Usuario } from '../api/usuariosApi'
 
 interface EliminarUsuarioDialogProps {
@@ -22,17 +22,17 @@ interface EliminarUsuarioDialogProps {
 
 /** RF-09 — Confirmación explícita antes de eliminar un usuario. */
 export function EliminarUsuarioDialog({ open, usuario, onOpenChange, onConfirmar }: EliminarUsuarioDialogProps) {
-  const [eliminando, setEliminando] = useState(false)
+  const { ejecutando: eliminando, bloqueado, ejecutar } = useBloqueoAccion(open)
 
-  const confirmar = async () => {
+  const confirmar = () => {
     if (!usuario) return
-    setEliminando(true)
-    try {
-      await onConfirmar(usuario)
-    } finally {
-      setEliminando(false)
-      onOpenChange(false)
-    }
+    return ejecutar(async () => {
+      try {
+        await onConfirmar(usuario)
+      } finally {
+        onOpenChange(false)
+      }
+    }, 'siempre')
   }
 
   return (
@@ -48,14 +48,14 @@ export function EliminarUsuarioDialog({ open, usuario, onOpenChange, onConfirmar
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel size="lg" className="h-11 px-4" disabled={eliminando}>
+          <AlertDialogCancel size="lg" className="h-11 px-4" disabled={bloqueado}>
             Cancelar
           </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             size="lg"
             className="h-11 px-4"
-            disabled={eliminando}
+            disabled={bloqueado}
             onClick={(e) => {
               // Radix cierra el diálogo al hacer clic: se cierra recién cuando responde la API
               e.preventDefault()

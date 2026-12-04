@@ -36,6 +36,7 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { useApiQuery } from '@/hooks/useApiQuery'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
 import { ahoraInputLocal, inputLocalAIsoUtc, isoAInputLocal } from '@/lib/fechas'
 import {
@@ -140,7 +141,7 @@ function EditarInternacionForm({
 
   const [errores, setErrores] = useState<ErroresModificarInternacion>({})
   const [errorServidor, setErrorServidor] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
+  const { ejecutando: enviando, ejecutar: ejecutarGuardado } = useBloqueoAccion()
 
   const camas = camasQuery.data ?? []
   const camasDisponibles = camas.filter((c) => c.estado === 'Disponible')
@@ -220,26 +221,27 @@ function EditarInternacionForm({
   }
 
   const guardar = async () => {
-    setEnviando(true)
     try {
-      await onSubmit({
-        camaId,
-        fechaInternacion: inputLocalAIsoUtc(fechaInternacion),
-        manejo,
-        enfermedadActual: enfermedadActual.trim(),
-        motivoInternacionIds: motivoIds,
-        obraSocialId: obraSocialId ? Number(obraSocialId) : null,
-        aislamiento: aislamiento.trim() || null,
-        // En un swap el backend libera las camas aisladas de ambos pacientes
-        camaAislamientoId: camaDestinoSwap ? null : camaAislamientoId || null,
-        parametrosAntropometria: parametrosAntropometria.trim() || null,
-        tratamientoPrevio: tratamientoPrevio.trim() || null,
-        observaciones: observaciones.trim() || null,
-      }, camasAisladasALiberar.length > 0)
+      await ejecutarGuardado(async () => {
+        await onSubmit({
+          camaId,
+          fechaInternacion: inputLocalAIsoUtc(fechaInternacion),
+          manejo,
+          enfermedadActual: enfermedadActual.trim(),
+          motivoInternacionIds: motivoIds,
+          obraSocialId: obraSocialId ? Number(obraSocialId) : null,
+          aislamiento: aislamiento.trim() || null,
+          // En un swap el backend libera las camas aisladas de ambos pacientes
+          camaAislamientoId: camaDestinoSwap ? null : camaAislamientoId || null,
+          parametrosAntropometria: parametrosAntropometria.trim() || null,
+          tratamientoPrevio: tratamientoPrevio.trim() || null,
+          observaciones: observaciones.trim() || null,
+        }, camasAisladasALiberar.length > 0)
+        setConfirmarSwapAbierto(false)
+      }, 'en-exito')
     } catch (err: unknown) {
+      setConfirmarSwapAbierto(false)
       setErrorServidor(mensajeDeError(err))
-    } finally {
-      setEnviando(false)
     }
   }
 
@@ -254,7 +256,7 @@ function EditarInternacionForm({
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Columna izquierda: ubicación, motivos y enfermedad actual */}
         <FieldGroup className="gap-3.5 lg:col-span-7">
-          <p className="text-xs font-bold tracking-wide text-primary uppercase">
+          <p className="text-sm font-bold tracking-wide text-primary uppercase">
             Ubicación y datos de ingreso
           </p>
 
@@ -312,7 +314,7 @@ function EditarInternacionForm({
                     <>
                       <SelectSeparator />
                       <SelectGroup>
-                        <SelectLabel>Camas ocupadas (intercambio / swap)</SelectLabel>
+                        <SelectLabel>Camas ocupadas (intercambio)</SelectLabel>
                         {camasOcupadasOtras.map((c) => (
                           <SelectItem key={c.id} value={c.id}>
                             {c.sector} #{c.numeroCama} —{' '}
@@ -331,7 +333,7 @@ function EditarInternacionForm({
 
             <Field>
               <FieldLabel htmlFor="editar-int-manejo">
-                Tipo de tratamiento <span className="text-destructive">*</span>
+                Manejo de la internación <span className="text-destructive">*</span>
               </FieldLabel>
               <Select value={manejo} onValueChange={(v) => setManejo(v as Manejo)}>
                 <SelectTrigger id="editar-int-manejo">
@@ -349,7 +351,7 @@ function EditarInternacionForm({
           </div>
 
           {camaDestinoSwap && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
+            <div className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-950">
               <ArrowLeftRightIcon className="mt-0.5 size-4 shrink-0 text-amber-700" />
               <span>
                 <strong>Intercambio automático (swap):</strong> al guardar,{' '}
@@ -420,7 +422,7 @@ function EditarInternacionForm({
           </div>
 
           <Separator />
-          <p className="text-xs font-bold tracking-wide text-primary uppercase">
+          <p className="text-sm font-bold tracking-wide text-primary uppercase">
             Motivo y cuadro clínico
           </p>
 
@@ -448,7 +450,7 @@ function EditarInternacionForm({
 
         {/* Columna derecha: aislamiento y datos clínicos complementarios */}
         <FieldGroup className="gap-3.5 border-t pt-4 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5">
-          <p className="text-xs font-bold tracking-wide text-primary uppercase">
+          <p className="text-sm font-bold tracking-wide text-primary uppercase">
             Aislamiento y datos complementarios
           </p>
 
@@ -457,7 +459,6 @@ function EditarInternacionForm({
             <Input
               id="editar-int-aislamiento"
               maxLength={MAX_LONGITUD_AISLAMIENTO}
-              placeholder="Ej. Contacto, Respiratorio"
               className="h-10"
               value={aislamiento}
               onChange={(e) => setAislamiento(e.target.value)}
@@ -550,7 +551,10 @@ function EditarInternacionForm({
         </Button>
       </DialogFooter>
 
-      <AlertDialog open={confirmarSwapAbierto} onOpenChange={setConfirmarSwapAbierto}>
+      <AlertDialog
+        open={confirmarSwapAbierto}
+        onOpenChange={(abierto) => !enviando && setConfirmarSwapAbierto(abierto)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="text-lg font-extrabold text-primary">
@@ -582,18 +586,23 @@ function EditarInternacionForm({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel size="lg" className="h-10 px-4">
+            <AlertDialogCancel
+              size="lg"
+              className="h-10 px-4"
+              disabled={enviando || !confirmarSwapAbierto}
+            >
               Volver
             </AlertDialogCancel>
             <AlertDialogAction
               size="lg"
               className="h-10 px-4"
-              onClick={() => {
-                setConfirmarSwapAbierto(false)
+              disabled={enviando || !confirmarSwapAbierto}
+              onClick={(e) => {
+                e.preventDefault()
                 void guardar()
               }}
             >
-              Confirmar swap
+              {enviando ? 'Confirmando…' : 'Confirmar swap'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

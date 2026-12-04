@@ -152,7 +152,7 @@ export function PendientesDashboardPanel({
             </div>
           ) : query.error && pendientes.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-2 py-4 text-center">
-              <p className="text-xs text-destructive">{query.error}</p>
+              <p className="text-sm text-destructive">{query.error}</p>
               <Button
                 type="button"
                 variant="outline"
@@ -170,7 +170,7 @@ export function PendientesDashboardPanel({
                   ? 'No hay pendientes sin resolver'
                   : `No hay pendientes sin resolver en ${sector}`}
               </p>
-              <p className="text-xs">
+              <p className="text-sm">
                 Todas las tareas registradas en internaciones activas están al día.
               </p>
             </div>
@@ -203,7 +203,7 @@ export function PendientesDashboardPanel({
                             {item.sector} #{item.numeroCama}
                           </Badge>
                         </div>
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                           <span className="shrink-0 font-medium text-foreground/80">
                             {item.pacienteApellido}, {item.pacienteNombre}
                           </span>

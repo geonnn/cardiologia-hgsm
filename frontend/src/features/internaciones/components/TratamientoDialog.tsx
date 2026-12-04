@@ -13,6 +13,7 @@ import {
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
 import { ahoraInputLocal, inputLocalAIsoUtc, isoAInputLocal } from '@/lib/fechas'
 import type { Tratamiento } from '../api/internacionesApi'
@@ -47,7 +48,7 @@ export function TratamientoDialog({
           <DialogDescription>
             {esEdicion
               ? 'Modificá la descripción y/o fecha del último esquema de indicaciones registrado.'
-              : 'Registrá las indicaciones médicas, fármacos y dosis vigentes para esta internación.'}
+              : 'Registrá las indicaciones médicas para esta internación.'}
           </DialogDescription>
         </DialogHeader>
 
@@ -82,7 +83,7 @@ function TratamientoForm({
   const [descripcion, setDescripcion] = useState(tratamiento?.descripcion ?? '')
   const [errores, setErrores] = useState<ErroresTratamiento>({})
   const [errorServidor, setErrorServidor] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
+  const { ejecutando: enviando, ejecutar } = useBloqueoAccion()
 
   const enviar = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -98,16 +99,17 @@ function TratamientoForm({
     setErrores(validacion)
     if (Object.keys(validacion).length > 0) return
 
-    setEnviando(true)
     try {
-      await onSubmit({
-        descripcion: descripcion.trim(),
-        fecha: fechaModificada && fecha ? inputLocalAIsoUtc(fecha) : null,
-      })
+      await ejecutar(
+        () =>
+          onSubmit({
+            descripcion: descripcion.trim(),
+            fecha: fechaModificada && fecha ? inputLocalAIsoUtc(fecha) : null,
+          }),
+        'en-exito',
+      )
     } catch (err: unknown) {
       setErrorServidor(mensajeDeError(err))
-    } finally {
-      setEnviando(false)
     }
   }
 
@@ -151,7 +153,7 @@ function TratamientoForm({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 gap-1.5 px-2 text-xs font-semibold text-primary hover:bg-primary/10 hover:text-primary"
+                className="h-7 gap-1.5 px-2 text-sm font-semibold text-primary hover:bg-primary/10 hover:text-primary"
                 onClick={() => {
                   setDescripcion(esquemaVigente)
                   if (errores.descripcion) {
@@ -167,7 +169,6 @@ function TratamientoForm({
           <Textarea
             id="tratamiento-descripcion"
             rows={7}
-            placeholder="Ej.: AAS 100 mg/día VO, Clopidogrel 75 mg/día VO, Atorvastatina 80 mg/día, Furosemida 20 mg c/12 h EV…"
             value={descripcion}
             onChange={(e) => {
               setDescripcion(e.target.value)

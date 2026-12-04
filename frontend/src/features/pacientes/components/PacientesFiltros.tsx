@@ -91,7 +91,7 @@ export function PacientesFiltros({
               variant="link"
               size="xs"
               onClick={onLimpiar}
-              className="h-auto p-0 text-xs font-semibold text-brand"
+              className="h-auto p-0 text-sm font-semibold text-brand"
             >
               Limpiar
             </Button>
@@ -101,7 +101,7 @@ export function PacientesFiltros({
         <CardContent className="flex flex-col gap-4">
           {/* 1. Búsqueda combinada (RF-26.3) */}
           <Field className="gap-1.5">
-            <FieldLabel htmlFor="pacientes-busqueda" className="text-xs font-semibold text-primary">
+            <FieldLabel htmlFor="pacientes-busqueda" className="text-sm font-semibold text-primary">
               Buscar paciente
             </FieldLabel>
             <div className="relative">
@@ -122,7 +122,7 @@ export function PacientesFiltros({
 
           {/* 2. Estado de internación */}
           <fieldset className="flex flex-col">
-            <legend className="mb-1.5 text-xs leading-snug font-semibold text-primary">
+            <legend className="mb-1.5 text-sm leading-snug font-semibold text-primary">
               Estado de internación
             </legend>
             <div className="grid h-9 grid-cols-3 gap-0.5 rounded-lg border border-input bg-card p-0.5">
@@ -132,7 +132,7 @@ export function PacientesFiltros({
                   <label
                     key={opcion.value}
                     className={cn(
-                      'relative flex h-full cursor-pointer items-center justify-center rounded-md px-1.5 text-xs transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50',
+                      'relative flex h-full cursor-pointer items-center justify-center rounded-md px-1.5 text-sm transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50',
                       activo
                         ? 'bg-primary font-semibold text-primary-foreground shadow-xs'
                         : 'font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground',
@@ -155,7 +155,7 @@ export function PacientesFiltros({
 
         {/* 2. Ordenamiento (RF-26.1) */}
         <Field className="gap-1.5">
-          <FieldLabel htmlFor="pacientes-orden" className="text-xs font-semibold text-primary">
+          <FieldLabel htmlFor="pacientes-orden" className="text-sm font-semibold text-primary">
             Ordenar por
           </FieldLabel>
           <div className="flex flex-col gap-2">
@@ -207,7 +207,7 @@ export function PacientesFiltros({
 
         {/* 5. Sexo */}
         <Field className="gap-1.5">
-          <FieldLabel htmlFor="pacientes-sexo" className="text-xs font-semibold text-primary">
+          <FieldLabel htmlFor="pacientes-sexo" className="text-sm font-semibold text-primary">
             Sexo
           </FieldLabel>
           <Select
@@ -227,7 +227,7 @@ export function PacientesFiltros({
 
         {/* 6. Rango de fecha de carga (RF-26.2) */}
         <Field className="gap-1.5">
-          <FieldLabel className="text-xs font-semibold text-primary">
+          <FieldLabel className="text-sm font-semibold text-primary">
             Fecha de carga (registro)
           </FieldLabel>
           <div className="grid grid-cols-2 gap-2">
@@ -238,7 +238,7 @@ export function PacientesFiltros({
                 aria-label="Fecha de carga desde"
                 value={fechaCargaDesde}
                 onChange={(e) => onFechaCargaDesdeChange(e.target.value)}
-                className="h-9 bg-card px-2 text-xs"
+                className="h-9 bg-card px-2 text-sm"
               />
             </div>
             <div className="flex flex-col gap-1">
@@ -248,7 +248,7 @@ export function PacientesFiltros({
                 aria-label="Fecha de carga hasta"
                 value={fechaCargaHasta}
                 onChange={(e) => onFechaCargaHastaChange(e.target.value)}
-                className="h-9 bg-card px-2 text-xs"
+                className="h-9 bg-card px-2 text-sm"
               />
             </div>
           </div>

@@ -72,7 +72,7 @@ export function HistorialInternacionesPanel({
         <CardContent className="flex flex-wrap items-end justify-between gap-3 p-4">
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex flex-col gap-1">
-              <label htmlFor="hist-int-desde" className="text-xs font-semibold text-primary">
+              <label htmlFor="hist-int-desde" className="text-sm font-semibold text-primary">
                 Ingreso desde
               </label>
               <Input
@@ -80,12 +80,12 @@ export function HistorialInternacionesPanel({
                 type="date"
                 value={fechaDesde}
                 onChange={(e) => setFechaDesde(e.target.value)}
-                className="h-9 w-40 bg-card text-xs"
+                className="h-9 w-40 bg-card text-sm"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="hist-int-hasta" className="text-xs font-semibold text-primary">
+              <label htmlFor="hist-int-hasta" className="text-sm font-semibold text-primary">
                 Ingreso hasta
               </label>
               <Input
@@ -93,12 +93,12 @@ export function HistorialInternacionesPanel({
                 type="date"
                 value={fechaHasta}
                 onChange={(e) => setFechaHasta(e.target.value)}
-                className="h-9 w-40 bg-card text-xs"
+                className="h-9 w-40 bg-card text-sm"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="hist-int-orden" className="text-xs font-semibold text-primary">
+              <label htmlFor="hist-int-orden" className="text-sm font-semibold text-primary">
                 Orden
               </label>
               <Select
@@ -236,10 +236,10 @@ export function HistorialInternacionesPanel({
                               {item.cama.sector} #{item.cama.numeroCama}
                             </span>
                           </span>
-                          <Badge variant="outline" className="text-xs font-semibold">
+                          <Badge variant="outline" className="text-sm font-semibold">
                             Manejo {item.manejo}
                           </Badge>
-                          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+                          <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground tabular-nums">
                             <CalendarIcon className="size-3.5" />
                             <span>
                               Ingreso:{' '}
@@ -249,7 +249,7 @@ export function HistorialInternacionesPanel({
                             </span>
                           </span>
                           {item.fechaFin && (
-                            <span className="text-xs text-muted-foreground tabular-nums">
+                            <span className="text-sm text-muted-foreground tabular-nums">
                               Egreso:{' '}
                               <strong className="text-foreground">
                                 {formatearFechaHora(item.fechaFin)}
@@ -264,7 +264,7 @@ export function HistorialInternacionesPanel({
                               <Badge
                                 key={m.id}
                                 variant="secondary"
-                                className="border border-primary/15 bg-primary/10 text-xs font-semibold text-primary"
+                                className="border border-primary/15 bg-primary/10 text-sm font-semibold text-primary"
                               >
                                 {m.nombre}
                               </Badge>

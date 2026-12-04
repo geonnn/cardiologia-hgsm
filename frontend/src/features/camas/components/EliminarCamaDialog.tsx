@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -9,6 +8,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import type { Cama } from '../types'
 
 interface EliminarCamaDialogProps {
@@ -22,19 +22,19 @@ interface EliminarCamaDialogProps {
 
 /** Confirmación explícita antes de eliminar una cama disponible o deshabilitada. */
 export function EliminarCamaDialog({ open, cama, onOpenChange, onConfirmar }: EliminarCamaDialogProps) {
-  const [eliminando, setEliminando] = useState(false)
+  const { ejecutando: eliminando, bloqueado, ejecutar } = useBloqueoAccion(open)
 
   const descripcionCama = cama ? `${cama.sector} #${cama.numero}` : ''
 
-  const confirmar = async () => {
+  const confirmar = () => {
     if (!cama) return
-    setEliminando(true)
-    try {
-      await onConfirmar(cama)
-    } finally {
-      setEliminando(false)
-      onOpenChange(false)
-    }
+    return ejecutar(async () => {
+      try {
+        await onConfirmar(cama)
+      } finally {
+        onOpenChange(false)
+      }
+    }, 'siempre')
   }
 
   return (
@@ -50,14 +50,14 @@ export function EliminarCamaDialog({ open, cama, onOpenChange, onConfirmar }: El
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel size="lg" className="h-11 px-4" disabled={eliminando}>
+          <AlertDialogCancel size="lg" className="h-11 px-4" disabled={bloqueado}>
             Cancelar
           </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             size="lg"
             className="h-11 px-4"
-            disabled={eliminando}
+            disabled={bloqueado}
             onClick={(e) => {
               // Radix cierra el diálogo al hacer clic: se cierra recién cuando responde la API
               e.preventDefault()
