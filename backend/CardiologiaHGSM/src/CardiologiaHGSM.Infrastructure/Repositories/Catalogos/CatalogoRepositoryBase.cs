@@ -17,11 +17,11 @@ public abstract class CatalogoRepositoryBase<T, TId>(CardiologiaDbContext contex
         if (!string.IsNullOrWhiteSpace(busqueda))
         {
             var patron = $"%{busqueda.Trim()}%";
-            query = query.Where(e => EF.Functions.ILike(e.Nombre, patron));
+            query = query.Where(e => EF.Functions.ILike(EF.Functions.Unaccent(e.Nombre), EF.Functions.Unaccent(patron)));
         }
 
         return await query
-            .OrderBy(e => e.Nombre)
+            .OrderBy(e => EF.Functions.Collate(e.Nombre, PostgresCollations.Espanol))
             .ToListAsync(ct);
     }
 
@@ -30,11 +30,13 @@ public abstract class CatalogoRepositoryBase<T, TId>(CardiologiaDbContext contex
 
     public async Task<bool> ExisteNombreAsync(string nombre, TId? excluirId = null, CancellationToken ct = default)
     {
-        var normalizado = nombre.Trim().ToLower();
+        var limpio = nombre.Trim();
 
+        // unaccent antes de ToLower: además de ignorar tildes, normaliza mayúsculas acentuadas (ej. 'Á' -> 'A' -> 'a')
+        // incluso en PostgreSQL sobre Alpine (musl), donde lower('Á') no pliega caracteres no ASCII.
         var ids = await _dbSet
             .AsNoTracking()
-            .Where(e => e.Nombre.ToLower() == normalizado)
+            .Where(e => EF.Functions.Unaccent(e.Nombre).ToLower() == EF.Functions.Unaccent(limpio).ToLower())
             .Select(e => e.Id)
             .ToListAsync(ct);
 

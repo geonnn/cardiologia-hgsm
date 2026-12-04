@@ -9,10 +9,6 @@ namespace CardiologiaHGSM.Infrastructure.Repositories;
 
 public class UsuarioRepository(CardiologiaDbContext context) : IUsuarioRepository
 {
-    // La base usa la collation de libc de Alpine (musl), que ordena por bytes: "Álvarez" quedaría después de "Zapata".
-    // Para el orden alfabético se usa la collation ICU de español.
-    private const string CollationEspanol = "es-x-icu";
-
     public async Task<PaginatedList<Usuario>> ListarAsync(
         int page = 1,
         int pageSize = 10,
@@ -31,10 +27,16 @@ public class UsuarioRepository(CardiologiaDbContext context) : IUsuarioRepositor
             query = query.Where(u => EF.Functions.ILike(u.Email!, $"%{email.Trim()}%"));
 
         if (!string.IsNullOrWhiteSpace(nombre))
-            query = query.Where(u => EF.Functions.ILike(u.Nombre, $"%{nombre.Trim()}%"));
+        {
+            var patronNombre = $"%{nombre.Trim()}%";
+            query = query.Where(u => EF.Functions.ILike(EF.Functions.Unaccent(u.Nombre), EF.Functions.Unaccent(patronNombre)));
+        }
 
         if (!string.IsNullOrWhiteSpace(apellido))
-            query = query.Where(u => EF.Functions.ILike(u.Apellido, $"%{apellido.Trim()}%"));
+        {
+            var patronApellido = $"%{apellido.Trim()}%";
+            query = query.Where(u => EF.Functions.ILike(EF.Functions.Unaccent(u.Apellido), EF.Functions.Unaccent(patronApellido)));
+        }
 
         // RF-08.2: las fechas se interpretan en la zona horaria del servidor (TZ=America/Argentina/Buenos_Aires)
         // y FechaCarga se guarda en UTC. FechaHasta es inclusiva (todo ese día).
@@ -54,13 +56,13 @@ public class UsuarioRepository(CardiologiaDbContext context) : IUsuarioRepositor
         query = orden switch
         {
             OrdenUsuarios.ApellidoDesc => query
-                .OrderByDescending(u => EF.Functions.Collate(u.Apellido, CollationEspanol))
-                .ThenByDescending(u => EF.Functions.Collate(u.Nombre, CollationEspanol)),
+                .OrderByDescending(u => EF.Functions.Collate(u.Apellido, PostgresCollations.Espanol))
+                .ThenByDescending(u => EF.Functions.Collate(u.Nombre, PostgresCollations.Espanol)),
             OrdenUsuarios.FechaCargaDesc => query.OrderByDescending(u => u.FechaCarga),
             OrdenUsuarios.FechaCargaAsc => query.OrderBy(u => u.FechaCarga),
             _ => query
-                .OrderBy(u => EF.Functions.Collate(u.Apellido, CollationEspanol))
-                .ThenBy(u => EF.Functions.Collate(u.Nombre, CollationEspanol))
+                .OrderBy(u => EF.Functions.Collate(u.Apellido, PostgresCollations.Espanol))
+                .ThenBy(u => EF.Functions.Collate(u.Nombre, PostgresCollations.Espanol))
         };
 
         return await query.ToPaginatedListAsync(page, pageSize, ct);
