@@ -27,6 +27,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { cerrarSesion } from '@/features/auth/api/authApi'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { esAdministrador, useSesion } from '@/lib/sesion'
 import { cn } from '@/lib/utils'
 
@@ -64,20 +65,23 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
   // El administrador sólo ve la gestión de usuarios; el resto del personal, las funciones asistenciales
   const admin = esAdministrador(usuario)
   const [confirmarSalidaAbierto, setConfirmarSalidaAbierto] = useState(false)
-  const [cerrandoSesion, setCerrandoSesion] = useState(false)
+  const {
+    ejecutando: cerrandoSesion,
+    bloqueado: bloqueoSalida,
+    ejecutar: ejecutarSalida,
+  } = useBloqueoAccion(confirmarSalidaAbierto)
 
   // RF-04: al borrarse la sesión, RequireAuth redirige al login
-  const confirmarSalida = async () => {
-    setCerrandoSesion(true)
-    try {
-      await cerrarSesion()
-    } catch {
-      // La sesión local ya se borró; si la API no respondió, igual se sale
-    } finally {
-      setCerrandoSesion(false)
-      setConfirmarSalidaAbierto(false)
-    }
-  }
+  const confirmarSalida = () =>
+    ejecutarSalida(async () => {
+      try {
+        await cerrarSesion()
+      } catch {
+        // La sesión local ya se borró; si la API no respondió, igual se sale
+      } finally {
+        setConfirmarSalidaAbierto(false)
+      }
+    }, 'siempre')
 
   return (
     <>
@@ -216,14 +220,14 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel size="lg" className="h-10 px-4" disabled={cerrandoSesion}>
+          <AlertDialogCancel size="lg" className="h-10 px-4" disabled={bloqueoSalida}>
             Cancelar
           </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             size="lg"
             className="h-10 px-4"
-            disabled={cerrandoSesion}
+            disabled={bloqueoSalida}
             onClick={(e) => {
               // Radix cierra el diálogo al hacer clic: se cierra recién cuando responde la API
               e.preventDefault()
