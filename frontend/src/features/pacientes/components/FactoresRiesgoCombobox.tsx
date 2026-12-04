@@ -3,6 +3,7 @@ import { PlusIcon, XIcon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { contieneSinTildes } from '@/lib/texto'
 import type { CatalogoOpcion } from './CatalogoCombobox'
 
 interface FactoresRiesgoComboboxProps {
@@ -38,9 +39,7 @@ export function FactoresRiesgoCombobox({
 
   const seleccionadas = options.filter((opt) => selectedIds.includes(opt.id))
   const disponibles = options.filter(
-    (opt) =>
-      !selectedIds.includes(opt.id) &&
-      opt.nombre.toLowerCase().includes(busqueda.trim().toLowerCase()),
+    (opt) => !selectedIds.includes(opt.id) && contieneSinTildes(opt.nombre, busqueda),
   )
 
   return (

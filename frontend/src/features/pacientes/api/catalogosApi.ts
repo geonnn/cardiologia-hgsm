@@ -8,6 +8,7 @@ import type {
   TipoEstudioDto,
 } from '@/api/types'
 import { api } from '@/lib/api'
+import { normalizarBusqueda } from '@/lib/texto'
 
 export type FactorDeRiesgo = FactorDeRiesgoDto
 export type MotivoInternacion = MotivoInternacionDto
@@ -36,7 +37,7 @@ export const listarMedicosDeCabeceraRequest = (busqueda?: string): AxiosRequestC
 })
 
 /**
- * Busca si existe un médico de cabecera con ese nombre exacto (sin distinguir mayúsculas)
+ * Busca si existe un médico de cabecera con ese nombre exacto (sin distinguir mayúsculas ni tildes)
  * o lo da de alta en el catálogo para devolver su ID.
  */
 export async function obtenerOCrearMedicoDeCabecera(nombre: string): Promise<string | null> {
@@ -46,7 +47,7 @@ export async function obtenerOCrearMedicoDeCabecera(nombre: string): Promise<str
   const { data: medicos } = await api.request<MedicoDeCabecera[]>(
     listarMedicosDeCabeceraRequest(nombreLimpio),
   )
-  const existente = medicos.find((m) => m.nombre.toLowerCase() === nombreLimpio.toLowerCase())
+  const existente = medicos.find((m) => normalizarBusqueda(m.nombre) === normalizarBusqueda(nombreLimpio))
   if (existente) return existente.id
 
   const body: CatalogoNombreRequest = { nombre: nombreLimpio }
