@@ -1,8 +1,9 @@
+import { normalizarBusqueda } from '@/lib/texto'
 import { textosCatalogo } from './textos'
 import type { CatalogoConfig, ItemCatalogo } from './types'
 
-/** Normaliza como el backend para comparar nombres: sin espacios en los extremos y sin distinguir mayúsculas. */
-const normalizar = (nombre: string) => nombre.trim().toLowerCase()
+/** Normaliza como el backend para comparar nombres: sin espacios en los extremos y sin distinguir mayúsculas ni tildes. */
+const normalizar = (nombre: string) => normalizarBusqueda(nombre.trim())
 
 /**
  * Valida el nombre de un elemento del catálogo: obligatorio, con largo máximo y único.

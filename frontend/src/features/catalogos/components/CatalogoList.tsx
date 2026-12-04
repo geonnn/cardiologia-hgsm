@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Card } from '@/components/ui/card'
+import { rangoCoincidenciaSinTildes } from '@/lib/texto'
 import type { ItemCatalogo } from '../types'
 import { CatalogoAccionesMenu } from './CatalogoAccionesMenu'
 
@@ -36,16 +37,16 @@ export function CatalogoList({ items, label, resaltar, onModificar, onEliminar, 
   )
 }
 
-/** Marca la primera aparición de `resaltar` dentro de `texto` (sin distinguir mayúsculas). */
+/** Marca la primera aparición de `resaltar` dentro de `texto` (sin distinguir mayúsculas ni tildes). */
 function TextoResaltado({ texto, resaltar }: { texto: string; resaltar?: string }) {
-  const indice = resaltar ? texto.toLowerCase().indexOf(resaltar.toLowerCase()) : -1
-  if (!resaltar || indice < 0) return texto
+  const rango = resaltar ? rangoCoincidenciaSinTildes(texto, resaltar) : null
+  if (!rango) return texto
 
-  const fin = indice + resaltar.length
+  const [inicio, fin] = rango
   return (
     <>
-      {texto.slice(0, indice)}
-      <mark className="rounded-sm bg-estado-aislamiento px-0.5 text-inherit">{texto.slice(indice, fin)}</mark>
+      {texto.slice(0, inicio)}
+      <mark className="rounded-sm bg-estado-aislamiento px-0.5 text-inherit">{texto.slice(inicio, fin)}</mark>
       {texto.slice(fin)}
     </>
   )

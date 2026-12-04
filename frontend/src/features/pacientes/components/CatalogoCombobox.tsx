@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { XIcon } from 'lucide-react'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { contieneSinTildes } from '@/lib/texto'
 
 export interface CatalogoOpcion {
   id: number
@@ -40,9 +41,7 @@ export function CatalogoCombobox({
   }, [])
 
   const seleccionada = options.find((opt) => opt.id === value)
-  const filtradas = options.filter((opt) =>
-    opt.nombre.toLowerCase().includes(busqueda.trim().toLowerCase()),
-  )
+  const filtradas = options.filter((opt) => contieneSinTildes(opt.nombre, busqueda))
 
   return (
     <Field ref={containerRef} className="relative gap-1.5">
