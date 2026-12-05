@@ -15,7 +15,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { NavLink } from 'react-router'
-import logoImg from '@/assets/logo-icono.png'
+import logoImg from '@/assets/logo-icono.webp'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -42,16 +42,16 @@ type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean }
 /** Vistas principales del servicio: arriba y destacadas. */
 const NAV_PRINCIPAL: ReadonlyArray<NavItem> = [
   { to: '/', label: 'Inicio', icon: HomeIcon, end: true },
-  { to: '/camas', label: 'Mapa de Camas', icon: BedDoubleIcon },
+  { to: '/camas', label: 'Mapa de camas', icon: BedDoubleIcon },
   { to: '/pacientes', label: 'Pacientes', icon: UsersIcon },
 ]
 
 /** Catálogos (datos de referencia): abajo y más discretos. */
 const NAV_CATALOGOS: ReadonlyArray<NavItem> = [
-  { to: '/obras-sociales', label: 'Obras Sociales', icon: Building2Icon },
-  { to: '/tipos-estudio', label: 'Tipos de Estudio', icon: ClipboardListIcon },
-  { to: '/motivos-internacion', label: 'Motivos de Internación', icon: StethoscopeIcon },
-  { to: '/factores-de-riesgo', label: 'Factores de Riesgo', icon: HeartPulseIcon },
+  { to: '/obras-sociales', label: 'Obras sociales', icon: Building2Icon },
+  { to: '/tipos-estudio', label: 'Tipos de estudio', icon: ClipboardListIcon },
+  { to: '/motivos-internacion', label: 'Motivos de internación', icon: StethoscopeIcon },
+  { to: '/factores-de-riesgo', label: 'Factores de riesgo', icon: HeartPulseIcon },
 ]
 
 /** Navegación del administrador: sólo la gestión de usuarios. */

@@ -1,5 +1,5 @@
 import { Navigate, useLocation, useNavigate } from 'react-router'
-import logoImg from '@/assets/logo-icono.png'
+import logoImg from '@/assets/logo-icono.webp'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { useSesion } from '@/lib/sesion'
 import { iniciarSesion, type Credenciales } from '../api/authApi'
