@@ -298,7 +298,6 @@ function NuevoPacienteRapidoForm({
                 required
                 autoFocus
                 maxLength={MAX_LONGITUD_NOMBRE}
-                placeholder="Nombre"
                 className="h-10"
                 value={nombre}
                 onChange={(e) => {
@@ -322,7 +321,6 @@ function NuevoPacienteRapidoForm({
                 name="apellido"
                 required
                 maxLength={MAX_LONGITUD_APELLIDO}
-                placeholder="Apellido"
                 className="h-10"
                 value={apellido}
                 onChange={(e) => {
@@ -350,7 +348,6 @@ function NuevoPacienteRapidoForm({
                 autoCorrect="off"
                 autoCapitalize="none"
                 spellCheck={false}
-                placeholder="7 a 9 caracteres"
                 className="h-10"
                 value={dni}
                 onChange={(e) => {
@@ -437,7 +434,6 @@ function NuevoPacienteRapidoForm({
                     name="medicoDeCabecera"
                     list="medicos-cabecera-rapido"
                     maxLength={MAX_LONGITUD_MEDICO}
-                    placeholder="Nombre completo"
                     className="h-10 bg-card"
                     value={medicoDeCabecera}
                     onChange={(e) => setMedicoDeCabecera(e.target.value)}
@@ -468,7 +464,6 @@ function NuevoPacienteRapidoForm({
                   id="rapido-antecedentes"
                   name="antecedentes"
                   rows={2}
-                  placeholder="Patologías crónicas, cirugías previas, alergias…"
                   className="bg-card"
                   value={antecedentes}
                   onChange={(e) => setAntecedentes(e.target.value)}
@@ -490,7 +485,6 @@ function NuevoPacienteRapidoForm({
                     id="rapido-contacto-nombre"
                     name="contactoNombre"
                     maxLength={MAX_LONGITUD_NOMBRE}
-                    placeholder="Nombre"
                     className="h-10 bg-card"
                     value={contactoNombre}
                     onChange={(e) => setContactoNombre(e.target.value)}
@@ -507,7 +501,6 @@ function NuevoPacienteRapidoForm({
                     name="contactoTelefono"
                     inputMode="numeric"
                     maxLength={MAX_LONGITUD_TELEFONO}
-                    placeholder="Sólo números"
                     className="h-10 bg-card"
                     value={contactoTelefono}
                     onChange={(e) => setContactoTelefono(e.target.value)}
@@ -522,7 +515,6 @@ function NuevoPacienteRapidoForm({
                     id="rapido-contacto-apellido"
                     name="contactoApellido"
                     maxLength={MAX_LONGITUD_APELLIDO}
-                    placeholder="Apellido"
                     className="h-10 bg-card"
                     value={contactoApellido}
                     onChange={(e) => setContactoApellido(e.target.value)}
@@ -537,7 +529,6 @@ function NuevoPacienteRapidoForm({
                     id="rapido-contacto-parentesco"
                     name="contactoParentesco"
                     maxLength={MAX_LONGITUD_PARENTESCO}
-                    placeholder="Ej. Esposa, Hijo"
                     className="h-10 bg-card"
                     value={contactoParentesco}
                     onChange={(e) => setContactoParentesco(e.target.value)}

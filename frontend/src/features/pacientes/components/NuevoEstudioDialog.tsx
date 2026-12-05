@@ -174,7 +174,6 @@ function NuevoEstudioForm({
           <Input
             id="estudio-titulo"
             maxLength={MAX_LONGITUD_TITULO_ESTUDIO}
-            placeholder="Ej. ETT de control post-infarto"
             className="h-10"
             value={titulo}
             onChange={(e) => setTitulo(e.target.value)}
@@ -185,12 +184,11 @@ function NuevoEstudioForm({
 
         <Field data-invalid={errores.descripcion ? true : undefined}>
           <FieldLabel htmlFor="estudio-descripcion">
-            Informe / Conclusión <span className="text-destructive">*</span>
+            Descripción <span className="text-destructive">*</span>
           </FieldLabel>
           <Textarea
             id="estudio-descripcion"
             rows={4}
-            placeholder="Detalle de hallazgos, fracción de eyección (FEVI), mediciones…"
             value={descripcion}
             onChange={(e) => setDescripcion(e.target.value)}
             aria-invalid={errores.descripcion ? true : undefined}

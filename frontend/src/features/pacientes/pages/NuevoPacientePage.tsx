@@ -237,7 +237,6 @@ export function NuevoPacientePage() {
                   <Input
                     id="nuevo-apellido"
                     maxLength={MAX_LONGITUD_APELLIDO}
-                    placeholder=""
                     className="h-10"
                     value={apellido}
                     onChange={(e) => setApellido(e.target.value)}
@@ -258,7 +257,6 @@ export function NuevoPacientePage() {
                     id="nuevo-dni"
                     minLength={MIN_LONGITUD_DNI}
                     maxLength={MAX_LONGITUD_DNI}
-                    placeholder=""
                     className="h-10"
                     value={dni}
                     onChange={(e) => setDni(e.target.value)}
@@ -317,7 +315,6 @@ export function NuevoPacientePage() {
                     id="nuevo-medico"
                     list="medicos-cabecera-nuevo"
                     maxLength={MAX_LONGITUD_MEDICO}
-                    placeholder="Nombre completo"
                     className="h-10"
                     value={medicoDeCabecera}
                     onChange={(e) => setMedicoDeCabecera(e.target.value)}
@@ -347,7 +344,6 @@ export function NuevoPacientePage() {
                 <Textarea
                   id="nuevo-antecedentes"
                   rows={3}
-                  placeholder="Cirugías cardíacas previas, factores hereditarios, patologías crónicas, alergias…"
                   value={antecedentes}
                   onChange={(e) => setAntecedentes(e.target.value)}
                 />
@@ -400,7 +396,6 @@ export function NuevoPacientePage() {
                             <Input
                               id={`contacto-${c.key}-nombre`}
                               maxLength={MAX_LONGITUD_NOMBRE}
-                              placeholder="Nombre del contacto"
                               className="h-10 bg-card"
                               value={c.nombre}
                               onChange={(e) => actualizarContacto(c.key, 'nombre', e.target.value)}
@@ -416,7 +411,6 @@ export function NuevoPacientePage() {
                             <Input
                               id={`contacto-${c.key}-telefono`}
                               maxLength={MAX_LONGITUD_TELEFONO}
-                              placeholder="Sólo números"
                               className="h-10 bg-card"
                               value={c.telefono}
                               onChange={(e) =>
@@ -436,7 +430,6 @@ export function NuevoPacientePage() {
                             <Input
                               id={`contacto-${c.key}-apellido`}
                               maxLength={MAX_LONGITUD_APELLIDO}
-                              placeholder="Apellido del contacto"
                               className="h-10 bg-card"
                               value={c.apellido ?? ''}
                               onChange={(e) =>
@@ -454,7 +447,6 @@ export function NuevoPacientePage() {
                             <Input
                               id={`contacto-${c.key}-parentesco`}
                               maxLength={MAX_LONGITUD_PARENTESCO}
-                              placeholder="Ej. Esposa, Hijo"
                               className="h-10 bg-card"
                               value={c.parentesco ?? ''}
                               onChange={(e) =>
