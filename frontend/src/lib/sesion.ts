@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { limpiarTodosLosFiltros } from './filtros'
 
 /** Usuario logueado (UsuarioActualDto del backend). */
 export interface UsuarioActual {
@@ -41,10 +42,18 @@ const vencida = (sesion: Sesion) => Date.parse(sesion.expiraEn) <= Date.now()
 function leer(): Sesion | null {
   try {
     const guardada = localStorage.getItem(CLAVE)
-    if (!guardada) return null
+    if (!guardada) {
+      limpiarTodosLosFiltros()
+      return null
+    }
     const sesion = JSON.parse(guardada) as Sesion
-    return sesion.accessToken && !vencida(sesion) ? sesion : null
+    if (sesion.accessToken && !vencida(sesion)) {
+      return sesion
+    }
+    limpiarTodosLosFiltros()
+    return null
   } catch {
+    limpiarTodosLosFiltros()
     return null
   }
 }
@@ -62,6 +71,7 @@ export function obtenerSesion(): Sesion | null {
 }
 
 export function guardarSesion(sesion: Sesion) {
+  limpiarTodosLosFiltros()
   actual = sesion
   localStorage.setItem(CLAVE, JSON.stringify(sesion))
   notificar()
@@ -69,6 +79,7 @@ export function guardarSesion(sesion: Sesion) {
 
 /** Borra la sesión del navegador (no llama a la API). Las rutas protegidas redirigen al login. */
 export function cerrarSesionLocal() {
+  limpiarTodosLosFiltros()
   if (actual === null && localStorage.getItem(CLAVE) === null) return
   actual = null
   localStorage.removeItem(CLAVE)
