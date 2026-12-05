@@ -1,71 +1,152 @@
+import type { ComponentType } from 'react'
 import { createBrowserRouter } from 'react-router'
-import { AppShell } from '@/components/layout'
-import { LoginPage, RequireAuth, RequireRol } from '@/features/auth'
-import { CamasPage } from '@/features/camas'
-import {
-  FactoresDeRiesgoPage,
-  MotivosInternacionPage,
-  ObrasSocialesPage,
-  TiposEstudioPage,
-} from '@/features/catalogos'
-import { InicioPage } from '@/features/inicio'
-import { DetalleInternacionPage, NuevaInternacionPage } from '@/features/internaciones'
-import { DetallePacientePage, NuevoPacientePage, PacientesPage } from '@/features/pacientes'
-import { UsuariosPage } from '@/features/usuarios'
+import { RequireAuth } from '@/features/auth/components/RequireAuth'
+import { RequireRol } from '@/features/auth/components/RequireRol'
 
-import { NotFoundPage } from './NotFoundPage'
-import { RootLayout } from './RootLayout'
+import { HydrateFallback, RootLayout } from './RootLayout'
+
+/** Carga diferida de un componente nombrado para que cada ruta genere su propio chunk. */
+function lazyComponent<K extends string>(
+  importer: () => Promise<Record<K, ComponentType>>,
+  exportName: K,
+) {
+  return async () => {
+    const mod = await importer()
+    return { Component: mod[exportName] }
+  }
+}
 
 /**
- * Rutas de la aplicación. Para agregar una vista nueva, sumá un objeto a `children`.
+ * Rutas de la aplicación con code-splitting por ruta (`lazy`).
  * En producción, nginx devuelve index.html para cualquier ruta (try_files),
  * así que recargar el navegador en /camas funciona.
  */
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <RootLayout />,
+    Component: RootLayout,
+    HydrateFallback,
     children: [
       // RF-03: única ruta pública
-      { path: 'login', element: <LoginPage /> },
+      {
+        path: 'login',
+        lazy: lazyComponent(() => import('@/features/auth/pages/LoginPage'), 'LoginPage'),
+      },
       {
         // El resto de la app exige sesión: sin ella, RequireAuth redirige a /login
-        element: <RequireAuth />,
+        Component: RequireAuth,
         children: [
           {
-            element: <AppShell />,
+            lazy: lazyComponent(() => import('@/components/layout/AppShell'), 'AppShell'),
             children: [
               {
                 // Sólo el administrador: gestión de usuarios (RF-02, RF-07 a RF-09)
                 element: <RequireRol permitido="administrador" />,
-                children: [{ path: 'usuarios', element: <UsuariosPage /> }],
+                children: [
+                  {
+                    path: 'usuarios',
+                    lazy: lazyComponent(
+                      () => import('@/features/usuarios/pages/UsuariosPage'),
+                      'UsuariosPage',
+                    ),
+                  },
+                ],
               },
               {
                 // El resto del personal; el administrador no tiene acceso y es redirigido a /usuarios
                 element: <RequireRol permitido="personal" />,
                 children: [
-                  { index: true, element: <InicioPage /> },
-                  { path: 'camas', element: <CamasPage /> },
-                  { path: 'obras-sociales', element: <ObrasSocialesPage /> },
-                  { path: 'tipos-estudio', element: <TiposEstudioPage /> },
-                  { path: 'motivos-internacion', element: <MotivosInternacionPage /> },
-                  { path: 'factores-de-riesgo', element: <FactoresDeRiesgoPage /> },
+                  {
+                    index: true,
+                    lazy: lazyComponent(
+                      () => import('@/features/inicio/pages/InicioPage'),
+                      'InicioPage',
+                    ),
+                  },
+                  {
+                    path: 'camas',
+                    lazy: lazyComponent(
+                      () => import('@/features/camas/pages/CamasPage'),
+                      'CamasPage',
+                    ),
+                  },
+                  {
+                    path: 'obras-sociales',
+                    lazy: lazyComponent(
+                      () => import('@/features/catalogos/pages/ObrasSocialesPage'),
+                      'ObrasSocialesPage',
+                    ),
+                  },
+                  {
+                    path: 'tipos-estudio',
+                    lazy: lazyComponent(
+                      () => import('@/features/catalogos/pages/TiposEstudioPage'),
+                      'TiposEstudioPage',
+                    ),
+                  },
+                  {
+                    path: 'motivos-internacion',
+                    lazy: lazyComponent(
+                      () => import('@/features/catalogos/pages/MotivosInternacionPage'),
+                      'MotivosInternacionPage',
+                    ),
+                  },
+                  {
+                    path: 'factores-de-riesgo',
+                    lazy: lazyComponent(
+                      () => import('@/features/catalogos/pages/FactoresDeRiesgoPage'),
+                      'FactoresDeRiesgoPage',
+                    ),
+                  },
                   {
                     path: 'pacientes',
                     children: [
-                      { index: true, element: <PacientesPage /> },
-                      { path: 'nuevo', element: <NuevoPacientePage /> },
-                      { path: ':id', element: <DetallePacientePage /> },
+                      {
+                        index: true,
+                        lazy: lazyComponent(
+                          () => import('@/features/pacientes/pages/PacientesPage'),
+                          'PacientesPage',
+                        ),
+                      },
+                      {
+                        path: 'nuevo',
+                        lazy: lazyComponent(
+                          () => import('@/features/pacientes/pages/NuevoPacientePage'),
+                          'NuevoPacientePage',
+                        ),
+                      },
+                      {
+                        path: ':id',
+                        lazy: lazyComponent(
+                          () => import('@/features/pacientes/pages/DetallePacientePage'),
+                          'DetallePacientePage',
+                        ),
+                      },
                     ],
                   },
                   {
                     path: 'internaciones',
                     children: [
-                      { path: 'nueva', element: <NuevaInternacionPage /> },
-                      { path: ':id', element: <DetalleInternacionPage /> },
+                      {
+                        path: 'nueva',
+                        lazy: lazyComponent(
+                          () => import('@/features/internaciones/pages/NuevaInternacionPage'),
+                          'NuevaInternacionPage',
+                        ),
+                      },
+                      {
+                        path: ':id',
+                        lazy: lazyComponent(
+                          () => import('@/features/internaciones/pages/DetalleInternacionPage'),
+                          'DetalleInternacionPage',
+                        ),
+                      },
                     ],
                   },
-                  { path: '*', element: <NotFoundPage /> },
+                  {
+                    path: '*',
+                    lazy: lazyComponent(() => import('./NotFoundPage'), 'NotFoundPage'),
+                  },
                 ],
               },
             ],

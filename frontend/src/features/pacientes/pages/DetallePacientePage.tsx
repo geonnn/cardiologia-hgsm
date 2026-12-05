@@ -7,14 +7,13 @@ import {
   PencilIcon,
   PhoneIcon,
   PlusIcon,
-  ShieldAlertIcon,
   StethoscopeIcon,
   Trash2Icon,
   UserIcon,
 } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
-import { PageTitle } from '@/components/layout'
+import { DatoClaveValor, PageTitle } from '@/components/layout'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -26,7 +25,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
-import { HistorialInternacionesPanel } from '@/features/internaciones'
+import { HistorialInternacionesPanel, PanelInternacionActiva } from '@/features/internaciones'
 import { mensajeDeError } from '@/lib/api'
 import { formatearFecha } from '@/lib/fechas'
 import { cn } from '@/lib/utils'
@@ -226,104 +225,84 @@ export function DetallePacientePage() {
         aria-busy={actualizando}
         className={cn('gap-0 py-0 transition-opacity', actualizando && 'opacity-70')}
       >
-        <CardContent className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
-          <div className="flex min-w-0 items-center gap-4">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2.5">
+        <CardContent className="flex flex-col gap-6 p-5 sm:px-6 lg:flex-row lg:items-start">
+          {/* Columna izquierda: identidad y datos filiatorios */}
+          <div className="flex min-w-0 flex-1 flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-2.5">
                 <h2 className="truncate text-xl font-extrabold tracking-tight text-primary sm:text-2xl">
                   {paciente.apellido}, {paciente.nombre}
                 </h2>
-                <Badge
-                  variant="secondary"
-                  className="rounded-md bg-primary/10 px-2 font-mono text-sm font-semibold text-primary"
-                >
+                <Badge variant="subtle" size="md" className="rounded-[7px] tabular-nums">
                   DNI {paciente.dni}
                 </Badge>
-                {internacionActiva && (
-                  <Badge className="inline-flex items-center gap-1 bg-emerald-600 font-semibold text-white">
-                    <BedDoubleIcon className="size-3.5" />
-                    <span>
-                      Internado en {internacionActiva.cama.sector} #
-                      {internacionActiva.cama.numeroCama}
-                    </span>
-                  </Badge>
-                )}
-                {internacionActiva?.camaAislamiento && (
-                  <Badge
-                    variant="secondary"
-                    className="inline-flex items-center gap-1 border border-amber-300 bg-estado-aislamiento font-semibold text-estado-aislamiento-ink"
-                  >
-                    <ShieldAlertIcon className="size-3.5" />
-                    <span>
-                      Bloquea {internacionActiva.camaAislamiento.sector} #
-                      {internacionActiva.camaAislamiento.numeroCama}
-                    </span>
-                  </Badge>
-                )}
               </div>
 
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-muted-foreground">
-                <Badge
-                  variant="secondary"
-                  className={cn(
-                    'font-semibold',
-                    paciente.sexo === 'Femenino'
-                      ? 'bg-rose-100 text-rose-800'
-                      : 'bg-sky-100 text-sky-800',
-                  )}
-                >
-                  {paciente.sexo}
-                </Badge>
-                <span>
-                  <strong className="text-foreground">{paciente.edad}</strong> años
-                </span>
-                <span>• F. Nac: {formatearFecha(paciente.fechaNacimiento)}</span>
-                <span>• Registrado: {formatearFecha(paciente.fechaCarga)}</span>
-                {paciente.medicoDeCabecera && (
-                  <span>
-                    • Médico:{' '}
-                    <strong className="text-foreground">{paciente.medicoDeCabecera.nombre}</strong>
-                  </span>
-                )}
-              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                className="h-10 shrink-0 px-4 font-semibold"
+                onClick={() => setEditarAbierto(true)}
+              >
+                <PencilIcon className="size-4" />
+                <span>Modificar datos</span>
+              </Button>
             </div>
+
+            <div className="h-px w-full bg-border" />
+
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+              <DatoClaveValor etiqueta="Sexo" valor={paciente.sexo} />
+              <DatoClaveValor
+                etiqueta="Fecha de nacimiento"
+                valor={formatearFecha(paciente.fechaNacimiento)}
+              />
+              <DatoClaveValor etiqueta="Edad" valor={`${paciente.edad} años`} />
+              <DatoClaveValor
+                etiqueta="Fecha de registro"
+                valor={formatearFecha(paciente.fechaCarga)}
+              />
+            </dl>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              className="h-10 px-4"
-              onClick={() => setEditarAbierto(true)}
-            >
-              <PencilIcon className="size-4" />
-              <span>Modificar datos</span>
-            </Button>
-            {internacionActiva ? (
+          {/* Panel derecho: estado asistencial actual */}
+          {internacionActiva ? (
+            <PanelInternacionActiva
+              internacion={internacionActiva}
+              accion={
+                <Button
+                  type="button"
+                  variant="brand"
+                  size="lg"
+                  className="h-10 w-full px-4 font-semibold"
+                  onClick={() => navigate(`/internaciones/${internacionActiva.id}`)}
+                >
+                  <BedDoubleIcon className="size-4" />
+                  <span>Ver internación actual</span>
+                </Button>
+              }
+            />
+          ) : (
+            <div className="flex w-full shrink-0 flex-col gap-3 rounded-[10px] border border-border bg-muted/40 px-[18px] py-4 lg:w-[360px]">
+              <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                Estado actual
+              </p>
+              <p className="text-lg font-extrabold tracking-tight text-primary">
+                Sin internación activa
+              </p>
               <Button
                 type="button"
                 variant="brand"
                 size="lg"
-                className="h-10 px-4 font-semibold"
-                onClick={() => navigate(`/internaciones/${internacionActiva.id}`)}
-              >
-                <BedDoubleIcon className="size-4" />
-                <span>Ver internación actual</span>
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                variant="brand"
-                size="lg"
-                className="h-10 px-4 font-semibold"
+                className="h-10 w-full px-4 font-semibold"
                 onClick={() => navigate(`/internaciones/nueva?pacienteId=${paciente.id}`)}
               >
                 <PlusIcon className="size-4" strokeWidth={2.5} />
                 <span>Nueva internación</span>
               </Button>
-            )}
-          </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -402,11 +381,7 @@ export function DetallePacientePage() {
                 {paciente.factoresDeRiesgo.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5">
                     {paciente.factoresDeRiesgo.map((f) => (
-                      <Badge
-                        key={f.id}
-                        variant="secondary"
-                        className="border border-primary/20 bg-primary/10 px-2.5 py-1 text-sm font-semibold text-primary"
-                      >
+                      <Badge key={f.id} variant="subtle" size="md">
                         {f.nombre}
                       </Badge>
                     ))}
@@ -582,10 +557,7 @@ export function DetallePacientePage() {
                 <Card key={est.id} className="gap-3 py-4">
                   <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 pb-0">
                     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
-                      <Badge
-                        variant="secondary"
-                        className="shrink-0 border border-primary/20 bg-primary/10 font-semibold text-primary"
-                      >
+                      <Badge variant="subtle" className="shrink-0">
                         {est.tipoEstudio.nombre}
                       </Badge>
                       <CardTitle className="min-w-0 text-base font-bold break-words text-foreground [overflow-wrap:anywhere]">

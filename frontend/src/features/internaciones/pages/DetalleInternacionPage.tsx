@@ -1,21 +1,17 @@
 import { useState } from 'react'
 import {
   ArrowLeftIcon,
-  BedDoubleIcon,
-  Building2Icon,
-  CalendarIcon,
   CheckSquareIcon,
   ClipboardListIcon,
   FileTextIcon,
   LogOutIcon,
   PencilIcon,
   PillIcon,
-  ShieldAlertIcon,
   UserIcon,
 } from 'lucide-react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
-import { PageTitle } from '@/components/layout'
+import { DatoClaveValor, PageTitle } from '@/components/layout'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -30,6 +26,8 @@ import { formatearFechaHora, hoyIso } from '@/lib/fechas'
 import { cn } from '@/lib/utils'
 import { EditarInternacionDialog } from '../components/EditarInternacionDialog'
 import { EvolucionesInternacionPanel } from '../components/EvolucionesInternacionPanel'
+import { ManejoBadge } from '../components/ManejoBadge'
+import { PanelInternacionActiva } from '../components/PanelInternacionActiva'
 import { PendientesInternacionPanel } from '../components/PendientesInternacionPanel'
 import { RegistrarAltaDialog } from '../components/RegistrarAltaDialog'
 import { TratamientosInternacionPanel } from '../components/TratamientosInternacionPanel'
@@ -194,6 +192,17 @@ export function DetalleInternacionPage() {
     ? `${internacion.camaAislamiento.sector} #${internacion.camaAislamiento.numeroCama}`
     : undefined
   const pacienteNombre = `${paciente.apellido}, ${paciente.nombre}`
+  const textoEstadia =
+    diasEstadia === 0 ? 'Ingresó hoy' : diasEstadia === 1 ? 'Hace 1 día' : `Hace ${diasEstadia} días`
+  const partesAislamiento = [
+    internacion.aislamiento ? `Aislamiento: ${internacion.aislamiento}` : null,
+    camaAislamientoDescripcion
+      ? internacion.estaActiva
+        ? `Bloquea ${camaAislamientoDescripcion}`
+        : `Bloqueó ${camaAislamientoDescripcion}`
+      : null,
+  ].filter(Boolean)
+  const textoAislamiento = partesAislamiento.length > 0 ? partesAislamiento.join(' · ') : null
 
   return (
     <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4">
@@ -223,135 +232,106 @@ export function DetalleInternacionPage() {
         aria-busy={actualizando}
         className={cn('gap-0 py-0 transition-opacity', actualizando && 'opacity-70')}
       >
-        <CardContent className="flex flex-wrap items-start justify-between gap-4 p-4 sm:p-5">
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              {internacion.estaActiva ? (
-                <Badge className="bg-emerald-600 font-semibold text-white">
-                  Internación activa
+        <CardContent className="flex flex-col gap-6 p-5 sm:px-6 lg:flex-row lg:items-start">
+          {/* Columna izquierda: identidad del paciente y fechas de internación */}
+          <div className="flex min-w-0 flex-1 flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+                <h2 className="truncate text-xl font-extrabold tracking-tight text-primary sm:text-2xl">
+                  {pacienteNombre}
+                </h2>
+                <Badge variant="subtle" size="md" className="rounded-[7px] tabular-nums">
+                  DNI {paciente.dni}
                 </Badge>
+              </div>
+
+              {internacion.estaActiva && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  className="h-10 shrink-0 px-4 font-semibold"
+                  onClick={() => setEditarAbierto(true)}
+                >
+                  <PencilIcon className="size-4" />
+                  <span>Modificar internación / Cambiar cama</span>
+                </Button>
+              )}
+            </div>
+
+            <div className="h-px w-full bg-border" />
+
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+              <DatoClaveValor etiqueta="Sexo" valor={paciente.sexo} />
+              <DatoClaveValor
+                etiqueta="Fecha de ingreso"
+                valor={formatearFechaHora(internacion.fechaInternacion)}
+              />
+              <DatoClaveValor etiqueta="Edad" valor={`${paciente.edad} años`} />
+              {internacion.estaActiva || !internacion.fechaFin ? (
+                <DatoClaveValor etiqueta="Estadía" valor={textoEstadia} />
               ) : (
-                condicionAlta && (
-                  <Badge variant="secondary" className={cn('font-semibold', condicionAlta.badgeClass)}>
-                    Finalizada — {condicionAlta.label}
-                  </Badge>
-                )
+                <DatoClaveValor
+                  etiqueta="Fecha de egreso"
+                  valor={`${formatearFechaHora(internacion.fechaFin)} (${diasEstadia === 0 ? 'mismo día' : diasEstadia === 1 ? '1 día' : `${diasEstadia} días`})`}
+                />
               )}
-
-              <Badge
-                variant="secondary"
-                className="inline-flex items-center gap-1 bg-primary/10 font-semibold text-primary"
-              >
-                <BedDoubleIcon className="size-3.5" />
-                <span>{camaDescripcion}</span>
-              </Badge>
-
-              <Badge variant="outline" className="font-semibold">
-                Manejo {internacion.manejo}
-              </Badge>
-
-              {internacion.aislamiento && (
-                <Badge
-                  variant="secondary"
-                  className="inline-flex items-center gap-1 bg-amber-100 font-semibold text-amber-900"
-                >
-                  <ShieldAlertIcon className="size-3.5" />
-                  <span>Aislamiento: {internacion.aislamiento}</span>
-                </Badge>
-              )}
-
-              {internacion.estaActiva && camaAislamientoDescripcion && (
-                <Badge
-                  variant="secondary"
-                  className="inline-flex items-center gap-1 border border-amber-300 bg-estado-aislamiento font-semibold text-estado-aislamiento-ink"
-                >
-                  <ShieldAlertIcon className="size-3.5" />
-                  <span>Bloquea por aislamiento: {camaAislamientoDescripcion}</span>
-                </Badge>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h2 className="text-xl font-extrabold tracking-tight text-primary sm:text-2xl">
-                {pacienteNombre}
-              </h2>
-              <Badge
-                variant="secondary"
-                className="rounded-md bg-primary/10 px-2 font-mono text-sm font-semibold text-primary"
-              >
-                DNI {paciente.dni}
-              </Badge>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-              <Badge
-                variant="secondary"
-                className={cn(
-                  'font-semibold',
-                  paciente.sexo === 'Femenino'
-                    ? 'bg-rose-100 text-rose-800'
-                    : 'bg-sky-100 text-sky-800',
-                )}
-              >
-                {paciente.sexo}
-              </Badge>
-              <span>
-                <strong className="text-foreground">{paciente.edad}</strong> años
-              </span>
-              <span className="inline-flex items-center gap-1 tabular-nums">
-                <CalendarIcon className="size-3.5" />
-                <span>
-                  Ingreso:{' '}
-                  <strong className="text-foreground">
-                    {formatearFechaHora(internacion.fechaInternacion)}
-                  </strong>
-                </span>
-              </span>
-              <span className="tabular-nums">
-                •{' '}
-                <strong className="text-foreground">
-                  {diasEstadia === 0 ? 'Ingresó hoy' : (diasEstadia === 1) ? `Ingresó ayer` : `Ingresó hace ${diasEstadia} días`}
-                </strong>
-              </span>
-              {internacion.fechaFin && (
-                <span className="tabular-nums">
-                  • Egreso:{' '}
-                  <strong className="text-foreground">
-                    {formatearFechaHora(internacion.fechaFin)}
-                  </strong>
-                </span>
-              )}
-              {internacion.obraSocial && (
-                <span className="inline-flex items-center gap-1">
-                  • <Building2Icon className="size-3.5" />
-                  <span>{internacion.obraSocial.nombre}</span>
-                </span>
-              )}
-            </div>
+            </dl>
           </div>
 
-          {internacion.estaActiva && (
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                className="h-10 px-4"
-                onClick={() => setEditarAbierto(true)}
-              >
-                <PencilIcon className="size-4" />
-                <span>Modificar / Cambiar cama</span>
-              </Button>
-              <Button
-                type="button"
-                variant="brand"
-                size="lg"
-                className="h-10 px-4 font-semibold"
-                onClick={() => setAltaAbierta(true)}
-              >
-                <LogOutIcon className="size-4" />
-                <span>Registrar alta</span>
-              </Button>
+          {/* Panel derecho: estado de la internación, cama, aislamiento y alta */}
+          {internacion.estaActiva ? (
+            <PanelInternacionActiva
+              internacion={internacion}
+              accion={
+                <Button
+                  type="button"
+                  variant="brand"
+                  size="lg"
+                  className="h-10 w-full px-4 font-semibold"
+                  onClick={() => setAltaAbierta(true)}
+                >
+                  <LogOutIcon className="size-4" />
+                  <span>Registrar alta</span>
+                </Button>
+              }
+            />
+          ) : (
+            <div className="flex w-full shrink-0 flex-col gap-3 rounded-[10px] border border-border bg-muted/40 px-[18px] py-4 lg:w-[360px]">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                  Internación finalizada
+                </p>
+                <ManejoBadge
+                  manejo={internacion.manejo}
+                  sectorCama={cama.sector}
+                  estaActiva={false}
+                  size="sm"
+                />
+              </div>
+
+              <p className="text-lg font-extrabold tracking-tight text-primary">
+                Cama {camaDescripcion}
+              </p>
+
+              {condicionAlta && (
+                <Badge
+                  variant="secondary"
+                  className={cn('w-fit font-semibold', condicionAlta.badgeClass)}
+                >
+                  {condicionAlta.label}
+                </Badge>
+              )}
+
+              {textoAislamiento && (
+                <Badge
+                  variant="surface"
+                  size="sm"
+                  className="h-auto w-full justify-start gap-1.5 px-2.5 py-1.5 text-muted-foreground"
+                >
+                  <span className="truncate">{textoAislamiento}</span>
+                </Badge>
+              )}
             </div>
           )}
         </CardContent>
@@ -444,11 +424,7 @@ export function DetalleInternacionPage() {
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {internacion.motivosInternacion.map((m) => (
-                    <Badge
-                      key={m.id}
-                      variant="secondary"
-                      className="border border-primary/20 bg-primary/10 px-2.5 py-1 text-sm font-semibold text-primary"
-                    >
+                    <Badge key={m.id} variant="subtle" size="md">
                       {m.nombre}
                     </Badge>
                   ))}
@@ -491,15 +467,12 @@ export function DetalleInternacionPage() {
                       )}
                       {camaAislamientoDescripcion && (
                         <Badge
-                          variant="secondary"
+                          variant={internacion.estaActiva ? 'warning' : 'secondary'}
                           className={cn(
-                            'inline-flex items-center gap-1.5 font-semibold',
-                            internacion.estaActiva
-                              ? 'border border-amber-300 bg-estado-aislamiento text-estado-aislamiento-ink'
-                              : 'bg-muted text-muted-foreground',
+                            'gap-1.5',
+                            !internacion.estaActiva && 'font-semibold text-muted-foreground',
                           )}
                         >
-                          <ShieldAlertIcon className="size-3.5 shrink-0" />
                           <span>
                             {internacion.estaActiva
                               ? `Bloquea cama ${camaAislamientoDescripcion} por aislamiento`

@@ -115,7 +115,6 @@ function ContactoForm({
             <Input
               id="contacto-nombre"
               maxLength={MAX_LONGITUD_NOMBRE}
-              placeholder="Nombre del contacto"
               className="h-10"
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
@@ -129,7 +128,6 @@ function ContactoForm({
             <Input
               id="contacto-apellido"
               maxLength={MAX_LONGITUD_APELLIDO}
-              placeholder="Apellido del contacto"
               className="h-10"
               value={apellido}
               onChange={(e) => setApellido(e.target.value)}
@@ -147,7 +145,6 @@ function ContactoForm({
             <Input
               id="contacto-telefono"
               maxLength={MAX_LONGITUD_TELEFONO}
-              placeholder="Sólo números"
               className="h-10"
               value={telefono}
               onChange={(e) => setTelefono(e.target.value)}
@@ -161,7 +158,6 @@ function ContactoForm({
             <Input
               id="contacto-parentesco"
               maxLength={MAX_LONGITUD_PARENTESCO}
-              placeholder="Ej. Esposa, Hijo"
               className="h-10"
               value={parentesco}
               onChange={(e) => setParentesco(e.target.value)}

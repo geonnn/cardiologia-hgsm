@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useApiQuery } from '@/hooks/useApiQuery'
+import { useFiltrosPersistidos } from '@/hooks/useFiltrosPersistidos'
 import {
   aCamas,
   cambiarEstadoCama,
@@ -9,9 +10,29 @@ import {
   type AccionEstadoApi,
   type CamaDto,
 } from '../api/camasApi'
-import { SECTORES } from '../constants'
+import { ESTADOS, SECTORES } from '../constants'
 import type { Cama, FiltroEstado, NuevaCama, Sector } from '../types'
 import { contarPorEstado, ordenarCamas } from '../utils'
+
+const CLAVE_FILTROS = 'camas'
+
+interface FiltrosCamas {
+  sector: Sector
+  filtro: FiltroEstado
+}
+
+const FILTROS_INICIALES: FiltrosCamas = {
+  sector: SECTORES[0],
+  filtro: 'todos',
+}
+
+const SECTORES_VALIDOS = new Set<Sector>(SECTORES)
+const FILTROS_VALIDOS = new Set<FiltroEstado>(['todos', ...ESTADOS])
+
+const normalizarFiltros = (cargado: FiltrosCamas): FiltrosCamas => ({
+  sector: SECTORES_VALIDOS.has(cargado.sector) ? cargado.sector : FILTROS_INICIALES.sector,
+  filtro: FILTROS_VALIDOS.has(cargado.filtro) ? cargado.filtro : FILTROS_INICIALES.filtro,
+})
 
 /**
  * Estado de la vista de camas contra la WebApi (CamasController):
@@ -21,8 +42,11 @@ import { contarPorEstado, ordenarCamas } from '../utils'
  * Después de crear o cambiar el estado de una cama se vuelven a pedir ambas listas.
  */
 export function useCamas() {
-  const [sector, setSector] = useState<Sector>(SECTORES[0])
-  const [filtro, setFiltro] = useState<FiltroEstado>('todos')
+  const [{ sector, filtro }, actualizarFiltros] = useFiltrosPersistidos(
+    CLAVE_FILTROS,
+    FILTROS_INICIALES,
+    normalizarFiltros,
+  )
   // Incrementar fuerza una nueva consulta de ambas listas
   const [version, setVersion] = useState(0)
 
@@ -43,8 +67,11 @@ export function useCamas() {
   const recargar = () => setVersion((v) => v + 1)
 
   const cambiarSector = (nuevo: Sector) => {
-    setSector(nuevo)
-    setFiltro('todos')
+    actualizarFiltros({ sector: nuevo, filtro: 'todos' })
+  }
+
+  const setFiltro = (nuevo: FiltroEstado) => {
+    actualizarFiltros({ filtro: nuevo })
   }
 
   /** RF-10. Si la API devuelve error, se propaga para que el formulario lo muestre. */

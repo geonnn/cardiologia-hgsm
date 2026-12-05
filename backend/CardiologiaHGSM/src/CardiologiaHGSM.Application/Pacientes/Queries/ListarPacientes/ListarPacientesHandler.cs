@@ -12,6 +12,8 @@ public class ListarPacientesHandler(
     IInternacionRepository internacionRepository
 ) : IQueryHandler<ListarPacientesQuery, PaginatedList<PacienteResumenDto>>
 {
+    public const int MaxPageSize = 50;
+
     public async Task<ErrorOr<PaginatedList<PacienteResumenDto>>> HandleAsync(
         ListarPacientesQuery query,
         CancellationToken ct = default)
@@ -21,7 +23,7 @@ public class ListarPacientesHandler(
 
         var filtro = new PacienteFiltro(
             Page: Math.Max(1, query.Page),
-            PageSize: Math.Clamp(query.PageSize, 1, 100),
+            PageSize: Math.Clamp(query.PageSize, 1, MaxPageSize),
             Busqueda: query.Busqueda,
             Sexo: query.Sexo,
             MedicoDeCabeceraId: query.MedicoDeCabeceraId,

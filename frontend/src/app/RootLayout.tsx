@@ -10,3 +10,16 @@ export function RootLayout() {
     </>
   )
 }
+
+/** Pantalla de transición mientras se descarga el chunk inicial de la ruta. */
+export function HydrateFallback() {
+  return (
+    <div
+      className="grid min-h-svh place-items-center bg-background"
+      aria-busy="true"
+      aria-label="Cargando aplicación"
+    >
+      <div className="size-8 animate-spin rounded-full border-2 border-primary/20 border-t-primary" />
+    </div>
+  )
+}

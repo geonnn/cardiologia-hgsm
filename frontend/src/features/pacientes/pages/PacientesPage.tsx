@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { FilterIcon, PlusIcon, UsersIcon } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { PageTitle } from '@/components/layout'
@@ -11,15 +11,30 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
+import { useTamanoPaginaDinamico } from '@/hooks/useTamanoPaginaDinamico'
 import { cn } from '@/lib/utils'
 import { PacientesFiltros } from '../components/PacientesFiltros'
 import { PacientesTabla, PacientesTablaSkeleton } from '../components/PacientesTabla'
 import { usePacientes } from '../hooks/usePacientes'
 
+const ALTURA_FILA_TABLA_PX = 53
+const RESERVA_TABLA_PX = 116
+const PAGE_SIZE_FALLBACK = 10
+const PAGE_SIZE_MAXIMO = 50
+
 /** Listado paginado, búsqueda, filtros y ordenamiento de pacientes (RF-26 / 26.1 / 26.2 / 26.3). */
 export function PacientesPage() {
   const navigate = useNavigate()
   const [filtrosMobileAbiertos, setFiltrosMobileAbiertos] = useState(false)
+  const tablaContenedorRef = useRef<HTMLElement>(null)
+
+  const pageSize = useTamanoPaginaDinamico(tablaContenedorRef, {
+    alturaFilaPx: ALTURA_FILA_TABLA_PX,
+    reservaFijaPx: RESERVA_TABLA_PX,
+    minimo: 5,
+    maximo: PAGE_SIZE_MAXIMO,
+    fallback: PAGE_SIZE_FALLBACK,
+  })
 
   const {
     busqueda,
@@ -55,7 +70,7 @@ export function PacientesPage() {
     actualizando,
     error,
     recargar,
-  } = usePacientes()
+  } = usePacientes(pageSize)
 
   const contenidoTabla = () => {
     if (error && pacientes.length === 0) {
@@ -74,12 +89,13 @@ export function PacientesPage() {
       )
     }
 
-    if (cargandoInicial) return <PacientesTablaSkeleton />
+    if (cargandoInicial) return <PacientesTablaSkeleton filas={pageSize ?? PAGE_SIZE_FALLBACK} />
 
     return (
       <PacientesTabla
         pacientes={pacientes}
         page={page}
+        pageSize={pageSize ?? PAGE_SIZE_FALLBACK}
         totalPages={totalPages}
         totalCount={totalCount}
         onPageChange={setPage}
@@ -123,8 +139,8 @@ export function PacientesPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 lg:h-full">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <PageTitle>Gestión de pacientes</PageTitle>
 
         <div className="flex items-center gap-2">
@@ -157,7 +173,7 @@ export function PacientesPage() {
       </div>
 
       {error && pacientes.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           <span>{error}</span>
           <Button type="button" variant="outline" size="sm" onClick={recargar}>
             Reintentar
@@ -166,12 +182,12 @@ export function PacientesPage() {
       )}
 
       {catalogosError && !error && (
-        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+        <div className="shrink-0 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           No se pudieron cargar los catálogos de filtro: {catalogosError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[310px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[310px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
         <aside className={cn(filtrosMobileAbiertos ? 'block' : 'hidden', 'lg:block')}>
           <PacientesFiltros
             busqueda={busqueda}
@@ -200,8 +216,12 @@ export function PacientesPage() {
         </aside>
 
         <section
+          ref={tablaContenedorRef}
           aria-busy={actualizando}
-          className={cn('min-w-0 transition-opacity', actualizando && 'opacity-60')}
+          className={cn(
+            'min-w-0 transition-opacity lg:flex lg:h-full lg:min-h-0 lg:flex-col',
+            actualizando && 'opacity-60',
+          )}
         >
           {contenidoTabla()}
         </section>

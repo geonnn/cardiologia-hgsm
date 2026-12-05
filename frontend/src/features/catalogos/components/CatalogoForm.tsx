@@ -79,7 +79,6 @@ export function CatalogoForm({ config, nombreInicial = '', excluirId, existentes
             autoComplete="off"
             // Margen para espacios al inicio o al final, que se recortan al guardar
             maxLength={max + 10}
-            placeholder={`Ej. ${config.ejemploNombre}`}
             className="h-11 text-base"
             value={nombre}
             onChange={(e) => {

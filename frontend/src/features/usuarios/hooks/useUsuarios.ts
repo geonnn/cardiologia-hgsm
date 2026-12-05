@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
+import { useFiltrosPersistidos } from '@/hooks/useFiltrosPersistidos'
 import {
   cambiarPasswordUsuario,
   crearUsuario,
@@ -15,6 +16,49 @@ import type { DatosNuevoUsuario } from '../validaciones'
 
 const PAGE_SIZE = 10
 const ORDEN_INICIAL: OrdenUsuarios = 'ApellidoAsc'
+const CLAVE_FILTROS = 'usuarios'
+
+interface FiltrosUsuariosPersistidos {
+  nombre: string
+  apellido: string
+  email: string
+  fechaDesde: string
+  fechaHasta: string
+  orden: OrdenUsuarios
+  page: number
+}
+
+const FILTROS_INICIALES: FiltrosUsuariosPersistidos = {
+  nombre: '',
+  apellido: '',
+  email: '',
+  fechaDesde: '',
+  fechaHasta: '',
+  orden: ORDEN_INICIAL,
+  page: 1,
+}
+
+const ORDENES_VALIDOS = new Set<OrdenUsuarios>([
+  'ApellidoAsc',
+  'ApellidoDesc',
+  'FechaCargaDesc',
+  'FechaCargaAsc',
+])
+
+const normalizarFiltros = (cargado: FiltrosUsuariosPersistidos): FiltrosUsuariosPersistidos => ({
+  nombre: typeof cargado.nombre === 'string' ? cargado.nombre : FILTROS_INICIALES.nombre,
+  apellido: typeof cargado.apellido === 'string' ? cargado.apellido : FILTROS_INICIALES.apellido,
+  email: typeof cargado.email === 'string' ? cargado.email : FILTROS_INICIALES.email,
+  fechaDesde:
+    typeof cargado.fechaDesde === 'string' ? cargado.fechaDesde : FILTROS_INICIALES.fechaDesde,
+  fechaHasta:
+    typeof cargado.fechaHasta === 'string' ? cargado.fechaHasta : FILTROS_INICIALES.fechaHasta,
+  orden: ORDENES_VALIDOS.has(cargado.orden) ? cargado.orden : FILTROS_INICIALES.orden,
+  page:
+    typeof cargado.page === 'number' && Number.isInteger(cargado.page) && cargado.page >= 1
+      ? cargado.page
+      : 1,
+})
 
 /**
  * Estado del panel de usuarios contra UsuariosController:
@@ -22,13 +66,12 @@ const ORDEN_INICIAL: OrdenUsuarios = 'ApellidoAsc'
  * y las acciones de alta (RF-02), cambio de contraseña (RF-07) y baja (RF-09).
  */
 export function useUsuarios() {
-  const [nombre, setNombre] = useState('')
-  const [apellido, setApellido] = useState('')
-  const [email, setEmail] = useState('')
-  const [fechaDesde, setFechaDesde] = useState('')
-  const [fechaHasta, setFechaHasta] = useState('')
-  const [orden, setOrden] = useState<OrdenUsuarios>(ORDEN_INICIAL)
-  const [page, setPage] = useState(1)
+  const [filtros, actualizarFiltros, limpiarFiltros] = useFiltrosPersistidos(
+    CLAVE_FILTROS,
+    FILTROS_INICIALES,
+    normalizarFiltros,
+  )
+  const { nombre, apellido, email, fechaDesde, fechaHasta, orden, page } = filtros
   const [version, setVersion] = useState(0)
 
   // Espera a que el usuario deje de tipear antes de consultar. Se debouncea un string (y no un objeto)
@@ -45,23 +88,21 @@ export function useUsuarios() {
   )
   const rolesQuery = useApiQuery<string[]>(listarRolesRequest())
 
-  /** Cambiar cualquier filtro vuelve a la primera página. */
-  const conReinicioDePagina =
-    <T,>(set: (valor: T) => void) =>
-    (valor: T) => {
-      set(valor)
-      setPage(1)
-    }
+  const totalPages = Math.max(1, usuariosQuery.data?.totalPages ?? 1)
 
-  const limpiarFiltros = () => {
-    setNombre('')
-    setApellido('')
-    setEmail('')
-    setFechaDesde('')
-    setFechaHasta('')
-    setOrden(ORDEN_INICIAL)
-    setPage(1)
-  }
+  useEffect(() => {
+    if (usuariosQuery.data && page > totalPages) {
+      actualizarFiltros({ page: totalPages })
+    }
+  }, [usuariosQuery.data, page, totalPages, actualizarFiltros])
+
+  const setNombre = (valor: string) => actualizarFiltros({ nombre: valor, page: 1 })
+  const setApellido = (valor: string) => actualizarFiltros({ apellido: valor, page: 1 })
+  const setEmail = (valor: string) => actualizarFiltros({ email: valor, page: 1 })
+  const setFechaDesde = (valor: string) => actualizarFiltros({ fechaDesde: valor, page: 1 })
+  const setFechaHasta = (valor: string) => actualizarFiltros({ fechaHasta: valor, page: 1 })
+  const setOrden = (valor: OrdenUsuarios) => actualizarFiltros({ orden: valor, page: 1 })
+  const setPage = (nuevaPagina: number) => actualizarFiltros({ page: Math.max(1, nuevaPagina) })
 
   const recargar = () => setVersion((v) => v + 1)
 
@@ -90,17 +131,17 @@ export function useUsuarios() {
 
   return {
     nombre,
-    setNombre: conReinicioDePagina(setNombre),
+    setNombre,
     apellido,
-    setApellido: conReinicioDePagina(setApellido),
+    setApellido,
     email,
-    setEmail: conReinicioDePagina(setEmail),
+    setEmail,
     fechaDesde,
-    setFechaDesde: conReinicioDePagina(setFechaDesde),
+    setFechaDesde,
     fechaHasta,
-    setFechaHasta: conReinicioDePagina(setFechaHasta),
+    setFechaHasta,
     orden,
-    setOrden: conReinicioDePagina(setOrden),
+    setOrden,
     page,
     setPage,
     limpiarFiltros,
@@ -108,7 +149,7 @@ export function useUsuarios() {
     roles: rolesQuery.data ?? [],
     usuarios: usuariosQuery.data?.items ?? [],
     totalCount: usuariosQuery.data?.totalCount ?? 0,
-    totalPages: Math.max(1, usuariosQuery.data?.totalPages ?? 1),
+    totalPages,
     cargandoInicial: usuariosQuery.cargando && usuariosQuery.data === undefined,
     actualizando: usuariosQuery.cargando && usuariosQuery.data !== undefined,
     error: usuariosQuery.error,
