@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
+import { useFiltrosPersistidos } from '@/hooks/useFiltrosPersistidos'
 import {
   listarFactoresDeRiesgoRequest,
   listarMotivosInternacionRequest,
@@ -15,24 +16,97 @@ import {
   type Sexo,
 } from '../api/pacientesApi'
 
-const PAGE_SIZE = 10
+const PAGE_SIZE_FALLBACK = 10
+const CLAVE_FILTROS = 'pacientes'
 
 export type EstadoInternacionFiltro = 'todos' | 'activos' | 'sin_activa'
 
+interface FiltrosPacientes {
+  busqueda: string
+  estadoInternacion: EstadoInternacionFiltro
+  motivoId: number | undefined
+  factorId: number | undefined
+  sexo: Sexo | ''
+  fechaCargaDesde: string
+  fechaCargaHasta: string
+  ordenarPor: PacienteOrden
+  descendente: boolean
+  page: number
+}
+
+const FILTROS_INICIALES: FiltrosPacientes = {
+  busqueda: '',
+  estadoInternacion: 'todos',
+  motivoId: undefined,
+  factorId: undefined,
+  sexo: '',
+  fechaCargaDesde: '',
+  fechaCargaHasta: '',
+  ordenarPor: 'Alfabetico',
+  descendente: false,
+  page: 1,
+}
+
+const ESTADOS_INTERNACION_VALIDOS = new Set<EstadoInternacionFiltro>(['todos', 'activos', 'sin_activa'])
+const SEXOS_VALIDOS = new Set<Sexo | ''>(['', 'Masculino', 'Femenino'])
+const ORDENES_VALIDOS = new Set<PacienteOrden>(['Alfabetico', 'FechaCarga', 'Edad'])
+
+const normalizarFiltros = (cargado: FiltrosPacientes): FiltrosPacientes => ({
+  busqueda: typeof cargado.busqueda === 'string' ? cargado.busqueda : FILTROS_INICIALES.busqueda,
+  estadoInternacion: ESTADOS_INTERNACION_VALIDOS.has(cargado.estadoInternacion)
+    ? cargado.estadoInternacion
+    : FILTROS_INICIALES.estadoInternacion,
+  motivoId:
+    typeof cargado.motivoId === 'number' && Number.isInteger(cargado.motivoId)
+      ? cargado.motivoId
+      : undefined,
+  factorId:
+    typeof cargado.factorId === 'number' && Number.isInteger(cargado.factorId)
+      ? cargado.factorId
+      : undefined,
+  sexo: SEXOS_VALIDOS.has(cargado.sexo) ? cargado.sexo : FILTROS_INICIALES.sexo,
+  fechaCargaDesde:
+    typeof cargado.fechaCargaDesde === 'string'
+      ? cargado.fechaCargaDesde
+      : FILTROS_INICIALES.fechaCargaDesde,
+  fechaCargaHasta:
+    typeof cargado.fechaCargaHasta === 'string'
+      ? cargado.fechaCargaHasta
+      : FILTROS_INICIALES.fechaCargaHasta,
+  ordenarPor: ORDENES_VALIDOS.has(cargado.ordenarPor)
+    ? cargado.ordenarPor
+    : FILTROS_INICIALES.ordenarPor,
+  descendente:
+    typeof cargado.descendente === 'boolean' ? cargado.descendente : FILTROS_INICIALES.descendente,
+  page:
+    typeof cargado.page === 'number' && Number.isInteger(cargado.page) && cargado.page >= 1
+      ? cargado.page
+      : 1,
+})
+
 /**
  * Estado del listado paginado de pacientes contra PacientesController (RF-26 / 26.1 / 26.2 / 26.3).
+ * Si `pageSize` es `null` (esperando medición inicial del viewport), la consulta queda en pausa
+ * para no disparar un pedido descartable.
  */
-export function usePacientes() {
-  const [busqueda, setBusqueda] = useState('')
-  const [estadoInternacion, setEstadoInternacion] = useState<EstadoInternacionFiltro>('todos')
-  const [motivoId, setMotivoId] = useState<number | undefined>(undefined)
-  const [factorId, setFactorId] = useState<number | undefined>(undefined)
-  const [sexo, setSexo] = useState<Sexo | ''>('')
-  const [fechaCargaDesde, setFechaCargaDesde] = useState('')
-  const [fechaCargaHasta, setFechaCargaHasta] = useState('')
-  const [ordenarPor, setOrdenarPor] = useState<PacienteOrden>('Alfabetico')
-  const [descendente, setDescendente] = useState(false)
-  const [page, setPage] = useState(1)
+export function usePacientes(pageSize: number | null = PAGE_SIZE_FALLBACK) {
+  const [filtros, actualizarFiltros, limpiarFiltros] = useFiltrosPersistidos(
+    CLAVE_FILTROS,
+    FILTROS_INICIALES,
+    normalizarFiltros,
+  )
+  const {
+    busqueda,
+    estadoInternacion,
+    motivoId,
+    factorId,
+    sexo,
+    fechaCargaDesde,
+    fechaCargaHasta,
+    ordenarPor,
+    descendente,
+    page,
+  } = filtros
   const [version, setVersion] = useState(0)
 
   const busquedaDebounced = useDebouncedValue(busqueda.trim(), 250)
@@ -43,10 +117,12 @@ export function usePacientes() {
   const conInternacionActiva =
     estadoInternacion === 'todos' ? undefined : estadoInternacion === 'activos'
 
+  const pageSizeEfectivo = pageSize ?? PAGE_SIZE_FALLBACK
+
   const pacientesQuery = useApiQuery<PaginatedList<PacienteResumen>>(
     listarPacientesRequest({
       page,
-      pageSize: PAGE_SIZE,
+      pageSize: pageSizeEfectivo,
       busqueda: busquedaDebounced || undefined,
       sexo: sexo || undefined,
       factorDeRiesgoId: factorId,
@@ -57,7 +133,7 @@ export function usePacientes() {
       ordenarPor,
       descendente,
     }),
-    { deps: [version] },
+    { deps: [version], enabled: pageSize !== null },
   )
 
   // Sin filtros y con una sola fila: sólo interesa `totalCount`, para distinguir
@@ -67,63 +143,32 @@ export function usePacientes() {
     { deps: [version] },
   )
 
-  const actualizarBusqueda = (valor: string) => {
-    setBusqueda(valor)
-    setPage(1)
-  }
+  const totalPages = Math.max(1, pacientesQuery.data?.totalPages ?? 1)
+  const ajustandoPagina = Boolean(pacientesQuery.data && page > totalPages)
 
-  const actualizarEstadoInternacion = (valor: EstadoInternacionFiltro) => {
-    setEstadoInternacion(valor)
-    setPage(1)
-  }
+  useEffect(() => {
+    if (ajustandoPagina) {
+      actualizarFiltros({ page: totalPages })
+    }
+  }, [ajustandoPagina, totalPages, actualizarFiltros])
 
-  const actualizarMotivo = (valor: number | undefined) => {
-    setMotivoId(valor)
-    setPage(1)
-  }
-
-  const actualizarFactor = (valor: number | undefined) => {
-    setFactorId(valor)
-    setPage(1)
-  }
-
-  const actualizarSexo = (valor: Sexo | '') => {
-    setSexo(valor)
-    setPage(1)
-  }
-
-  const actualizarFechaDesde = (valor: string) => {
-    setFechaCargaDesde(valor)
-    setPage(1)
-  }
-
-  const actualizarFechaHasta = (valor: string) => {
-    setFechaCargaHasta(valor)
-    setPage(1)
-  }
-
-  const actualizarOrden = (valor: PacienteOrden) => {
-    setOrdenarPor(valor)
-    setPage(1)
-  }
-
-  const actualizarDescendente = (valor: boolean) => {
-    setDescendente(valor)
-    setPage(1)
-  }
-
-  const limpiarFiltros = () => {
-    setBusqueda('')
-    setEstadoInternacion('todos')
-    setMotivoId(undefined)
-    setFactorId(undefined)
-    setSexo('')
-    setFechaCargaDesde('')
-    setFechaCargaHasta('')
-    setOrdenarPor('Alfabetico')
-    setDescendente(false)
-    setPage(1)
-  }
+  const actualizarBusqueda = (valor: string) => actualizarFiltros({ busqueda: valor, page: 1 })
+  const actualizarEstadoInternacion = (valor: EstadoInternacionFiltro) =>
+    actualizarFiltros({ estadoInternacion: valor, page: 1 })
+  const actualizarMotivo = (valor: number | undefined) =>
+    actualizarFiltros({ motivoId: valor, page: 1 })
+  const actualizarFactor = (valor: number | undefined) =>
+    actualizarFiltros({ factorId: valor, page: 1 })
+  const actualizarSexo = (valor: Sexo | '') => actualizarFiltros({ sexo: valor, page: 1 })
+  const actualizarFechaDesde = (valor: string) =>
+    actualizarFiltros({ fechaCargaDesde: valor, page: 1 })
+  const actualizarFechaHasta = (valor: string) =>
+    actualizarFiltros({ fechaCargaHasta: valor, page: 1 })
+  const actualizarOrden = (valor: PacienteOrden) =>
+    actualizarFiltros({ ordenarPor: valor, page: 1 })
+  const actualizarDescendente = (valor: boolean) =>
+    actualizarFiltros({ descendente: valor, page: 1 })
+  const setPage = (nuevaPagina: number) => actualizarFiltros({ page: Math.max(1, nuevaPagina) })
 
   const recargar = () => setVersion((v) => v + 1)
 
@@ -171,9 +216,11 @@ export function usePacientes() {
     hayPacientesCargados: totalSinFiltrosQuery.data
       ? totalSinFiltrosQuery.data.totalCount > 0
       : tieneFiltrosActivos,
-    totalPages: Math.max(1, pacientesQuery.data?.totalPages ?? 1),
-    cargandoInicial: pacientesQuery.cargando && pacientesQuery.data === undefined,
-    actualizando: pacientesQuery.cargando && pacientesQuery.data !== undefined,
+    totalPages,
+    cargandoInicial:
+      (pageSize === null || pacientesQuery.cargando || ajustandoPagina) &&
+      (pacientesQuery.data === undefined || ajustandoPagina),
+    actualizando: pacientesQuery.cargando && pacientesQuery.data !== undefined && !ajustandoPagina,
     error: pacientesQuery.error,
     recargar,
   }
