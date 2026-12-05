@@ -31,6 +31,7 @@ import { formatearFechaHora } from '@/lib/fechas'
 import { cn } from '@/lib/utils'
 import { CONDICION_ALTA_POR_VALOR } from '../constants'
 import { useInternacionesPaciente } from '../hooks/useInternacionesPaciente'
+import { ManejoBadge } from './ManejoBadge'
 
 interface HistorialInternacionesPanelProps {
   pacienteId: string
@@ -122,18 +123,7 @@ export function HistorialInternacionesPanel({
                 Limpiar
               </Button>
             )}
-            {!tieneInternacionActiva && (
-              <Button
-                type="button"
-                variant="brand"
-                size="sm"
-                className="font-semibold"
-                onClick={onNuevaInternacion}
-              >
-                <PlusIcon className="size-4" strokeWidth={2.5} />
-                <span>Nueva internación</span>
-              </Button>
-            )}
+
           </div>
         </CardContent>
       </Card>
@@ -217,9 +207,7 @@ export function HistorialInternacionesPanel({
                       <div className="flex min-w-0 flex-1 flex-col gap-2">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                           {item.estaActiva ? (
-                            <Badge className="bg-emerald-600 font-semibold text-white">
-                              En curso
-                            </Badge>
+                            <Badge variant="success">En curso</Badge>
                           ) : (
                             condicion && (
                               <Badge
@@ -236,9 +224,11 @@ export function HistorialInternacionesPanel({
                               {item.cama.sector} #{item.cama.numeroCama}
                             </span>
                           </span>
-                          <Badge variant="outline" className="text-sm font-semibold">
-                            Manejo {item.manejo}
-                          </Badge>
+                          <ManejoBadge
+                            manejo={item.manejo}
+                            sectorCama={item.cama.sector}
+                            estaActiva={item.estaActiva}
+                          />
                           <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground tabular-nums">
                             <CalendarIcon className="size-3.5" />
                             <span>
@@ -261,11 +251,7 @@ export function HistorialInternacionesPanel({
                         {item.motivosInternacion.length > 0 && (
                           <div className="flex flex-wrap gap-1.5">
                             {item.motivosInternacion.map((m) => (
-                              <Badge
-                                key={m.id}
-                                variant="secondary"
-                                className="border border-primary/15 bg-primary/10 text-sm font-semibold text-primary"
-                              >
+                              <Badge key={m.id} variant="subtle">
                                 {m.nombre}
                               </Badge>
                             ))}
