@@ -1,4 +1,5 @@
 export { AppShell } from './AppShell'
 export { AppSidebar } from './AppSidebar'
+export { DatoClaveValor } from './DatoClaveValor'
 export { PageTitle } from './PageTitle'
 export { SidebarLayout, SidebarSection } from './SidebarLayout'
