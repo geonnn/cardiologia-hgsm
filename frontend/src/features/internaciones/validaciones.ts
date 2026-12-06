@@ -1,4 +1,4 @@
-import { ahoraInputLocal } from '@/lib/fechas'
+import { ahoraInputLocal, sumarMeses } from '@/lib/fechas'
 import type { CondicionAlta } from './api/internacionesApi'
 import {
   MAX_LONGITUD_AISLAMIENTO,
@@ -197,16 +197,6 @@ export function validarNuevaEvolucion(datos: {
   }
 
   return errores
-}
-
-const sumarMeses = (base: Date, meses: number) => {
-  const destino = new Date(base.getTime())
-  const diaOriginal = destino.getDate()
-  destino.setDate(1)
-  destino.setMonth(destino.getMonth() + meses)
-  const ultimoDiaMes = new Date(destino.getFullYear(), destino.getMonth() + 1, 0).getDate()
-  destino.setDate(Math.min(diaOriginal, ultimoDiaMes))
-  return destino
 }
 
 /** Validación cliente para alta y modificación de tratamientos (HU-25 / RF-40 y HU-27 / RF-42). */

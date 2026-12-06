@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { DatePicker } from '@/components/form/DatePicker'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -154,13 +155,13 @@ function NuevoEstudioForm({
             <FieldLabel htmlFor="estudio-fecha">
               Fecha del estudio <span className="text-destructive">*</span>
             </FieldLabel>
-            <Input
+            <DatePicker
               id="estudio-fecha"
-              type="date"
+              required
               max={hoyStr}
               className="h-10"
               value={fecha}
-              onChange={(e) => setFecha(e.target.value)}
+              onChange={setFecha}
               aria-invalid={errores.fecha ? true : undefined}
             />
             {errores.fecha && <FieldError>{errores.fecha}</FieldError>}

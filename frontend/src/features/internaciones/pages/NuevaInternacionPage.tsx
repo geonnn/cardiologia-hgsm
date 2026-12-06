@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { AlertTriangleIcon, ArrowLeftIcon, ExternalLinkIcon } from 'lucide-react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
+import { DateTimePicker } from '@/components/form/DateTimePicker'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -102,13 +103,17 @@ function NuevaInternacionForm() {
         }
       : null)
 
-  // Verificar proactivamente si el paciente ya posee internación activa (404 = no tiene)
+  // Verificar proactivamente si el paciente ya posee internación activa (204 / 404 = no tiene)
   const internacionActivaQuery = useApiQuery<InternacionDetalle>(
     obtenerInternacionActivaRequest(pacienteEfectivo?.id ?? ''),
     { enabled: Boolean(pacienteEfectivo?.id) },
   )
   const internacionActivaExistente =
-    internacionActivaQuery.errorStatus === 404 ? null : (internacionActivaQuery.data ?? null)
+    internacionActivaQuery.errorStatus === 404
+      ? null
+      : internacionActivaQuery.data && typeof internacionActivaQuery.data === 'object'
+        ? internacionActivaQuery.data
+        : null
 
   const camasDisponibles = camasQuery.data ?? []
   const camasUco = camasDisponibles.filter((c) => c.sector === 'UCO')
@@ -351,13 +356,12 @@ function NuevaInternacionForm() {
 
                     <Field data-invalid={errores.fechaInternacion ? true : undefined}>
                       <FieldLabel htmlFor="nueva-int-fecha">Fecha y hora de ingreso</FieldLabel>
-                      <Input
+                      <DateTimePicker
                         id="nueva-int-fecha"
-                        type="datetime-local"
                         max={ahoraStr}
                         className="h-10"
                         value={fechaInternacion}
-                        onChange={(e) => setFechaInternacion(e.target.value)}
+                        onChange={setFechaInternacion}
                         aria-invalid={errores.fechaInternacion ? true : undefined}
                       />
                       {errores.fechaInternacion && (
