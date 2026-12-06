@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { MenuIcon } from 'lucide-react'
 import { Outlet } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { AppSidebar } from './AppSidebar'
 
-const esDesktopInicial = () => (typeof window === 'undefined' ? true : window.innerWidth >= 768)
+const MEDIA_DESKTOP = '(min-width: 768px)'
+const esDesktopInicial = () =>
+  typeof window === 'undefined' ? true : window.matchMedia(MEDIA_DESKTOP).matches
 
 /**
  * Shell principal con barra lateral colapsable a la izquierda y contenido scrollable a la derecha.
@@ -13,6 +15,14 @@ const esDesktopInicial = () => (typeof window === 'undefined' ? true : window.in
  */
 export function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(esDesktopInicial)
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const media = window.matchMedia(MEDIA_DESKTOP)
+    const alCambiar = (e: MediaQueryListEvent) => setSidebarOpen(e.matches)
+    media.addEventListener('change', alCambiar)
+    return () => media.removeEventListener('change', alCambiar)
+  }, [])
 
   const cerrarEnMobile = () => {
     if (typeof window !== 'undefined' && window.innerWidth < 768) {
