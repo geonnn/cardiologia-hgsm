@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useApiQuery } from '@/hooks/useApiQuery'
+import { esRangoFechasInvalido } from '@/lib/fechas'
 import {
   crearTratamiento,
   eliminarTratamiento,
@@ -24,6 +25,7 @@ export function useTratamientosInternacion(
   const [version, setVersion] = useState(0)
 
   const tieneFiltrosActivos = Boolean(fechaDesde || fechaHasta || ascendente)
+  const rangoFechasInvalido = esRangoFechasInvalido(fechaDesde, fechaHasta)
 
   const query = useApiQuery<PaginatedListOfTratamientoDto>(
     listarTratamientosRequest(internacionId ?? '', {
@@ -35,7 +37,7 @@ export function useTratamientosInternacion(
     }),
     {
       deps: [version],
-      enabled: Boolean(internacionId),
+      enabled: Boolean(internacionId) && !rangoFechasInvalido,
     },
   )
 
@@ -113,13 +115,14 @@ export function useTratamientosInternacion(
     setAscendente: actualizarAscendente,
     limpiarFiltros,
     tieneFiltrosActivos,
+    rangoFechasInvalido,
     tratamientos,
     tratamientoVigente,
     totalCount: query.data?.totalCount ?? 0,
     totalPages: Math.max(1, query.data?.totalPages ?? 1),
-    cargandoInicial: query.cargando && query.data === undefined,
+    cargandoInicial: !rangoFechasInvalido && query.cargando && query.data === undefined,
     actualizando: query.cargando && query.data !== undefined,
-    error: query.error,
+    error: rangoFechasInvalido ? null : query.error,
     recargar,
     crear,
     modificar,

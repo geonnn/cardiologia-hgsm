@@ -1,9 +1,11 @@
 import { FilterIcon, SearchIcon } from 'lucide-react'
+import { DatePicker } from '@/components/form/DatePicker'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { esRangoFechasInvalido } from '@/lib/fechas'
 import type { OrdenUsuarios } from '../api/usuariosApi'
 
 const OPCIONES_ORDEN: ReadonlyArray<{ value: OrdenUsuarios; label: string }> = [
@@ -32,7 +34,7 @@ interface UsuariosFiltrosProps {
 
 /** Búsqueda combinada (RF-08.3), orden (RF-08.1) y rango de fecha de carga (RF-08.2) de usuarios. */
 export function UsuariosFiltros(props: UsuariosFiltrosProps) {
-  const rangoInvalido = Boolean(props.fechaDesde && props.fechaHasta && props.fechaDesde > props.fechaHasta)
+  const rangoInvalido = esRangoFechasInvalido(props.fechaDesde, props.fechaHasta)
 
   return (
     <search aria-label="Filtros de usuarios">
@@ -94,28 +96,30 @@ export function UsuariosFiltros(props: UsuariosFiltrosProps) {
             <div className="grid grid-cols-2 gap-2">
               <div className="flex flex-col gap-1">
                 <span className="text-[11px] text-muted-foreground">Desde</span>
-                <Input
-                  type="date"
+                <DatePicker
                   aria-label="Fecha de carga desde"
                   value={props.fechaDesde}
                   max={props.fechaHasta || undefined}
-                  onChange={(e) => props.onFechaDesdeChange(e.target.value)}
-                  className="h-9 bg-card px-2 text-sm"
+                  onChange={props.onFechaDesdeChange}
+                  aria-invalid={rangoInvalido ? true : undefined}
+                  className="h-9 bg-card"
+                  align="start"
                 />
               </div>
               <div className="flex flex-col gap-1">
                 <span className="text-[11px] text-muted-foreground">Hasta</span>
-                <Input
-                  type="date"
+                <DatePicker
                   aria-label="Fecha de carga hasta"
                   value={props.fechaHasta}
                   min={props.fechaDesde || undefined}
-                  onChange={(e) => props.onFechaHastaChange(e.target.value)}
-                  className="h-9 bg-card px-2 text-sm"
+                  onChange={props.onFechaHastaChange}
+                  aria-invalid={rangoInvalido ? true : undefined}
+                  className="h-9 bg-card"
+                  align="end"
                 />
               </div>
             </div>
-            {rangoInvalido && <FieldError>La fecha "desde" es posterior a la fecha "hasta".</FieldError>}
+            {rangoInvalido && <FieldError>La fecha "desde" no puede ser posterior a la fecha "hasta".</FieldError>}
           </Field>
         </CardContent>
       </Card>

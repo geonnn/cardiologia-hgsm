@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useFiltrosPersistidos } from '@/hooks/useFiltrosPersistidos'
+import { esRangoFechasInvalido } from '@/lib/fechas'
 import {
   listarFactoresDeRiesgoRequest,
   listarMotivosInternacionRequest,
@@ -118,6 +119,7 @@ export function usePacientes(pageSize: number | null = PAGE_SIZE_FALLBACK) {
     estadoInternacion === 'todos' ? undefined : estadoInternacion === 'activos'
 
   const pageSizeEfectivo = pageSize ?? PAGE_SIZE_FALLBACK
+  const rangoFechasInvalido = esRangoFechasInvalido(fechaCargaDesde, fechaCargaHasta)
 
   const pacientesQuery = useApiQuery<PaginatedList<PacienteResumen>>(
     listarPacientesRequest({
@@ -133,7 +135,7 @@ export function usePacientes(pageSize: number | null = PAGE_SIZE_FALLBACK) {
       ordenarPor,
       descendente,
     }),
-    { deps: [version], enabled: pageSize !== null },
+    { deps: [version], enabled: pageSize !== null && !rangoFechasInvalido },
   )
 
   // Sin filtros y con una sola fila: sólo interesa `totalCount`, para distinguir
@@ -218,10 +220,11 @@ export function usePacientes(pageSize: number | null = PAGE_SIZE_FALLBACK) {
       : tieneFiltrosActivos,
     totalPages,
     cargandoInicial:
+      !rangoFechasInvalido &&
       (pageSize === null || pacientesQuery.cargando || ajustandoPagina) &&
       (pacientesQuery.data === undefined || ajustandoPagina),
     actualizando: pacientesQuery.cargando && pacientesQuery.data !== undefined && !ajustandoPagina,
-    error: pacientesQuery.error,
+    error: rangoFechasInvalido ? null : pacientesQuery.error,
     recargar,
   }
 }

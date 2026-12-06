@@ -22,7 +22,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
-import { Input } from '@/components/ui/input'
+import { DatePicker } from '@/components/form/DatePicker'
 import {
   Select,
   SelectContent,
@@ -65,6 +65,7 @@ export function PendientesInternacionPanel({
     setAscendente,
     limpiarFiltros,
     tieneFiltrosActivos,
+    rangoFechasInvalido,
     pendientes,
     totalCount,
     totalPages,
@@ -132,13 +133,13 @@ export function PendientesInternacionPanel({
               <label htmlFor="pend-desde" className="text-sm font-semibold text-primary">
                 Carga desde
               </label>
-              <Input
+              <DatePicker
                 id="pend-desde"
-                type="date"
                 max={fechaHasta || undefined}
                 value={fechaDesde}
-                onChange={(e) => setFechaDesde(e.target.value)}
-                className="h-9 w-40 bg-card text-sm"
+                onChange={setFechaDesde}
+                aria-invalid={rangoFechasInvalido ? true : undefined}
+                className="h-9 w-40 bg-card"
               />
             </div>
 
@@ -146,13 +147,13 @@ export function PendientesInternacionPanel({
               <label htmlFor="pend-hasta" className="text-sm font-semibold text-primary">
                 Carga hasta
               </label>
-              <Input
+              <DatePicker
                 id="pend-hasta"
-                type="date"
                 min={fechaDesde || undefined}
                 value={fechaHasta}
-                onChange={(e) => setFechaHasta(e.target.value)}
-                className="h-9 w-40 bg-card text-sm"
+                onChange={setFechaHasta}
+                aria-invalid={rangoFechasInvalido ? true : undefined}
+                className="h-9 w-40 bg-card"
               />
             </div>
 
@@ -199,6 +200,12 @@ export function PendientesInternacionPanel({
               </Badge>
             )}
           </div>
+
+          {rangoFechasInvalido && (
+            <p role="alert" className="w-full text-sm font-medium text-destructive">
+              La fecha "desde" no puede ser posterior a la fecha "hasta".
+            </p>
+          )}
         </CardContent>
       </Card>
 
