@@ -1,9 +1,11 @@
 export {
+  listarInternacionesPorPacienteRequest,
   listarPendientesActivosRequest,
   obtenerInternacionActivaRequest,
   registrarAlta,
   type InternacionDetalle,
   type InternacionResumen,
+  type PaginatedListOfInternacionResumenDto,
   type PaginatedListOfPendienteActivoDto,
   type PendienteActivo,
   type RegistrarAltaPayload,

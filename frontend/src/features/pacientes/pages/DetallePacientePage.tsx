@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
-import { DatoClaveValor, PageTitle } from '@/components/layout'
+import { DatoClaveValor, PageTitle, Paginacion } from '@/components/layout'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -58,8 +58,14 @@ export function DetallePacientePage() {
     noEncontrado,
     errorPaciente,
     estudios,
+    estudiosPage,
+    setEstudiosPage,
+    totalEstudios,
+    estudiosTotalPages,
     cargandoEstudios,
+    actualizandoEstudios,
     errorEstudios,
+    totalInternaciones,
     internacionActiva,
     recargarPaciente,
     recargarEstudios,
@@ -342,9 +348,11 @@ export function DetallePacientePage() {
         >
           <StethoscopeIcon className="size-4" />
           <span>Estudios médicos</span>
-          <Badge variant="secondary" className="h-5 px-1.5 text-sm tabular-nums">
-            {estudios.length}
-          </Badge>
+          {totalEstudios !== undefined && (
+            <Badge variant="secondary" className="h-5 px-1.5 text-sm tabular-nums">
+              {totalEstudios}
+            </Badge>
+          )}
         </button>
 
         <button
@@ -361,6 +369,11 @@ export function DetallePacientePage() {
         >
           <ClipboardListIcon className="size-4" />
           <span>Historial de internaciones</span>
+          {totalInternaciones !== undefined && (
+            <Badge variant="secondary" className="h-5 px-1.5 text-sm tabular-nums">
+              {totalInternaciones}
+            </Badge>
+          )}
         </button>
       </div>
 
@@ -552,43 +565,63 @@ export function DetallePacientePage() {
               </EmptyHeader>
             </Empty>
           ) : (
-            <div className="flex flex-col gap-3">
-              {estudios.map((est) => (
-                <Card key={est.id} className="gap-3 py-4">
-                  <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 pb-0">
-                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
-                      <Badge variant="subtle" className="shrink-0">
-                        {est.tipoEstudio.nombre}
-                      </Badge>
-                      <CardTitle className="min-w-0 text-base font-bold break-words text-foreground [overflow-wrap:anywhere]">
-                        {est.titulo}
-                      </CardTitle>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-3">
-                      <span className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground tabular-nums">
-                        <CalendarIcon className="size-3.5" />
-                        <span>{formatearFecha(est.fecha)}</span>
-                      </span>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="xs"
-                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                        onClick={() => solicitarEliminarEstudio(est)}
-                        title="Eliminar estudio médico"
-                      >
-                        <Trash2Icon className="size-3.5" />
-                        <span>Eliminar</span>
-                      </Button>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="min-w-0">
-                    <p className="text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground/90 [overflow-wrap:anywhere]">
-                      {est.descripcion}
-                    </p>
-                  </CardContent>
-                </Card>
-              ))}
+            <div
+              aria-busy={actualizandoEstudios}
+              className={cn(
+                'flex flex-col gap-3 transition-opacity',
+                actualizandoEstudios && 'opacity-60',
+              )}
+            >
+              <div className="flex flex-col gap-3 [overflow-anchor:none]">
+                {estudios.map((est) => (
+                  <Card key={est.id} className="gap-3 py-4">
+                    <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 pb-0">
+                      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
+                        <Badge variant="subtle" className="shrink-0">
+                          {est.tipoEstudio.nombre}
+                        </Badge>
+                        <CardTitle className="min-w-0 text-base font-bold break-words text-foreground [overflow-wrap:anywhere]">
+                          {est.titulo}
+                        </CardTitle>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-3">
+                        <span className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground tabular-nums">
+                          <CalendarIcon className="size-3.5" />
+                          <span>{formatearFecha(est.fecha)}</span>
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="xs"
+                          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                          onClick={() => solicitarEliminarEstudio(est)}
+                          title="Eliminar estudio médico"
+                        >
+                          <Trash2Icon className="size-3.5" />
+                          <span>Eliminar</span>
+                        </Button>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="min-w-0">
+                      <p className="text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground/90 [overflow-wrap:anywhere]">
+                        {est.descripcion}
+                      </p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+
+              {estudiosTotalPages > 1 && (
+                <Paginacion
+                  page={estudiosPage}
+                  totalPages={estudiosTotalPages}
+                  totalCount={totalEstudios ?? 0}
+                  etiquetaSingular="estudio"
+                  etiquetaPlural="estudios"
+                  onPageChange={setEstudiosPage}
+                  disabled={actualizandoEstudios}
+                />
+              )}
             </div>
           )}
         </div>

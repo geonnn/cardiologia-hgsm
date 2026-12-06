@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import {
+  listarInternacionesPorPacienteRequest,
   obtenerInternacionActivaRequest,
   type InternacionDetalle,
+  type PaginatedListOfInternacionResumenDto,
 } from '@/features/internaciones'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import { obtenerOCrearMedicoDeCabecera } from '../api/catalogosApi'
@@ -23,12 +25,15 @@ import {
   type PaginatedList,
 } from '../api/pacientesApi'
 
+const ESTUDIOS_PAGE_SIZE = 10
+
 /**
  * Estado de la ficha clínica de un paciente y sus estudios complementarios.
  */
 export function usePacienteDetalle(id: string | undefined) {
   const [pacienteVersion, setPacienteVersion] = useState(0)
   const [estudiosVersion, setEstudiosVersion] = useState(0)
+  const [estudiosPage, setEstudiosPage] = useState(1)
 
   const habilitado = Boolean(id)
 
@@ -38,7 +43,7 @@ export function usePacienteDetalle(id: string | undefined) {
   })
 
   const estudiosQuery = useApiQuery<PaginatedList<Estudio>>(
-    listarEstudiosRequest(id ?? '', { page: 1, pageSize: 50 }),
+    listarEstudiosRequest(id ?? '', { page: estudiosPage, pageSize: ESTUDIOS_PAGE_SIZE }),
     {
       deps: [estudiosVersion],
       enabled: habilitado,
@@ -47,6 +52,14 @@ export function usePacienteDetalle(id: string | undefined) {
 
   const internacionActivaQuery = useApiQuery<InternacionDetalle>(
     obtenerInternacionActivaRequest(id ?? ''),
+    {
+      deps: [pacienteVersion],
+      enabled: habilitado,
+    },
+  )
+
+  const internacionesResumenQuery = useApiQuery<PaginatedListOfInternacionResumenDto>(
+    listarInternacionesPorPacienteRequest(id ?? '', { page: 1, pageSize: 1 }),
     {
       deps: [pacienteVersion],
       enabled: habilitado,
@@ -100,13 +113,18 @@ export function usePacienteDetalle(id: string | undefined) {
   const agregarEstudio = async (datos: CrearEstudioPayload) => {
     if (!id) return
     await crearEstudio(id, datos)
+    setEstudiosPage(1)
     recargarEstudios()
   }
 
   const borrarEstudio = async (estudioId: string) => {
     if (!id) return
     await eliminarEstudio(id, estudioId)
-    recargarEstudios()
+    if ((estudiosQuery.data?.items.length ?? 0) <= 1 && estudiosPage > 1) {
+      setEstudiosPage((p) => Math.max(1, p - 1))
+    } else {
+      recargarEstudios()
+    }
   }
 
   return {
@@ -116,8 +134,14 @@ export function usePacienteDetalle(id: string | undefined) {
     noEncontrado: pacienteQuery.errorStatus === 404,
     errorPaciente: pacienteQuery.errorStatus === 404 ? null : pacienteQuery.error,
     estudios: estudiosQuery.data?.items ?? [],
+    estudiosPage,
+    setEstudiosPage,
+    totalEstudios: estudiosQuery.data?.totalCount,
+    estudiosTotalPages: Math.max(1, estudiosQuery.data?.totalPages ?? 1),
     cargandoEstudios: estudiosQuery.cargando && estudiosQuery.data === undefined,
+    actualizandoEstudios: estudiosQuery.cargando && estudiosQuery.data !== undefined,
     errorEstudios: estudiosQuery.error,
+    totalInternaciones: internacionesResumenQuery.data?.totalCount,
     internacionActiva:
       internacionActivaQuery.errorStatus === 404
         ? null
