@@ -1,7 +1,8 @@
 import { FilterIcon, SearchIcon } from 'lucide-react'
+import { DatePicker } from '@/components/form/DatePicker'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Field, FieldLabel } from '@/components/ui/field'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -10,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { esRangoFechasInvalido } from '@/lib/fechas'
 import { cn } from '@/lib/utils'
 import type { FactorDeRiesgo, MotivoInternacion } from '../api/catalogosApi'
 import type { PacienteOrden, Sexo } from '../api/pacientesApi'
@@ -77,6 +79,8 @@ export function PacientesFiltros({
   tieneFiltrosActivos,
   onLimpiar,
 }: PacientesFiltrosProps) {
+  const rangoInvalido = esRangoFechasInvalido(fechaCargaDesde, fechaCargaHasta)
+
   return (
     <search aria-label="Filtros de pacientes">
       <Card className="gap-4 py-4">
@@ -226,32 +230,37 @@ export function PacientesFiltros({
         </Field>
 
         {/* 6. Rango de fecha de carga (RF-26.2) */}
-        <Field className="gap-1.5">
+        <Field className="gap-1.5" data-invalid={rangoInvalido ? true : undefined}>
           <FieldLabel className="text-sm font-semibold text-primary">
             Fecha de carga (registro)
           </FieldLabel>
           <div className="grid grid-cols-2 gap-2">
             <div className="flex flex-col gap-1">
               <span className="text-[11px] text-muted-foreground">Desde</span>
-              <Input
-                type="date"
+              <DatePicker
                 aria-label="Fecha de carga desde"
                 value={fechaCargaDesde}
-                onChange={(e) => onFechaCargaDesdeChange(e.target.value)}
-                className="h-9 bg-card px-2 text-sm"
+                max={fechaCargaHasta || undefined}
+                onChange={onFechaCargaDesdeChange}
+                aria-invalid={rangoInvalido ? true : undefined}
+                className="h-9 bg-card"
+                align="start"
               />
             </div>
             <div className="flex flex-col gap-1">
               <span className="text-[11px] text-muted-foreground">Hasta</span>
-              <Input
-                type="date"
+              <DatePicker
                 aria-label="Fecha de carga hasta"
                 value={fechaCargaHasta}
-                onChange={(e) => onFechaCargaHastaChange(e.target.value)}
-                className="h-9 bg-card px-2 text-sm"
+                min={fechaCargaDesde || undefined}
+                onChange={onFechaCargaHastaChange}
+                aria-invalid={rangoInvalido ? true : undefined}
+                className="h-9 bg-card"
+                align="end"
               />
             </div>
           </div>
+          {rangoInvalido && <FieldError>La fecha "desde" no puede ser posterior a la fecha "hasta".</FieldError>}
         </Field>
       </CardContent>
     </Card>

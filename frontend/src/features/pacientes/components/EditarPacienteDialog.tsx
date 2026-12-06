@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { DatePicker } from '@/components/form/DatePicker'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -221,13 +222,13 @@ function EditarPacienteForm({
 
           <Field data-invalid={errores.fechaNacimiento ? true : undefined}>
             <FieldLabel htmlFor="editar-nacimiento">F. Nacimiento</FieldLabel>
-            <Input
+            <DatePicker
               id="editar-nacimiento"
-              type="date"
+              required
               max={hoyStr}
               className="h-10"
               value={fechaNacimiento}
-              onChange={(e) => setFechaNacimiento(e.target.value)}
+              onChange={setFechaNacimiento}
               aria-invalid={errores.fechaNacimiento ? true : undefined}
             />
             {errores.fechaNacimiento && <FieldError>{errores.fechaNacimiento}</FieldError>}

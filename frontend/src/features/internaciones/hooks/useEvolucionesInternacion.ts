@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useApiQuery } from '@/hooks/useApiQuery'
+import { esRangoFechasInvalido } from '@/lib/fechas'
 import {
   crearEvolucion,
   listarEvolucionesRequest,
@@ -17,6 +18,8 @@ export function useEvolucionesInternacion(internacionId: string | undefined) {
   const [ascendente, setAscendente] = useState(false)
   const [version, setVersion] = useState(0)
 
+  const rangoFechasInvalido = esRangoFechasInvalido(fechaDesde, fechaHasta)
+
   const query = useApiQuery<PaginatedListOfEvolucionDto>(
     listarEvolucionesRequest(internacionId ?? '', {
       page,
@@ -27,7 +30,7 @@ export function useEvolucionesInternacion(internacionId: string | undefined) {
     }),
     {
       deps: [version],
-      enabled: Boolean(internacionId),
+      enabled: Boolean(internacionId) && !rangoFechasInvalido,
     },
   )
 
@@ -75,12 +78,13 @@ export function useEvolucionesInternacion(internacionId: string | undefined) {
     setAscendente: actualizarAscendente,
     limpiarFiltros,
     tieneFiltrosActivos,
+    rangoFechasInvalido,
     evoluciones: query.data?.items ?? [],
     totalCount: query.data?.totalCount ?? 0,
     totalPages: Math.max(1, query.data?.totalPages ?? 1),
-    cargandoInicial: query.cargando && query.data === undefined,
+    cargandoInicial: !rangoFechasInvalido && query.cargando && query.data === undefined,
     actualizando: query.cargando && query.data !== undefined,
-    error: query.error,
+    error: rangoFechasInvalido ? null : query.error,
     recargar,
     crear,
   }

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 import { ArrowLeftRightIcon } from 'lucide-react'
+import { DateTimePicker } from '@/components/form/DateTimePicker'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -383,13 +384,13 @@ function EditarInternacionForm({
               <FieldLabel htmlFor="editar-int-fecha">
                 Fecha y hora de ingreso <span className="text-destructive">*</span>
               </FieldLabel>
-              <Input
+              <DateTimePicker
                 id="editar-int-fecha"
-                type="datetime-local"
+                required
                 max={ahoraStr}
                 className="h-10"
                 value={fechaInternacion}
-                onChange={(e) => setFechaInternacion(e.target.value)}
+                onChange={setFechaInternacion}
                 aria-invalid={errores.fechaInternacion ? true : undefined}
               />
               {errores.fechaInternacion && <FieldError>{errores.fechaInternacion}</FieldError>}

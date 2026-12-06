@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { ChevronDownIcon } from 'lucide-react'
+import { DatePicker } from '@/components/form/DatePicker'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -383,17 +384,16 @@ function NuevoPacienteRapidoForm({
               <FieldLabel htmlFor="rapido-nacimiento">
                 F. Nacimiento <span className="text-destructive">*</span>
               </FieldLabel>
-              <Input
+              <DatePicker
                 ref={fechaNacRef}
                 id="rapido-nacimiento"
                 name="fechaNacimiento"
-                type="date"
                 required
                 max={hoyStr}
                 className="h-10"
                 value={fechaNacimiento}
-                onChange={(e) => {
-                  setFechaNacimiento(e.target.value)
+                onChange={(val) => {
+                  setFechaNacimiento(val)
                   if (erroresPaciente.fechaNacimiento) {
                     setErroresPaciente((prev) => ({ ...prev, fechaNacimiento: undefined }))
                   }

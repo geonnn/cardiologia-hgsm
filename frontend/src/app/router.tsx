@@ -1,7 +1,8 @@
 import type { ComponentType } from 'react'
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, redirect } from 'react-router'
 import { RequireAuth } from '@/features/auth/components/RequireAuth'
 import { RequireRol } from '@/features/auth/components/RequireRol'
+import { esAdministrador, inicioSegunRol, obtenerSesion } from '@/lib/sesion'
 
 import { HydrateFallback, RootLayout } from './RootLayout'
 
@@ -13,6 +14,20 @@ function lazyComponent<K extends string>(
   return async () => {
     const mod = await importer()
     return { Component: mod[exportName] }
+  }
+}
+
+/**
+ * Redirige antes de renderizar cuando el rol de la sesión vigente no tiene acceso al grupo de rutas,
+ * evitando mostrar `<main>` en blanco durante la transición.
+ */
+function requerirRolLoader(permitido: 'administrador' | 'personal') {
+  return () => {
+    const sesion = obtenerSesion()
+    if (!sesion) return null // RequireAuth redirige a /login preservando state.desde
+    const admin = esAdministrador(sesion.usuario)
+    const tieneAcceso = permitido === 'administrador' ? admin : !admin
+    return tieneAcceso ? null : redirect(inicioSegunRol(sesion.usuario))
   }
 }
 
@@ -41,6 +56,7 @@ export const router = createBrowserRouter([
             children: [
               {
                 // Sólo el administrador: gestión de usuarios (RF-02, RF-07 a RF-09)
+                loader: requerirRolLoader('administrador'),
                 element: <RequireRol permitido="administrador" />,
                 children: [
                   {
@@ -54,6 +70,7 @@ export const router = createBrowserRouter([
               },
               {
                 // El resto del personal; el administrador no tiene acceso y es redirigido a /usuarios
+                loader: requerirRolLoader('personal'),
                 element: <RequireRol permitido="personal" />,
                 children: [
                   {

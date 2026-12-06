@@ -228,6 +228,10 @@ export function InicioPage() {
               <span className="text-2xl leading-none font-extrabold tracking-tight text-foreground tabular-nums">
                 {camasAislamiento}
               </span>
+              <p className="text-sm text-muted-foreground">
+                <strong className="text-foreground">{uco.aislamiento}</strong> en UCO ·{' '}
+                <strong className="text-foreground">{sala.aislamiento}</strong> en Sala
+              </p>
             </CardContent>
           </Card>
 

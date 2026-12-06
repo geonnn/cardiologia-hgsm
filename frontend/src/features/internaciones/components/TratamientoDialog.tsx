@@ -11,11 +11,11 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { DateTimePicker } from '@/components/form/DateTimePicker'
 import { Textarea } from '@/components/ui/textarea'
 import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
-import { ahoraInputLocal, inputLocalAIsoUtc, isoAInputLocal } from '@/lib/fechas'
+import { ahoraInputLocal, dateLocalAIso, inputLocalAIsoUtc, isoAInputLocal, sumarMeses } from '@/lib/fechas'
 import type { Tratamiento } from '../api/internacionesApi'
 import { MAX_MESES_DESFASAJE_TRATAMIENTO } from '../constants'
 import { validarTratamiento, type ErroresTratamiento } from '../validaciones'
@@ -76,6 +76,13 @@ function TratamientoForm({
   onSubmit: (payload: { descripcion: string; fecha: string | null }) => Promise<void>
 }) {
   const esEdicion = Boolean(tratamiento)
+  const [limitesFecha] = useState(() => {
+    const ahora = new Date()
+    return {
+      min: dateLocalAIso(sumarMeses(ahora, -MAX_MESES_DESFASAJE_TRATAMIENTO)),
+      max: dateLocalAIso(sumarMeses(ahora, MAX_MESES_DESFASAJE_TRATAMIENTO)),
+    }
+  })
   const [fechaInicial] = useState(() =>
     tratamiento ? isoAInputLocal(tratamiento.fecha) : ahoraInputLocal(),
   )
@@ -124,13 +131,14 @@ function TratamientoForm({
       <FieldGroup className="gap-4">
         <Field data-invalid={errores.fecha ? true : undefined}>
           <FieldLabel htmlFor="tratamiento-fecha">Fecha y hora</FieldLabel>
-          <Input
+          <DateTimePicker
             id="tratamiento-fecha"
-            type="datetime-local"
+            min={limitesFecha.min}
+            max={limitesFecha.max}
             className="h-10 sm:max-w-xs"
             value={fecha}
-            onChange={(e) => {
-              setFecha(e.target.value)
+            onChange={(val) => {
+              setFecha(val)
               if (errores.fecha) setErrores((prev) => ({ ...prev, fecha: undefined }))
             }}
             aria-invalid={errores.fecha ? true : undefined}

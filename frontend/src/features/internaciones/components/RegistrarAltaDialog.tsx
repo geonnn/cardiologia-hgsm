@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { DateTimePicker } from '@/components/form/DateTimePicker'
 import {
   Select,
   SelectContent,
@@ -157,13 +157,13 @@ function RegistrarAltaForm({
           <FieldLabel htmlFor="alta-fecha">
             Fecha y hora de egreso <span className="text-destructive">*</span>
           </FieldLabel>
-          <Input
+          <DateTimePicker
             id="alta-fecha"
-            type="datetime-local"
+            required
             max={ahoraStr}
             className="h-10"
             value={fechaFin}
-            onChange={(e) => setFechaFin(e.target.value)}
+            onChange={setFechaFin}
             aria-invalid={errores.fechaFin ? true : undefined}
           />
           {errores.fechaFin && <FieldError>{errores.fechaFin}</FieldError>}
@@ -179,8 +179,8 @@ function RegistrarAltaForm({
               {' '}y la cama bloqueada por aislamiento <strong>{camaAislamientoDescripcion}</strong>
             </>
           )}{' '}
-          pasarán automáticamente a estado <strong>Disponible</strong> y la internación quedará
-          cerrada.
+          {camaAislamientoDescripcion ? 'pasarán' : 'pasará'} automáticamente a estado{' '}
+          <strong>Disponible</strong> y la internación quedará cerrada.
         </span>
       </div>
 

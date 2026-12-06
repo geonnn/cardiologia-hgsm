@@ -119,7 +119,11 @@ export function usePacienteDetalle(id: string | undefined) {
     cargandoEstudios: estudiosQuery.cargando && estudiosQuery.data === undefined,
     errorEstudios: estudiosQuery.error,
     internacionActiva:
-      internacionActivaQuery.errorStatus === 404 ? null : (internacionActivaQuery.data ?? null),
+      internacionActivaQuery.errorStatus === 404
+        ? null
+        : internacionActivaQuery.data && typeof internacionActivaQuery.data === 'object'
+          ? internacionActivaQuery.data
+          : null,
     recargarPaciente,
     recargarEstudios,
     guardarDatos,

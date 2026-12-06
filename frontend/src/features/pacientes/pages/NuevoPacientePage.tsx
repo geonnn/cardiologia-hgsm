@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { AlertTriangleIcon, ArrowLeftIcon, BedDoubleIcon, PlusIcon, XIcon } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
+import { DatePicker } from '@/components/form/DatePicker'
 import { PageTitle } from '@/components/layout'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -284,13 +285,13 @@ export function NuevoPacientePage() {
                   <FieldLabel htmlFor="nuevo-nacimiento">
                     Fecha de nacimiento <span className="text-destructive">*</span>
                   </FieldLabel>
-                  <Input
+                  <DatePicker
                     id="nuevo-nacimiento"
-                    type="date"
+                    required
                     max={hoyStr}
                     className="h-10"
                     value={fechaNacimiento}
-                    onChange={(e) => setFechaNacimiento(e.target.value)}
+                    onChange={setFechaNacimiento}
                     aria-invalid={erroresPaciente.fechaNacimiento ? true : undefined}
                   />
                   {erroresPaciente.fechaNacimiento && (

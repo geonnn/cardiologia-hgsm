@@ -19,7 +19,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
-import { Input } from '@/components/ui/input'
+import { DatePicker } from '@/components/form/DatePicker'
 import {
   Select,
   SelectContent,
@@ -57,6 +57,7 @@ export function HistorialInternacionesPanel({
     setAscendente,
     limpiarFiltros,
     tieneFiltrosActivos,
+    rangoFechasInvalido,
     internaciones,
     totalCount,
     totalPages,
@@ -76,12 +77,13 @@ export function HistorialInternacionesPanel({
               <label htmlFor="hist-int-desde" className="text-sm font-semibold text-primary">
                 Ingreso desde
               </label>
-              <Input
+              <DatePicker
                 id="hist-int-desde"
-                type="date"
+                max={fechaHasta || undefined}
                 value={fechaDesde}
-                onChange={(e) => setFechaDesde(e.target.value)}
-                className="h-9 w-40 bg-card text-sm"
+                onChange={setFechaDesde}
+                aria-invalid={rangoFechasInvalido ? true : undefined}
+                className="h-9 w-40 bg-card"
               />
             </div>
 
@@ -89,12 +91,13 @@ export function HistorialInternacionesPanel({
               <label htmlFor="hist-int-hasta" className="text-sm font-semibold text-primary">
                 Ingreso hasta
               </label>
-              <Input
+              <DatePicker
                 id="hist-int-hasta"
-                type="date"
+                min={fechaDesde || undefined}
                 value={fechaHasta}
-                onChange={(e) => setFechaHasta(e.target.value)}
-                className="h-9 w-40 bg-card text-sm"
+                onChange={setFechaHasta}
+                aria-invalid={rangoFechasInvalido ? true : undefined}
+                className="h-9 w-40 bg-card"
               />
             </div>
 
@@ -123,8 +126,13 @@ export function HistorialInternacionesPanel({
                 Limpiar
               </Button>
             )}
-
           </div>
+
+          {rangoFechasInvalido && (
+            <p role="alert" className="w-full text-sm font-medium text-destructive">
+              La fecha "desde" no puede ser posterior a la fecha "hasta".
+            </p>
+          )}
         </CardContent>
       </Card>
 

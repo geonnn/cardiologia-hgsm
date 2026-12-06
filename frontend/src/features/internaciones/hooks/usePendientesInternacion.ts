@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useApiQuery } from '@/hooks/useApiQuery'
+import { esRangoFechasInvalido } from '@/lib/fechas'
 import {
   agregarPendiente,
   desmarcarRealizacionPendiente,
@@ -29,6 +30,8 @@ export function usePendientesInternacion(internacionId: string | undefined) {
   const [version, setVersion] = useState(0)
   const [procesandoIds, setProcesandoIds] = useState<Record<string, boolean>>({})
 
+  const rangoFechasInvalido = esRangoFechasInvalido(fechaDesde, fechaHasta)
+
   const query = useApiQuery<PaginatedListOfPendienteDto>(
     listarPendientesRequest(internacionId ?? '', {
       page,
@@ -40,7 +43,7 @@ export function usePendientesInternacion(internacionId: string | undefined) {
     }),
     {
       deps: [version],
-      enabled: Boolean(internacionId),
+      enabled: Boolean(internacionId) && !rangoFechasInvalido,
     },
   )
 
@@ -122,12 +125,13 @@ export function usePendientesInternacion(internacionId: string | undefined) {
     setAscendente: actualizarAscendente,
     limpiarFiltros,
     tieneFiltrosActivos,
+    rangoFechasInvalido,
     pendientes: query.data?.items ?? [],
     totalCount: query.data?.totalCount ?? 0,
     totalPages: Math.max(1, query.data?.totalPages ?? 1),
-    cargandoInicial: query.cargando && query.data === undefined,
+    cargandoInicial: !rangoFechasInvalido && query.cargando && query.data === undefined,
     actualizando: query.cargando && query.data !== undefined,
-    error: query.error,
+    error: rangoFechasInvalido ? null : query.error,
     recargar,
     agregar,
     marcarRealizado,

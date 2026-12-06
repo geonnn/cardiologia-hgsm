@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { DateTimePicker } from '@/components/form/DateTimePicker'
 import { Textarea } from '@/components/ui/textarea'
 import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
@@ -101,14 +101,14 @@ function NuevaEvolucionForm({
           <FieldLabel htmlFor="evolucion-fecha">
             Fecha y hora de evolución <span className="text-destructive">*</span>
           </FieldLabel>
-          <Input
+          <DateTimePicker
             id="evolucion-fecha"
-            type="datetime-local"
+            required
             max={ahoraStr}
             className="h-10 sm:max-w-xs"
             value={fecha}
-            onChange={(e) => {
-              setFecha(e.target.value)
+            onChange={(val) => {
+              setFecha(val)
               if (errores.fecha) setErrores((prev) => ({ ...prev, fecha: undefined }))
             }}
             aria-invalid={errores.fecha ? true : undefined}

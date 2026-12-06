@@ -16,6 +16,7 @@ using CardiologiaHGSM.Application.Pacientes.Queries.ListarEstudiosPorPaciente;
 using CardiologiaHGSM.Application.Pacientes.Queries.ListarPacientes;
 using CardiologiaHGSM.Application.Pacientes.Queries.ObtenerPacientePorDni;
 using CardiologiaHGSM.Application.Pacientes.Queries.ObtenerPacientePorId;
+using CardiologiaHGSM.Domain.Internaciones;
 using CardiologiaHGSM.WebApi.Contracts.Pacientes;
 using Microsoft.AspNetCore.Mvc;
 
@@ -266,6 +267,7 @@ public class PacientesController : ApiControllerBase
 
     [HttpGet("{id:guid}/internacion-activa")]
     [ProducesResponseType(typeof(InternacionDetalleDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ObtenerInternacionActiva(
         Guid id,
@@ -273,6 +275,10 @@ public class PacientesController : ApiControllerBase
         CancellationToken ct)
     {
         var result = await handler.HandleAsync(new ObtenerInternacionActivaPorPacienteQuery(id), ct);
-        return result.Match(Ok, Problem);
+        return result.Match(
+            Ok,
+            errors => errors.Count == 1 && errors[0] == InternacionErrors.NoEncontrada
+                ? NoContent()
+                : Problem(errors));
     }
 }

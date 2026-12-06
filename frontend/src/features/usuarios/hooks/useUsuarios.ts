@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useFiltrosPersistidos } from '@/hooks/useFiltrosPersistidos'
+import { esRangoFechasInvalido } from '@/lib/fechas'
 import {
   cambiarPasswordUsuario,
   crearUsuario,
@@ -82,9 +83,11 @@ export function useUsuarios() {
   )
   const busqueda = JSON.parse(busquedaJson) as { nombre: string; apellido: string; email: string }
 
+  const rangoFechasInvalido = esRangoFechasInvalido(fechaDesde, fechaHasta)
+
   const usuariosQuery = useApiQuery<PaginatedList<Usuario>>(
     listarUsuariosRequest({ page, pageSize: PAGE_SIZE, orden, fechaDesde, fechaHasta, ...busqueda }),
-    { deps: [version] },
+    { deps: [version], enabled: !rangoFechasInvalido },
   )
   const rolesQuery = useApiQuery<string[]>(listarRolesRequest())
 
@@ -150,9 +153,9 @@ export function useUsuarios() {
     usuarios: usuariosQuery.data?.items ?? [],
     totalCount: usuariosQuery.data?.totalCount ?? 0,
     totalPages,
-    cargandoInicial: usuariosQuery.cargando && usuariosQuery.data === undefined,
+    cargandoInicial: !rangoFechasInvalido && usuariosQuery.cargando && usuariosQuery.data === undefined,
     actualizando: usuariosQuery.cargando && usuariosQuery.data !== undefined,
-    error: usuariosQuery.error,
+    error: rangoFechasInvalido ? null : usuariosQuery.error,
     recargar,
     crear,
     cambiarPassword,
