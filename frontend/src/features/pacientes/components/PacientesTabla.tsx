@@ -1,12 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ChevronsLeftIcon,
-  ChevronsRightIcon,
-  ClipboardListIcon,
-  EyeIcon,
-} from 'lucide-react'
+import { ClipboardListIcon, EyeIcon } from 'lucide-react'
+import { Paginacion } from '@/components/layout'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -49,52 +43,49 @@ export function PacientesTabla({
     : undefined
 
   return (
-    <Card className="gap-0 overflow-hidden py-0">
+    <Card className="@container gap-0 overflow-hidden py-0">
       <div
-        className="overflow-x-auto lg:min-h-[var(--tabla-min-h)]"
+        tabIndex={0}
+        role="region"
+        aria-label="Listado de pacientes"
+        className="overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-ring/50 lg:min-h-[var(--tabla-min-h)]"
         style={estiloContenedorTabla}
       >
-        <table className="w-full min-w-[950px] table-fixed border-collapse text-left text-sm">
-          <colgroup>
-            <col className="w-[128px]" />
-            <col />
-            <col className="w-[116px]" />
-            <col className="w-[92px]" />
-            <col className="w-[126px]" />
-            <col className="w-[308px]" />
-          </colgroup>
+        <table className="w-full min-w-[580px] table-fixed border-collapse text-left text-sm">
           <thead>
             <tr className="h-11 border-b bg-muted/70 text-sm font-semibold tracking-wide text-primary uppercase">
-              <th className="px-4 py-2.5 whitespace-nowrap">DNI</th>
-              <th className="px-4 py-2.5 whitespace-nowrap">Apellido y Nombre</th>
-              <th className="px-4 py-2.5 whitespace-nowrap">Sexo</th>
-              <th className="px-4 py-2.5 whitespace-nowrap">Edad</th>
-              <th className="px-4 py-2.5 whitespace-nowrap">F. Registro</th>
-              <th className="px-4 py-2.5 text-right whitespace-nowrap">Acciones</th>
+              <th className="w-[116px] py-2.5 pr-2 pl-3 whitespace-nowrap">DNI</th>
+              <th className="px-2.5 py-2.5 whitespace-nowrap">Apellido y Nombre</th>
+              <th className="hidden w-[98px] px-2 py-2.5 whitespace-nowrap @[700px]:table-cell">Sexo</th>
+              <th className="w-[76px] px-2 py-2.5 whitespace-nowrap">Edad</th>
+              <th className="hidden w-[100px] px-2 py-2.5 whitespace-nowrap @[780px]:table-cell">
+                Registro
+              </th>
+              <th className="w-[244px] py-2.5 pr-3 pl-2 text-right whitespace-nowrap">Acciones</th>
             </tr>
           </thead>
           <tbody className={cn('divide-y', esPaginaParcial && 'border-b')}>
             {pacientes.map((p) => (
               <tr key={p.id} className="h-[53px] transition-colors hover:bg-muted/35">
-                <td className="px-4 py-2.5 whitespace-nowrap">
+                <td className="py-2.5 pr-2 pl-3 whitespace-nowrap">
                   <Badge
                     variant="secondary"
-                    className="rounded-md bg-primary/10 px-2 tabular-nums text-sm font-semibold text-primary"
+                    className="rounded-md bg-primary/10 px-2 text-sm font-semibold text-primary tabular-nums"
                   >
                     {p.dni}
                   </Badge>
                 </td>
                 <td
-                  className="truncate px-4 py-2.5 font-semibold text-foreground"
+                  className="truncate px-2.5 py-2.5 font-semibold text-foreground"
                   title={`${p.apellido}, ${p.nombre}`}
                 >
                   {p.apellido}, {p.nombre}
                 </td>
-                <td className="px-4 py-2.5 whitespace-nowrap">
+                <td className="hidden px-2 py-2.5 whitespace-nowrap @[700px]:table-cell">
                   <Badge
                     variant="secondary"
                     className={cn(
-                      'font-semibold',
+                      'text-sm font-semibold',
                       p.sexo === 'Femenino'
                         ? 'bg-rose-100 text-rose-800'
                         : 'bg-sky-100 text-sky-800',
@@ -103,11 +94,11 @@ export function PacientesTabla({
                     {p.sexo}
                   </Badge>
                 </td>
-                <td className="px-4 py-2.5 whitespace-nowrap tabular-nums">{p.edad} años</td>
-                <td className="px-4 py-2.5 whitespace-nowrap tabular-nums text-muted-foreground">
+                <td className="px-2 py-2.5 whitespace-nowrap tabular-nums">{p.edad} años</td>
+                <td className="hidden px-2 py-2.5 whitespace-nowrap text-muted-foreground tabular-nums @[780px]:table-cell">
                   {p.fechaCarga ? formatearFecha(p.fechaCarga) : '—'}
                 </td>
-                <td className="px-4 py-2.5 text-right whitespace-nowrap">
+                <td className="py-2.5 pr-3 pl-2 text-right whitespace-nowrap">
                   <div className="inline-flex items-center justify-end gap-1.5">
                     {p.internacionActivaId && (
                       <Button
@@ -121,7 +112,7 @@ export function PacientesTabla({
                         title="Ver ficha de la internación activa"
                       >
                         <ClipboardListIcon className="size-3.5" />
-                        <span>Ver internación activa</span>
+                        <span>Internación activa</span>
                       </Button>
                     )}
                     <Button
@@ -132,7 +123,7 @@ export function PacientesTabla({
                       title="Ver historia clínica"
                     >
                       <EyeIcon className="size-3.5" />
-                      <span>Ver ficha</span>
+                      <span>Ficha</span>
                     </Button>
                   </div>
                 </td>
@@ -143,62 +134,15 @@ export function PacientesTabla({
       </div>
 
       {/* Pie de paginación */}
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-        <span className="tabular-nums">
-          Total: <strong className="text-foreground">{totalCount}</strong>{' '}
-          {totalCount === 1 ? 'paciente' : 'pacientes'} (Página {page} de {totalPages})
-        </span>
-        <div className="flex items-center gap-1.5">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={page <= 1}
-            onClick={() => onPageChange(1)}
-            aria-label="Ir a la primera página"
-            title="Primera página"
-          >
-            <ChevronsLeftIcon className="size-4" />
-            <span className="hidden sm:inline">Primera</span>
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={page <= 1}
-            onClick={() => onPageChange(Math.max(1, page - 1))}
-            aria-label="Ir a la página anterior"
-            title="Página anterior"
-          >
-            <ChevronLeftIcon className="size-4" />
-            <span>Anterior</span>
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={page >= totalPages}
-            onClick={() => onPageChange(Math.min(totalPages, page + 1))}
-            aria-label="Ir a la página siguiente"
-            title="Página siguiente"
-          >
-            <span>Siguiente</span>
-            <ChevronRightIcon className="size-4" />
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={page >= totalPages}
-            onClick={() => onPageChange(totalPages)}
-            aria-label="Ir a la última página"
-            title="Última página"
-          >
-            <span className="hidden sm:inline">Última</span>
-            <ChevronsRightIcon className="size-4" />
-          </Button>
-        </div>
-      </div>
+      <Paginacion
+        page={page}
+        totalPages={totalPages}
+        totalCount={totalCount}
+        etiquetaSingular="paciente"
+        etiquetaPlural="pacientes"
+        onPageChange={onPageChange}
+        variante="tabla"
+      />
     </Card>
   )
 }
