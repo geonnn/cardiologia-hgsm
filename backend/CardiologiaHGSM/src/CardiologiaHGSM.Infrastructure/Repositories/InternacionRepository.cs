@@ -80,8 +80,8 @@ public class InternacionRepository(CardiologiaDbContext context)
         }
 
         query = ascendente
-            ? query.OrderBy(i => i.FechaInternacion)
-            : query.OrderByDescending(i => i.FechaInternacion);
+            ? query.OrderBy(i => i.FechaInternacion).ThenBy(i => i.Id)
+            : query.OrderByDescending(i => i.FechaInternacion).ThenByDescending(i => i.Id);
 
         return await query.ToPaginatedListAsync(page, pageSize, ct);
     }

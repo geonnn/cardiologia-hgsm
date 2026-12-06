@@ -57,12 +57,14 @@ public class UsuarioRepository(CardiologiaDbContext context) : IUsuarioRepositor
         {
             OrdenUsuarios.ApellidoDesc => query
                 .OrderByDescending(u => EF.Functions.Collate(u.Apellido, PostgresCollations.Espanol))
-                .ThenByDescending(u => EF.Functions.Collate(u.Nombre, PostgresCollations.Espanol)),
-            OrdenUsuarios.FechaCargaDesc => query.OrderByDescending(u => u.FechaCarga),
-            OrdenUsuarios.FechaCargaAsc => query.OrderBy(u => u.FechaCarga),
+                .ThenByDescending(u => EF.Functions.Collate(u.Nombre, PostgresCollations.Espanol))
+                .ThenByDescending(u => u.Id),
+            OrdenUsuarios.FechaCargaDesc => query.OrderByDescending(u => u.FechaCarga).ThenByDescending(u => u.Id),
+            OrdenUsuarios.FechaCargaAsc => query.OrderBy(u => u.FechaCarga).ThenBy(u => u.Id),
             _ => query
                 .OrderBy(u => EF.Functions.Collate(u.Apellido, PostgresCollations.Espanol))
                 .ThenBy(u => EF.Functions.Collate(u.Nombre, PostgresCollations.Espanol))
+                .ThenBy(u => u.Id)
         };
 
         return await query.ToPaginatedListAsync(page, pageSize, ct);
