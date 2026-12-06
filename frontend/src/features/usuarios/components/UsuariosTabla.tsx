@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { ChevronLeftIcon, ChevronRightIcon, KeyRoundIcon, Trash2Icon } from 'lucide-react'
+import { KeyRoundIcon, Trash2Icon } from 'lucide-react'
+import { Paginacion } from '@/components/layout'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -36,17 +37,23 @@ export function UsuariosTabla({
   if (usuarios.length === 0) return <>{empty}</>
 
   return (
-    <Card className="gap-0 overflow-hidden py-0">
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-sm">
+    <Card className="@container gap-0 overflow-hidden py-0">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Listado de usuarios"
+        className="overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+      >
+        <table className="w-full min-w-[640px] table-fixed border-collapse text-left text-sm">
           <thead>
             <tr className="border-b bg-muted/70 text-sm font-semibold tracking-wide text-primary uppercase">
-              <th className="px-4 py-3 whitespace-nowrap">Apellido</th>
-              <th className="px-4 py-3 whitespace-nowrap">Nombre</th>
-              <th className="px-4 py-3 whitespace-nowrap">Correo electrónico</th>
-              <th className="px-4 py-3 whitespace-nowrap">Rol</th>
-              <th className="px-4 py-3 whitespace-nowrap">F. de carga</th>
-              <th className="px-4 py-3 text-right whitespace-nowrap">Acciones</th>
+              <th className="truncate py-3 pr-2.5 pl-3 whitespace-nowrap">Apellido y Nombre</th>
+              <th className="truncate px-2.5 py-3 whitespace-nowrap">Correo</th>
+              <th className="w-[128px] px-2.5 py-3 whitespace-nowrap">Rol</th>
+              <th className="hidden w-[108px] px-2 py-3 whitespace-nowrap @[760px]:table-cell">
+                F. de carga
+              </th>
+              <th className="w-[222px] py-3 pr-3 pl-2 text-right whitespace-nowrap">Acciones</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -54,25 +61,38 @@ export function UsuariosTabla({
               const esUnoMismo = u.id === usuarioActualId
               return (
                 <tr key={u.id} className="transition-colors hover:bg-muted/35">
-                  <td className="px-4 py-3 font-semibold text-foreground">{u.apellido}</td>
-                  <td className="px-4 py-3 text-foreground">
-                    {u.nombre}
-                    {esUnoMismo && (
-                      <Badge variant="secondary" className="ml-2 align-middle text-[11px]">
-                        Vos
-                      </Badge>
-                    )}
+                  <td className="py-3 pr-2.5 pl-3">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <span
+                        className="truncate font-semibold text-foreground"
+                        title={`${u.apellido}, ${u.nombre}`}
+                      >
+                        {u.apellido}, {u.nombre}
+                      </span>
+                      {esUnoMismo && (
+                        <Badge variant="secondary" className="shrink-0">
+                          Vos
+                        </Badge>
+                      )}
+                    </div>
                   </td>
-                  <td className="px-4 py-3 break-all text-muted-foreground">{u.email}</td>
-                  <td className="px-4 py-3 whitespace-nowrap">
+                  <td
+                    className="truncate px-2.5 py-3 text-muted-foreground"
+                    title={u.email}
+                  >
+                    {u.email}
+                  </td>
+                  <td className="px-2.5 py-3 whitespace-nowrap">
                     <div className="flex flex-wrap gap-1">
                       {u.roles.map((rol) => (
                         <Badge
                           key={rol}
                           variant="secondary"
                           className={cn(
-                            'font-semibold',
-                            rol === ROL_ADMINISTRADOR ? 'bg-brand/10 text-brand' : 'bg-primary/10 text-primary',
+                            'text-sm font-semibold',
+                            rol === ROL_ADMINISTRADOR
+                              ? 'bg-brand/10 text-brand'
+                              : 'bg-primary/10 text-primary',
                           )}
                         >
                           {rol}
@@ -80,10 +100,10 @@ export function UsuariosTabla({
                       ))}
                     </div>
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap tabular-nums text-muted-foreground">
+                  <td className="hidden px-2 py-3 whitespace-nowrap text-muted-foreground tabular-nums @[760px]:table-cell">
                     {formatearFecha(u.fechaCarga)}
                   </td>
-                  <td className="px-4 py-3 text-right whitespace-nowrap">
+                  <td className="py-3 pr-3 pl-2 text-right whitespace-nowrap">
                     {esUnoMismo ? (
                       <span className="text-sm text-muted-foreground">Tu cuenta</span>
                     ) : (
@@ -120,28 +140,15 @@ export function UsuariosTabla({
       </div>
 
       {/* Pie de paginación */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-        <span>
-          Total: <strong className="text-foreground">{totalCount}</strong> {totalCount === 1 ? 'usuario' : 'usuarios'}{' '}
-          (Página {page} de {totalPages})
-        </span>
-        <div className="flex items-center gap-2">
-          <Button type="button" variant="outline" size="sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
-            <ChevronLeftIcon className="size-4" />
-            <span>Anterior</span>
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={page >= totalPages}
-            onClick={() => onPageChange(page + 1)}
-          >
-            <span>Siguiente</span>
-            <ChevronRightIcon className="size-4" />
-          </Button>
-        </div>
-      </div>
+      <Paginacion
+        page={page}
+        totalPages={totalPages}
+        totalCount={totalCount}
+        etiquetaSingular="usuario"
+        etiquetaPlural="usuarios"
+        onPageChange={onPageChange}
+        variante="tabla"
+      />
     </Card>
   )
 }
@@ -152,14 +159,17 @@ export function UsuariosTablaSkeleton({ filas = 6 }: { filas?: number }) {
     <Card className="gap-0 overflow-hidden py-0" aria-hidden="true">
       <div className="divide-y">
         {Array.from({ length: filas }, (_, i) => (
-          <div key={i} className="flex items-center gap-4 px-4 py-3.5">
-            <div className="h-4 w-24 animate-pulse rounded bg-muted" />
-            <div className="h-4 w-20 animate-pulse rounded bg-muted" />
+          <div key={i} className="flex items-center gap-4 px-3 py-3.5">
             <div
               className="h-4 flex-1 animate-pulse rounded bg-muted"
-              style={{ maxWidth: `${30 + ((i * 19) % 30)}%` }}
+              style={{ maxWidth: `${25 + ((i * 17) % 20)}%` }}
+            />
+            <div
+              className="h-4 flex-1 animate-pulse rounded bg-muted/70"
+              style={{ maxWidth: `${30 + ((i * 13) % 20)}%` }}
             />
             <div className="h-5 w-20 animate-pulse rounded-full bg-muted" />
+            <div className="h-4 w-20 animate-pulse rounded bg-muted" />
             <div className="ml-auto h-7 w-36 animate-pulse rounded bg-muted" />
           </div>
         ))}
