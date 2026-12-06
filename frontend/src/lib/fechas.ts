@@ -178,6 +178,10 @@ export const parsearFechaHoraTexto = (texto: string): string | null => {
 export const diasDesde = (fecha: Date | string) =>
   Math.round((inicioDelDia(new Date()).getTime() - inicioDelDia(fecha).getTime()) / MS_POR_DIA)
 
+/** Días calendario transcurridos entre `inicio` y `fin` (mínimo 0). */
+export const diasEntre = (inicio: Date | string, fin: Date | string) =>
+  Math.max(0, Math.round((inicioDelDia(fin).getTime() - inicioDelDia(inicio).getTime()) / MS_POR_DIA))
+
 /** Indica si un rango de fechas `YYYY-MM-DD` está invertido (`desde > hasta`). */
 export const esRangoFechasInvalido = (desde: string, hasta: string): boolean =>
   Boolean(desde && hasta && desde > hasta)
