@@ -1,12 +1,7 @@
 import { useState } from 'react'
-import {
-  CalendarIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  FileTextIcon,
-  PlusIcon,
-} from 'lucide-react'
+import { CalendarIcon, FileTextIcon, PlusIcon } from 'lucide-react'
 import { toast } from 'sonner'
+import { Paginacion } from '@/components/layout'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -34,12 +29,14 @@ import { NuevaEvolucionDialog } from './NuevaEvolucionDialog'
 interface EvolucionesInternacionPanelProps {
   internacionId: string
   estaActiva: boolean
+  onTotalCambio?: () => void
 }
 
 /** Listado cronológico, filtrado temporal y registro de notas de evolución clínica (HU-23, HU-24). */
 export function EvolucionesInternacionPanel({
   internacionId,
   estaActiva,
+  onTotalCambio,
 }: EvolucionesInternacionPanelProps) {
   const [dialogoAbierto, setDialogoAbierto] = useState(false)
 
@@ -215,7 +212,7 @@ export function EvolucionesInternacionPanel({
           </Empty>
         ) : (
           <>
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3 [overflow-anchor:none]">
               {evoluciones.map((item) => (
                 <Card key={item.id} className="gap-0 border-l-4 border-l-primary/50 py-0">
                   <CardContent className="flex flex-col gap-2.5 px-5 py-4">
@@ -238,34 +235,15 @@ export function EvolucionesInternacionPanel({
             </div>
 
             {totalPages > 1 && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 text-sm text-muted-foreground">
-                <span>
-                  Total: <strong className="text-foreground">{totalCount}</strong>{' '}
-                  {totalCount === 1 ? 'evolución' : 'evoluciones'} (Página {page} de {totalPages})
-                </span>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={page <= 1}
-                    onClick={() => setPage(Math.max(1, page - 1))}
-                  >
-                    <ChevronLeftIcon className="size-4" />
-                    <span>Anterior</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={page >= totalPages}
-                    onClick={() => setPage(page + 1)}
-                  >
-                    <span>Siguiente</span>
-                    <ChevronRightIcon className="size-4" />
-                  </Button>
-                </div>
-              </div>
+              <Paginacion
+                page={page}
+                totalPages={totalPages}
+                totalCount={totalCount}
+                etiquetaSingular="evolución"
+                etiquetaPlural="evoluciones"
+                onPageChange={setPage}
+                disabled={actualizando}
+              />
             )}
           </>
         )}
@@ -277,6 +255,7 @@ export function EvolucionesInternacionPanel({
         onOpenChange={setDialogoAbierto}
         onGuardar={async (payload) => {
           await crear(payload)
+          onTotalCambio?.()
           toast.success('Evolución registrada correctamente')
         }}
       />

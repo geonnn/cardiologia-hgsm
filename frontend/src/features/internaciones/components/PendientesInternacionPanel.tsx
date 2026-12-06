@@ -4,13 +4,12 @@ import {
   CheckCircle2Icon,
   CheckIcon,
   CheckSquareIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
   ClockIcon,
   PlusIcon,
   RotateCcwIcon,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { Paginacion } from '@/components/layout'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -43,12 +42,14 @@ import { NuevoPendienteDialog } from './NuevoPendienteDialog'
 interface PendientesInternacionPanelProps {
   internacionId: string
   estaActiva: boolean
+  onTotalCambio?: () => void
 }
 
 /** Listado, alta y marcado/desmarcado de pendientes asistenciales de una internación (HU-32 a HU-34). */
 export function PendientesInternacionPanel({
   internacionId,
   estaActiva,
+  onTotalCambio,
 }: PendientesInternacionPanelProps) {
   const [dialogoAbierto, setDialogoAbierto] = useState(false)
 
@@ -273,7 +274,7 @@ export function PendientesInternacionPanel({
           </Empty>
         ) : (
           <>
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3 [overflow-anchor:none]">
               {pendientes.map((item) => {
                 const procesando = estaProcesando(item.id)
                 return (
@@ -385,34 +386,15 @@ export function PendientesInternacionPanel({
             </div>
 
             {totalPages > 1 && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 text-sm text-muted-foreground">
-                <span>
-                  Total: <strong className="text-foreground">{totalCount}</strong>{' '}
-                  {totalCount === 1 ? 'pendiente' : 'pendientes'} (Página {page} de {totalPages})
-                </span>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={page <= 1}
-                    onClick={() => setPage(Math.max(1, page - 1))}
-                  >
-                    <ChevronLeftIcon className="size-4" />
-                    <span>Anterior</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={page >= totalPages}
-                    onClick={() => setPage(page + 1)}
-                  >
-                    <span>Siguiente</span>
-                    <ChevronRightIcon className="size-4" />
-                  </Button>
-                </div>
-              </div>
+              <Paginacion
+                page={page}
+                totalPages={totalPages}
+                totalCount={totalCount}
+                etiquetaSingular="pendiente"
+                etiquetaPlural="pendientes"
+                onPageChange={setPage}
+                disabled={actualizando}
+              />
             )}
           </>
         )}
@@ -424,6 +406,7 @@ export function PendientesInternacionPanel({
         onOpenChange={setDialogoAbierto}
         onGuardar={async (payload) => {
           await agregar(payload)
+          onTotalCambio?.()
           toast.success('Pendiente agregado correctamente')
         }}
       />

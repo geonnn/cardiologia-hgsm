@@ -1,14 +1,7 @@
 import { useState } from 'react'
-import {
-  CalendarIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  PencilIcon,
-  PillIcon,
-  PlusIcon,
-  Trash2Icon,
-} from 'lucide-react'
+import { CalendarIcon, PencilIcon, PillIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
+import { Paginacion } from '@/components/layout'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -49,12 +42,14 @@ import { TratamientoDialog } from './TratamientoDialog'
 interface TratamientosInternacionPanelProps {
   internacionId: string
   estaActiva: boolean
+  onTotalCambio?: () => void
 }
 
 /** Historial, alta, edición del último esquema y eliminación de tratamientos de una internación (HU-25 a HU-28). */
 export function TratamientosInternacionPanel({
   internacionId,
   estaActiva,
+  onTotalCambio,
 }: TratamientosInternacionPanelProps) {
   const [dialogoAbierto, setDialogoAbierto] = useState(false)
   const [tratamientoEnEdicion, setTratamientoEnEdicion] = useState<Tratamiento | null>(null)
@@ -106,6 +101,7 @@ export function TratamientosInternacionPanel({
     return ejecutarEliminacion(async () => {
       try {
         await eliminar(tratamientoAEliminar.id)
+        onTotalCambio?.()
         toast.success('Tratamiento eliminado correctamente')
         setTratamientoAEliminar(null)
       } catch (err: unknown) {
@@ -264,7 +260,7 @@ export function TratamientosInternacionPanel({
           </Empty>
         ) : (
           <>
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3 [overflow-anchor:none]">
               {tratamientos.map((item) => (
                 <Card
                   key={item.id}
@@ -342,34 +338,15 @@ export function TratamientosInternacionPanel({
             </div>
 
             {totalPages > 1 && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 text-sm text-muted-foreground">
-                <span>
-                  Total: <strong className="text-foreground">{totalCount}</strong>{' '}
-                  {totalCount === 1 ? 'tratamiento' : 'tratamientos'} (Página {page} de {totalPages})
-                </span>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={page <= 1}
-                    onClick={() => setPage(Math.max(1, page - 1))}
-                  >
-                    <ChevronLeftIcon className="size-4" />
-                    <span>Anterior</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={page >= totalPages}
-                    onClick={() => setPage(page + 1)}
-                  >
-                    <span>Siguiente</span>
-                    <ChevronRightIcon className="size-4" />
-                  </Button>
-                </div>
-              </div>
+              <Paginacion
+                page={page}
+                totalPages={totalPages}
+                totalCount={totalCount}
+                etiquetaSingular="tratamiento"
+                etiquetaPlural="tratamientos"
+                onPageChange={setPage}
+                disabled={actualizando}
+              />
             )}
           </>
         )}
@@ -390,6 +367,7 @@ export function TratamientosInternacionPanel({
             toast.success('Tratamiento actualizado correctamente')
           } else {
             await crear(payload)
+            onTotalCambio?.()
             toast.success('Tratamiento registrado correctamente')
           }
         }}
