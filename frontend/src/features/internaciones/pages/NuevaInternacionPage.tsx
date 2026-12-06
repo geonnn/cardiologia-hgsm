@@ -271,10 +271,12 @@ function NuevaInternacionForm() {
                     }}
                   />
 
-                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 2xl:grid-cols-3">
                     <Field data-invalid={errores.camaId ? true : undefined}>
                       <FieldLabel htmlFor="nueva-int-cama">
-                        Cama<span className="text-destructive">*</span>
+                        <span>
+                          Cama <span className="text-destructive">*</span>
+                        </span>
                       </FieldLabel>
                       <Select
                         value={camaSeleccionada ? camaId : ''}
@@ -335,7 +337,9 @@ function NuevaInternacionForm() {
 
                     <Field>
                       <FieldLabel htmlFor="nueva-int-manejo">
-                        Manejo de la internación<span className="text-destructive">*</span>
+                        <span>
+                          Manejo de la internación <span className="text-destructive">*</span>
+                        </span>
                       </FieldLabel>
                       <Select
                         value={manejoEfectivo}
@@ -402,7 +406,7 @@ function NuevaInternacionForm() {
                     )}
                   </Field>
 
-                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 2xl:grid-cols-3">
                     <Field>
                       <FieldLabel htmlFor="nueva-int-obra-social">Obra social (opcional)</FieldLabel>
                       <Select
