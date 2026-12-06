@@ -34,6 +34,16 @@ export const esAdministrador = (usuario: UsuarioActual | undefined | null) =>
 export const inicioSegunRol = (usuario: UsuarioActual | undefined | null) =>
   esAdministrador(usuario) ? '/usuarios' : '/'
 
+/** Indica si el rol del usuario habilita el acceso a una ruta interna dada. */
+export const puedeAccederARuta = (
+  usuario: UsuarioActual | undefined | null,
+  ruta: string,
+): boolean => {
+  const pathname = ruta.split(/[?#]/)[0]
+  const esRutaAdmin = pathname === '/usuarios' || pathname.startsWith('/usuarios/')
+  return esAdministrador(usuario) ? esRutaAdmin : !esRutaAdmin
+}
+
 const CLAVE = 'cardiologia.sesion'
 const suscriptores = new Set<() => void>()
 
