@@ -12,7 +12,6 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { esRangoFechasInvalido } from '@/lib/fechas'
-import { cn } from '@/lib/utils'
 import type { FactorDeRiesgo, MotivoInternacion } from '../api/catalogosApi'
 import type { PacienteOrden, Sexo } from '../api/pacientesApi'
 import type { EstadoInternacionFiltro } from '../hooks/usePacientes'
@@ -25,9 +24,27 @@ const OPCIONES_ESTADO_INTERNACION: ReadonlyArray<{
   label: string
 }> = [
   { value: 'todos', label: 'Todos' },
-  { value: 'activos', label: 'Internados' },
-  { value: 'sin_activa', label: 'Sin activa' },
+  { value: 'activos', label: 'Internados actualmente' },
+  { value: 'sin_activa', label: 'Sin internación activa' },
 ]
+
+const DIRECCIONES_POR_ORDEN: Record<
+  PacienteOrden,
+  ReadonlyArray<{ value: 'asc' | 'desc'; label: string }>
+> = {
+  Alfabetico: [
+    { value: 'asc', label: 'A → Z' },
+    { value: 'desc', label: 'Z → A' },
+  ],
+  FechaCarga: [
+    { value: 'desc', label: 'Más reciente primero' },
+    { value: 'asc', label: 'Más antiguo primero' },
+  ],
+  Edad: [
+    { value: 'asc', label: 'Menor a mayor edad' },
+    { value: 'desc', label: 'Mayor a menor edad' },
+  ],
+}
 
 interface PacientesFiltrosProps {
   busqueda: string
@@ -84,10 +101,10 @@ export function PacientesFiltros({
   return (
     <search aria-label="Filtros de pacientes">
       <Card className="gap-4 py-4">
-        <CardHeader className="flex flex-row items-center justify-between border-b pb-3">
-          <CardTitle className="flex items-center gap-2 text-sm font-bold text-primary">
-            <FilterIcon className="size-4" />
-            <span>Filtros y orden</span>
+        <CardHeader className="flex flex-row items-center justify-between gap-2 border-b pb-3">
+          <CardTitle className="flex h-6 min-w-0 items-center gap-2 text-sm font-bold text-primary">
+            <FilterIcon className="size-4 shrink-0" />
+            <span className="truncate">Filtros y orden</span>
           </CardTitle>
           {tieneFiltrosActivos && (
             <Button
@@ -95,7 +112,7 @@ export function PacientesFiltros({
               variant="link"
               size="xs"
               onClick={onLimpiar}
-              className="h-auto p-0 text-sm font-semibold text-brand"
+              className="h-6 border-0 p-0 text-sm font-semibold text-brand"
             >
               Limpiar
             </Button>
@@ -125,37 +142,29 @@ export function PacientesFiltros({
           </Field>
 
           {/* 2. Estado de internación */}
-          <fieldset className="flex flex-col">
-            <legend className="mb-1.5 text-sm leading-snug font-semibold text-primary">
+          <Field className="gap-1.5">
+            <FieldLabel
+              htmlFor="pacientes-estado-internacion"
+              className="text-sm font-semibold text-primary"
+            >
               Estado de internación
-            </legend>
-            <div className="grid h-9 grid-cols-3 gap-0.5 rounded-lg border border-input bg-card p-0.5">
-              {OPCIONES_ESTADO_INTERNACION.map((opcion) => {
-                const activo = estadoInternacion === opcion.value
-                return (
-                  <label
-                    key={opcion.value}
-                    className={cn(
-                      'relative flex h-full cursor-pointer items-center justify-center rounded-md px-1.5 text-sm transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50',
-                      activo
-                        ? 'bg-primary font-semibold text-primary-foreground shadow-xs'
-                        : 'font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground',
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="estado-internacion"
-                      value={opcion.value}
-                      checked={activo}
-                      onChange={() => onEstadoInternacionChange(opcion.value)}
-                      className="sr-only"
-                    />
-                    <span className="truncate">{opcion.label}</span>
-                  </label>
-                )
-              })}
-            </div>
-          </fieldset>
+            </FieldLabel>
+            <Select
+              value={estadoInternacion}
+              onValueChange={(v) => onEstadoInternacionChange(v as EstadoInternacionFiltro)}
+            >
+              <SelectTrigger id="pacientes-estado-internacion" size="sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {OPCIONES_ESTADO_INTERNACION.map((opcion) => (
+                  <SelectItem key={opcion.value} value={opcion.value}>
+                    {opcion.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
 
         {/* 2. Ordenamiento (RF-26.1) */}
         <Field className="gap-1.5">
@@ -184,8 +193,11 @@ export function PacientesFiltros({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="asc">Ascendente</SelectItem>
-                <SelectItem value="desc">Descendente</SelectItem>
+                {DIRECCIONES_POR_ORDEN[ordenarPor].map((opcion) => (
+                  <SelectItem key={opcion.value} value={opcion.value}>
+                    {opcion.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
