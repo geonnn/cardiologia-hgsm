@@ -80,7 +80,7 @@ export function MiCuentaPage() {
     <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-5">
       <PageTitle>Mi cuenta</PageTitle>
 
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-5 @[780px]/main:grid-cols-2">
         <DatosPersonalesCard usuario={usuario} />
         <CambiarMiPasswordCard email={usuario.email} />
       </div>

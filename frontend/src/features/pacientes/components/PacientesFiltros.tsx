@@ -180,7 +180,7 @@ export function PacientesFiltros({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Alfabetico">Alfabético (Apellido y Nombre)</SelectItem>
+                <SelectItem value="Alfabetico">Alfabético (apellido y nombre)</SelectItem>
                 <SelectItem value="FechaCarga">Fecha de registro</SelectItem>
                 <SelectItem value="Edad">Edad</SelectItem>
               </SelectContent>

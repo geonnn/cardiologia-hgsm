@@ -73,7 +73,7 @@ export function InicioPage() {
   const hayError = Boolean(errorCamas || errorPacientes)
 
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3.5 lg:h-full">
+    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3.5 [@media(min-height:740px)]:@[920px]/main:h-full">
       {/* Encabezado y accesos rápidos */}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
@@ -130,7 +130,7 @@ export function InicioPage() {
       {/* 1. Tarjetas KPI principales */}
       {cargandoInicial ? (
         <div
-          className="grid shrink-0 grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3.5"
+          className="grid shrink-0 grid-cols-1 gap-3.5 @[480px]/main:grid-cols-2 @[920px]/main:grid-cols-4"
           aria-hidden="true"
         >
           {Array.from({ length: 4 }, (_, i) => (
@@ -142,7 +142,7 @@ export function InicioPage() {
           aria-label="Indicadores principales del servicio"
           aria-busy={actualizando}
           className={cn(
-            'grid shrink-0 grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3.5 transition-opacity',
+            'grid shrink-0 grid-cols-1 gap-3.5 transition-opacity @[480px]/main:grid-cols-2 @[920px]/main:grid-cols-4',
             actualizando && 'opacity-70',
           )}
         >
@@ -257,12 +257,12 @@ export function InicioPage() {
       )}
 
       {/* 2. Cuerpo del dashboard: estado por sector + paneles operativos y pendientes */}
-      <div className="grid grid-cols-1 items-stretch gap-3.5 lg:min-h-0 lg:flex-1 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-stretch gap-3.5 @[920px]/main:grid-cols-12 [@media(min-height:740px)]:@[920px]/main:min-h-0 [@media(min-height:740px)]:@[920px]/main:flex-1">
         {/* Columna principal izquierda */}
-        <div className="flex min-h-0 min-w-0 flex-col gap-3.5 lg:col-span-7">
+        <div className="flex min-h-0 min-w-0 flex-col gap-3.5 @[920px]/main:col-span-7">
           {/* Ocupación por sector (UCO y Sala) */}
-          <Card className="shrink-0 gap-2.5 py-3">
-            <CardHeader className="flex flex-row items-center justify-between gap-2 border-b pb-2.5">
+          <Card className="@container shrink-0 gap-2.5 py-3">
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b pb-2.5">
               <CardTitle className="flex items-center gap-2 text-sm font-bold text-primary">
                 <BedDoubleIcon className="size-4" />
                 <span>Estado de camas por sector</span>
@@ -275,7 +275,7 @@ export function InicioPage() {
                 <ArrowRightIcon className="size-3.5" />
               </Link>
             </CardHeader>
-            <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <CardContent className="grid grid-cols-1 gap-3 @[540px]:grid-cols-2">
               {cargandoInicial ? (
                 <>
                   <div className="h-28 animate-pulse rounded-xl bg-muted/40" />
@@ -292,7 +292,7 @@ export function InicioPage() {
 
           {/* Internaciones activas con mayor estadía */}
           <Card className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden py-3">
-            <CardHeader className="flex shrink-0 flex-row items-center justify-between gap-2 border-b pb-2.5">
+            <CardHeader className="flex shrink-0 flex-row flex-wrap items-center justify-between gap-2 border-b pb-2.5">
               <CardTitle className="flex items-center gap-2 text-sm font-bold text-primary">
                 <ClockIcon className="size-4" />
                 <span>Internaciones activas de mayor estadía</span>
@@ -383,10 +383,10 @@ export function InicioPage() {
         </div>
 
         {/* Columna derecha: últimos pacientes + pendientes sin resolver */}
-        <div className="flex min-h-0 min-w-0 flex-col gap-3.5 lg:col-span-5">
+        <div className="flex min-h-0 min-w-0 flex-col gap-3.5 @[920px]/main:col-span-5">
           {/* Últimos pacientes registrados */}
           <Card className="shrink-0 gap-2 py-3">
-            <CardHeader className="flex flex-row items-center justify-between gap-2 border-b pb-2.5">
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b pb-2.5">
               <CardTitle className="flex items-center gap-2 text-sm font-bold text-primary">
                 <UsersIcon className="size-4" />
                 <span>Últimos pacientes registrados</span>
@@ -468,7 +468,7 @@ export function InicioPage() {
 
 function SectorResumenCard({ resumen, titulo }: { resumen: ResumenSector; titulo: string }) {
   return (
-    <div className="flex flex-col gap-2 rounded-xl border bg-muted/20 p-3">
+    <div className="@container flex flex-col gap-2 rounded-xl border bg-muted/20 p-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="truncate text-sm font-bold text-foreground">{titulo}</h3>
@@ -498,7 +498,7 @@ function SectorResumenCard({ resumen, titulo }: { resumen: ResumenSector; titulo
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
+      <div className="grid grid-cols-1 gap-x-3 gap-y-1 text-sm @[220px]:grid-cols-2">
         <span className="flex items-center gap-1.5 text-muted-foreground">
           <span className="size-2 rounded-full bg-estado-ocupada ring-1 ring-black/15" />
           Ocupadas: <strong className="text-foreground tabular-nums">{resumen.ocupadas}</strong>

@@ -190,8 +190,8 @@ function NuevaInternacionForm() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-2">
+        <div>
           <Button type="button" variant="outline" size="sm" onClick={volver}>
             <ArrowLeftIcon className="size-4" />
             <span>
@@ -202,13 +202,15 @@ function NuevaInternacionForm() {
                   : 'Volver a camas'}
             </span>
           </Button>
+        </div>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h1 className="text-2xl leading-tight font-extrabold tracking-tight text-primary">
             Nueva internación
           </h1>
+          <p className="text-sm text-muted-foreground">
+            Los campos marcados con <span className="text-destructive">*</span> son obligatorios.
+          </p>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Los campos marcados con <span className="text-destructive">*</span> son obligatorios.
-        </p>
       </div>
 
       {(errorServidor || catalogosError) && (
@@ -245,10 +247,10 @@ function NuevaInternacionForm() {
 
       <Card className="gap-0 py-0">
         <form noValidate onSubmit={enviar} aria-busy={enviando}>
-          <CardContent className="p-5 lg:p-6">
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+          <CardContent className="@container/form p-5 @[960px]/main:p-6">
+            <div className="grid grid-cols-1 gap-6 @[920px]/form:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
               {/* Columna izquierda: datos obligatorios y cuadro de ingreso */}
-              <div className="flex flex-col gap-5 xl:col-span-7">
+              <div className="flex min-w-0 flex-col gap-5">
                 {/* 1. Paciente y ubicación */}
                 <FieldGroup className="gap-3.5">
                   <h2 className="text-sm font-bold tracking-wide text-primary uppercase">
@@ -271,7 +273,7 @@ function NuevaInternacionForm() {
                     }}
                   />
 
-                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 2xl:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-3.5 @[420px]/field-group:grid-cols-2 @[615px]/field-group:grid-cols-3">
                     <Field data-invalid={errores.camaId ? true : undefined}>
                       <FieldLabel htmlFor="nueva-int-cama">
                         <span>
@@ -406,7 +408,7 @@ function NuevaInternacionForm() {
                     )}
                   </Field>
 
-                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 2xl:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-3.5 @[420px]/field-group:grid-cols-2 @[615px]/field-group:grid-cols-3">
                     <Field>
                       <FieldLabel htmlFor="nueva-int-obra-social">Obra social (opcional)</FieldLabel>
                       <Select
@@ -476,7 +478,7 @@ function NuevaInternacionForm() {
               </div>
 
               {/* Columna derecha: datos clínicos opcionales */}
-              <div className="flex flex-col gap-3.5 border-t pt-5 xl:col-span-5 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-6">
+              <div className="flex min-w-0 flex-col gap-3.5 border-t pt-5 @[920px]/form:border-t-0 @[920px]/form:border-l @[920px]/form:pt-0 @[920px]/form:pl-6">
                 <FieldGroup className="gap-3.5">
                   <h2 className="text-sm font-bold tracking-wide text-primary uppercase">
                     3. Antropometría, tratamientos y observaciones (opcional)
@@ -534,7 +536,7 @@ function NuevaInternacionForm() {
             </div>
           </CardContent>
 
-          <CardFooter className="flex justify-end gap-3 border-t bg-muted/30 px-6 py-3.5">
+          <CardFooter className="flex flex-wrap justify-end gap-3 border-t bg-muted/30 px-6 py-3.5">
             <Button
               type="button"
               variant="outline"

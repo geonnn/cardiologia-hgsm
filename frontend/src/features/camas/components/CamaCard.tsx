@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Card } from '@/components/ui/card'
+import { BedDoubleIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ESTADO_CONFIG } from '../constants'
 import type { AccionCama, Cama } from '../types'
@@ -7,12 +7,12 @@ import { CamaAccionesMenu } from './CamaAccionesMenu'
 import { EstadoBadge } from './EstadoBadge'
 import { PacienteResumen } from './PacienteResumen'
 
-/** Achica el número de cama cuando tiene muchos dígitos, para que entre junto a la etiqueta de estado. */
+/** Achica el número de cama cuando tiene muchos dígitos para que conviva con el badge de estado. */
 const tamanioNumero = (numero: number) => {
   const digitos = String(numero).length
-  if (digitos <= 3) return 'text-[44px]'
-  if (digitos <= 5) return 'text-[34px]'
-  return 'text-[26px]'
+  if (digitos <= 3) return 'text-[30px]'
+  if (digitos <= 5) return 'text-2xl'
+  return 'text-xl'
 }
 
 interface CamaCardProps {
@@ -35,65 +35,107 @@ export function CamaCard({ cama, onAbrirFicha, onIniciarInternacion, onAccion }:
   const { numero, sector, estado, paciente } = cama
   const config = ESTADO_CONFIG[estado]
   const esDisponible = estado === 'disponible'
+  const difiereManejo = Boolean(paciente && paciente.manejo !== sector)
 
   return (
-    <Card
-      className={cn('relative min-h-42 gap-2 rounded-2xl px-3.5 pt-3.5 pb-4 ring-black/10', config.cardClass)}
-      aria-label={`Cama ${numero} de ${sector}`}
-      role="article"
-    >
-      {/* El menú va fijo arriba a la derecha (pr-10 le deja lugar). Si el número y la etiqueta de estado
-          no entran en una línea, la etiqueta pasa abajo en vez de empujar y recortar el número. */}
-      <div className="flex flex-wrap items-start gap-x-2 gap-y-1.5 pr-10">
-        <div className={cn('min-w-0 leading-none font-extrabold tracking-tighter', tamanioNumero(numero))}>
-          <small className="mb-0.5 block text-[13px] font-semibold tracking-normal">{sector}</small>
-          <span className="break-all">{numero}</span>
-        </div>
-        <EstadoBadge estado={estado} className="ml-auto" />
-      </div>
-      <CamaAccionesMenu
-        cama={cama}
-        open={menuAbierto}
-        onOpenChange={setMenuAbierto}
-        onAccion={onAccion}
-        triggerClassName="absolute top-2 right-1.5 z-10"
-      />
-
-      {paciente ? (
-        <PacienteResumen paciente={paciente} />
-      ) : estado === 'aislamiento' && cama.bloqueadaPor ? (
-        <div className="mt-auto grid gap-0.5 text-[15px]">
-          <p className="font-semibold">
-            {cama.bloqueadaPor.aislamiento
-              ? `Bloqueada (${cama.bloqueadaPor.aislamiento})`
-              : config.nota}
-          </p>
-          <p className="text-sm opacity-90">
-            Por {cama.bloqueadaPor.nombreCompleto} · {cama.bloqueadaPor.sectorCamaOrigen} #
-            {cama.bloqueadaPor.numeroCamaOrigen}
-          </p>
-        </div>
-      ) : (
-        <p className="mt-auto text-[15px]">{config.nota}</p>
+    <article
+      className={cn(
+        "relative isolate flex min-h-60 flex-col gap-2.5 rounded-2xl p-3.5 ring-1 ring-black/10 transition-[transform,box-shadow] duration-150 hover:shadow-[0_8px_20px_-8px_rgba(23,22,21,0.22)] motion-safe:hover:-translate-y-0.5 has-[>[data-card-trigger]:focus-visible]:ring-3 has-[>[data-card-trigger]:focus-visible]:ring-ring/50",
+        config.cardClass,
       )}
-
-      {/* Botón invisible que cubre toda la tarjeta */}
+      aria-label={
+        difiereManejo && paciente
+          ? `Cama ${numero} de ${sector}, manejo ${paciente.manejo}`
+          : `Cama ${numero} de ${sector}`
+      }
+    >
+      {/* Botón overlay que cubre toda la tarjeta; los controles propios (menú ⋮ y +X) se elevan con z-10 */}
       <button
         type="button"
-        className="absolute inset-0 rounded-2xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        data-card-trigger=""
+        className="absolute inset-0 z-1 rounded-2xl focus-visible:outline-none"
         aria-label={
           paciente
-            ? `Abrir ficha de ${paciente.nombreCompleto}`
+            ? difiereManejo
+              ? `Abrir ficha de ${paciente.nombreCompleto}, manejo ${paciente.manejo} en cama de ${sector}`
+              : `Abrir ficha de ${paciente.nombreCompleto}`
             : esDisponible
               ? `Iniciar internación en la cama ${numero} de ${sector}`
               : `Ver acciones de la cama ${numero}`
         }
         onClick={() => {
-          if (paciente) onAbrirFicha(cama)
-          else if (esDisponible) onIniciarInternacion(cama)
-          else setMenuAbierto(true)
+          if (paciente) onAbrirFicha(cama);
+          else if (esDisponible) onIniciarInternacion(cama);
+          else setMenuAbierto(true);
         }}
       />
-    </Card>
-  )
+
+      <header className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+        <div className="flex min-w-0 items-baseline gap-1.5">
+          <span className="text-sm font-bold tracking-wide uppercase opacity-80">
+            {sector}
+          </span>
+          <span
+            className={cn(
+              "leading-none font-extrabold tracking-tight break-all tabular-nums",
+              tamanioNumero(numero),
+            )}
+          >
+            {numero}
+          </span>
+        </div>
+
+        <div className="ml-auto flex items-center gap-1">
+          <EstadoBadge estado={estado} />
+          <CamaAccionesMenu
+            cama={cama}
+            open={menuAbierto}
+            onOpenChange={setMenuAbierto}
+            onAccion={onAccion}
+            triggerClassName="relative z-10 -mr-1.5 size-10"
+          />
+        </div>
+      </header>
+
+      {paciente ? (
+        <PacienteResumen paciente={paciente} sectorCama={sector} />
+      ) : estado === "aislamiento" && cama.bloqueadaPor ? (
+        <div className="mt-auto flex flex-col gap-2 rounded-xl bg-white/70 p-3 text-estado-aislamiento-ink shadow-[inset_0_0_0_1px_rgba(100,67,0,0.12)]">
+          <p className="text-sm leading-snug">
+            <span className="font-semibold opacity-80">Aislamiento: </span>
+            <strong className="font-bold">
+              {cama.bloqueadaPor.aislamiento || config.nota}
+            </strong>
+          </p>
+          <div className="flex flex-col gap-1 border-t border-estado-aislamiento-ink/15 pt-2 text-sm">
+            <p className="font-medium opacity-90">
+              Bloqueada por{" "}
+              <strong className="font-semibold">
+                {cama.bloqueadaPor.nombreCompleto}
+              </strong>
+            </p>
+            <p className="inline-flex w-fit items-center gap-1.5 rounded bg-estado-aislamiento/70 px-2 py-0.5 font-bold whitespace-nowrap">
+              <BedDoubleIcon className="size-4 shrink-0" aria-hidden="true" />
+              <span>
+                {cama.bloqueadaPor.sectorCamaOrigen} #
+                {cama.bloqueadaPor.numeroCamaOrigen}
+              </span>
+            </p>
+          </div>
+        </div>
+      ) : estado === "aislamiento" ? (
+        <div className="mt-auto rounded-xl bg-white/70 px-3 py-2.5 text-sm font-semibold text-estado-aislamiento-ink shadow-[inset_0_0_0_1px_rgba(100,67,0,0.12)]">
+          {config.nota}
+        </div>
+      ) : esDisponible ? (
+        <div className="mt-auto flex items-center justify-between gap-2 rounded-xl bg-white/60 px-3 py-2.5 text-sm font-semibold text-estado-disponible-ink shadow-[inset_0_0_0_1px_rgba(18,74,36,0.12)]">
+          <span>{config.nota}</span>
+        </div>
+      ) : (
+        <div className="mt-auto rounded-xl bg-white/50 px-3 py-2.5 text-sm font-semibold text-estado-deshabilitada-ink shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)]">
+          {config.nota}
+        </div>
+      )}
+    </article>
+  );
 }

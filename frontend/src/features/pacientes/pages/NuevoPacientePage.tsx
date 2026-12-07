@@ -3,10 +3,9 @@ import { AlertTriangleIcon, ArrowLeftIcon, BedDoubleIcon, PlusIcon, XIcon } from
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { DatePicker } from '@/components/form/DatePicker'
-import { PageTitle } from '@/components/layout'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
+import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
@@ -176,17 +175,27 @@ export function NuevoPacientePage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
-      <div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => navigate('/pacientes')}
-        >
-          <ArrowLeftIcon className="size-4" />
-          <span>Volver a pacientes</span>
-        </Button>
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => navigate('/pacientes')}
+          >
+            <ArrowLeftIcon className="size-4" />
+            <span>Volver a pacientes</span>
+          </Button>
+        </div>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h1 className="text-2xl leading-tight font-extrabold tracking-tight text-primary">
+            Registrar nuevo paciente
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Los campos marcados con <span className="text-destructive">*</span> son obligatorios.
+          </p>
+        </div>
       </div>
 
       {(errorServidor || catalogosError) && (
@@ -200,21 +209,14 @@ export function NuevoPacientePage() {
 
       <Card className="gap-0 py-0">
         <form noValidate onSubmit={enviar} aria-busy={enviando}>
-          <CardHeader className="border-b px-6 pt-6 pb-4">
-            <PageTitle>Registrar nuevo paciente</PageTitle>
-            <p className="text-sm text-muted-foreground">
-              Los campos marcados con <span className="text-destructive">*</span> son obligatorios.
-            </p>
-          </CardHeader>
-
-          <CardContent className="flex flex-col gap-7 px-6 py-6">
+          <CardContent className="flex flex-col gap-5 p-5 @[960px]/main:p-6">
             {/* 1. Datos personales */}
             <FieldGroup className="gap-4">
               <h2 className="text-sm font-bold tracking-wide text-primary uppercase">
                 1. Datos personales y filiatorios
               </h2>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 @[440px]/field-group:grid-cols-2">
                 <Field data-invalid={erroresPaciente.nombre ? true : undefined}>
                   <FieldLabel htmlFor="nuevo-nombre">
                     Nombre <span className="text-destructive">*</span>
@@ -249,7 +251,7 @@ export function NuevoPacientePage() {
                 </Field>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 @[420px]/field-group:grid-cols-2 @[560px]/field-group:grid-cols-3">
                 <Field data-invalid={erroresPaciente.dni ? true : undefined}>
                   <FieldLabel htmlFor="nuevo-dni">
                     DNI <span className="text-destructive">*</span>
@@ -309,7 +311,7 @@ export function NuevoPacientePage() {
                 2. Perfil clínico inicial (opcional)
               </h2>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 @[440px]/field-group:grid-cols-2">
                 <Field data-invalid={erroresPaciente.medicoDeCabecera ? true : undefined}>
                   <FieldLabel htmlFor="nuevo-medico">Médico de cabecera</FieldLabel>
                   <Input
@@ -371,7 +373,7 @@ export function NuevoPacientePage() {
                     return (
                       <div
                         key={c.key}
-                        className="flex flex-col gap-4 rounded-lg border bg-muted/25 p-4"
+                        className="@container flex flex-col gap-4 rounded-lg border bg-muted/25 p-4"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-sm font-bold tracking-wide text-primary uppercase">
@@ -389,7 +391,7 @@ export function NuevoPacientePage() {
                           </Button>
                         </div>
 
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-4 @[440px]:grid-cols-2">
                           <Field data-invalid={err.nombre ? true : undefined}>
                             <FieldLabel htmlFor={`contacto-${c.key}-nombre`}>
                               Nombre <span className="text-destructive">*</span>
@@ -423,7 +425,7 @@ export function NuevoPacientePage() {
                           </Field>
                         </div>
 
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-4 @[440px]:grid-cols-2">
                           <Field data-invalid={err.apellido ? true : undefined}>
                             <FieldLabel htmlFor={`contacto-${c.key}-apellido`}>
                               Apellido (opcional)
@@ -479,7 +481,7 @@ export function NuevoPacientePage() {
             </div>
           </CardContent>
 
-          <CardFooter className="flex flex-wrap justify-end gap-3 border-t bg-muted/30 px-6 py-4">
+          <CardFooter className="flex flex-wrap justify-end gap-3 border-t bg-muted/30 px-6 py-3.5">
             <Button
               type="button"
               variant="outline"

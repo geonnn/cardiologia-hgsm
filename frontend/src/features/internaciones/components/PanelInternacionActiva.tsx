@@ -30,7 +30,7 @@ export function PanelInternacionActiva({
   return (
     <div
       className={cn(
-        'flex w-full shrink-0 flex-col gap-3 rounded-[10px] border border-blue-100 bg-blue-50 px-[18px] py-4 lg:w-[360px]',
+        'flex w-full shrink-0 flex-col gap-3 rounded-[10px] border border-blue-100 bg-blue-50 px-[18px] py-4 @[840px]/main:w-[320px] @[1040px]/main:w-[360px]',
         className,
       )}
     >

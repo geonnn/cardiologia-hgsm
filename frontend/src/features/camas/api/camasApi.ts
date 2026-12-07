@@ -35,8 +35,10 @@ const aCama = (dto: CamaDto): Cama => ({
         internacionId: dto.ocupante.internacionId,
         pacienteId: dto.ocupante.pacienteId,
         nombreCompleto: `${dto.ocupante.nombre} ${dto.ocupante.apellido}`,
+        dni: dto.ocupante.dni,
         edad: dto.ocupante.edad,
         sexo: dto.ocupante.sexo,
+        manejo: dto.ocupante.manejo,
         motivosInternacion: dto.ocupante.motivosInternacion,
         diasInternado: dto.ocupante.diasInternado,
       }

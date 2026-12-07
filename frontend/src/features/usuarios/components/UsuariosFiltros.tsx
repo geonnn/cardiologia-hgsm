@@ -114,7 +114,7 @@ export function UsuariosFiltros(props: UsuariosFiltrosProps) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="apellido">Alfabético (Apellido y Nombre)</SelectItem>
+                  <SelectItem value="apellido">Alfabético (apellido y nombre)</SelectItem>
                   <SelectItem value="fechaCarga">Fecha de carga</SelectItem>
                 </SelectContent>
               </Select>

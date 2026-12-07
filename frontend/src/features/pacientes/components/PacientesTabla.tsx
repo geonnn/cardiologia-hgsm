@@ -48,7 +48,7 @@ export function PacientesTabla({
         tabIndex={0}
         role="region"
         aria-label="Listado de pacientes"
-        className="overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-ring/50 lg:min-h-[var(--tabla-min-h)]"
+        className="overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-ring/50 [@media(min-height:760px)]:@[920px]/main:min-h-[var(--tabla-min-h)]"
         style={estiloContenedorTabla}
       >
         <table className="w-full min-w-[580px] table-fixed border-collapse text-left text-sm">

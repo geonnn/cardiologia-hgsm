@@ -1,6 +1,18 @@
 import { useLayoutEffect, useState, type RefObject } from 'react'
 
-const MEDIA_DESKTOP = '(min-width: 1024px)'
+const ANCHO_MIN_MAIN_PX = 920
+const MEDIA_ALTO_DESKTOP = '(min-height: 760px)'
+
+const anchoContenidoMain = (elemento: HTMLElement): number => {
+  const main = elemento.closest('main')
+  if (!main) return window.innerWidth
+  const estilos = getComputedStyle(main)
+  return (
+    main.clientWidth -
+    (parseFloat(estilos.paddingLeft) || 0) -
+    (parseFloat(estilos.paddingRight) || 0)
+  )
+}
 
 interface OpcionesTamanoPaginaDinamico {
   /** Alto fijo exacto de cada fila (incluyendo separador), en píxeles. */
@@ -11,7 +23,7 @@ interface OpcionesTamanoPaginaDinamico {
   minimo?: number
   /** Máximo de filas por página (acotado al límite del backend). */
   maximo?: number
-  /** Cantidad fija a usar en layouts apilados (< lg). */
+  /** Cantidad fija a usar en layouts apilados o bajos. */
   fallback?: number
   /** Debounce en ms al redimensionar la ventana para no disparar consultas intermedias. */
   debounceMs?: number
@@ -19,8 +31,8 @@ interface OpcionesTamanoPaginaDinamico {
 
 /**
  * Calcula el `pageSize` óptimo de una tabla paginada según la altura disponible
- * de su contenedor en desktop (`lg:`), midiendo de forma síncrona antes del primer pintado
- * para evitar una consulta inicial con tamaño incorrecto.
+ * de su contenedor en desktop (main ≥ 920px y alto ≥ 760px), midiendo de forma síncrona
+ * antes del primer pintado para evitar una consulta inicial con tamaño incorrecto.
  *
  * Devuelve `null` únicamente antes de la primera medición sincrónica.
  */
@@ -44,11 +56,14 @@ export function useTamanoPaginaDinamico(
       return
     }
 
-    const media = window.matchMedia(MEDIA_DESKTOP)
+    const main = elemento.closest('main')
+    const mediaAlto = window.matchMedia(MEDIA_ALTO_DESKTOP)
     let timer: ReturnType<typeof setTimeout> | undefined
 
     const calcular = (): number => {
-      if (!media.matches) return fallback
+      if (!mediaAlto.matches || anchoContenidoMain(elemento) < ANCHO_MIN_MAIN_PX) {
+        return fallback
+      }
       const disponible = elemento.clientHeight - reservaFijaPx
       if (disponible <= 0) return minimo
       const filas = Math.floor(disponible / alturaFilaPx)
@@ -67,12 +82,13 @@ export function useTamanoPaginaDinamico(
 
     const observer = new ResizeObserver(programarActualizacion)
     observer.observe(elemento)
-    media.addEventListener('change', programarActualizacion)
+    if (main) observer.observe(main)
+    mediaAlto.addEventListener('change', programarActualizacion)
 
     return () => {
       if (timer !== undefined) clearTimeout(timer)
       observer.disconnect()
-      media.removeEventListener('change', programarActualizacion)
+      mediaAlto.removeEventListener('change', programarActualizacion)
     }
   }, [ref, alturaFilaPx, reservaFijaPx, minimo, maximo, fallback, debounceMs])
 

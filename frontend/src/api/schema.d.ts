@@ -3257,9 +3257,11 @@ export interface components {
             pacienteId: string;
             nombre: string;
             apellido: string;
+            dni: string;
             /** Format: int32 */
             edad: number;
             sexo: components["schemas"]["Sexo"];
+            manejo: components["schemas"]["Manejo"];
             motivosInternacion: string[];
             /** Format: int32 */
             diasInternado: number;

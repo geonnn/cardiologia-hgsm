@@ -256,7 +256,7 @@ export function HistorialInternacionesPanel({
                         </Button>
                       </div>
 
-                      <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                      <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm @[480px]/main:grid-cols-2 @[860px]/main:grid-cols-4">
                         <div className="flex flex-col gap-0.5">
                           <dt className="font-medium text-muted-foreground">Ingreso</dt>
                           <dd className="font-semibold text-foreground tabular-nums">

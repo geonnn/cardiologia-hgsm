@@ -105,9 +105,9 @@ export function DetallePacientePage() {
             </div>
           </div>
         </Card>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <Card className="h-56 animate-pulse bg-muted/40 lg:col-span-7" />
-          <Card className="h-56 animate-pulse bg-muted/40 lg:col-span-5" />
+        <div className="grid grid-cols-1 gap-4 @[860px]/main:grid-cols-12">
+          <Card className="h-56 animate-pulse bg-muted/40 @[860px]/main:col-span-7" />
+          <Card className="h-56 animate-pulse bg-muted/40 @[860px]/main:col-span-5" />
         </div>
       </div>
     )
@@ -191,9 +191,9 @@ export function DetallePacientePage() {
         aria-busy={actualizando}
         className={cn('gap-0 py-0 transition-opacity', actualizando && 'opacity-70')}
       >
-        <CardContent className="flex flex-col gap-6 p-5 sm:px-6 lg:flex-row lg:items-start">
+        <CardContent className="flex flex-col gap-6 p-5 sm:px-6 @[840px]/main:flex-row @[840px]/main:items-start">
           {/* Columna izquierda: identidad y datos filiatorios */}
-          <div className="flex min-w-0 flex-1 flex-col gap-4">
+          <div className="@container flex min-w-0 flex-1 flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex min-w-0 flex-wrap items-center gap-2.5">
                 <h2 className="truncate text-xl font-extrabold tracking-tight text-primary sm:text-2xl">
@@ -218,7 +218,7 @@ export function DetallePacientePage() {
 
             <div className="h-px w-full bg-border" />
 
-            <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-4 @[420px]:grid-cols-2">
               <DatoClaveValor etiqueta="Sexo" valor={paciente.sexo} />
               <DatoClaveValor
                 etiqueta="Fecha de nacimiento"
@@ -250,7 +250,7 @@ export function DetallePacientePage() {
               }
             />
           ) : (
-            <div className="flex w-full shrink-0 flex-col gap-3 rounded-[10px] border border-border bg-muted/40 px-[18px] py-4 lg:w-[360px]">
+            <div className="flex w-full shrink-0 flex-col gap-3 rounded-[10px] border border-border bg-muted/40 px-[18px] py-4 @[840px]/main:w-[320px] @[1040px]/main:w-[360px]">
               <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
                 Estado actual
               </p>
@@ -339,8 +339,8 @@ export function DetallePacientePage() {
 
       {/* TAB 1: Datos personales y contactos */}
       {activeTab === 'datos' && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <Card className="gap-3.5 py-4 lg:col-span-7">
+        <div className="grid grid-cols-1 gap-4 @[860px]/main:grid-cols-12">
+          <Card className="gap-3.5 py-4 @[860px]/main:col-span-7">
             <CardHeader className="border-b pb-3">
               <CardTitle className="text-base font-bold text-primary">
                 Perfil clínico y factores de riesgo
@@ -392,7 +392,7 @@ export function DetallePacientePage() {
             </CardContent>
           </Card>
 
-          <Card className="gap-3.5 py-4 lg:col-span-5">
+          <Card className="gap-3.5 py-4 @[860px]/main:col-span-5">
             <CardHeader className="flex flex-row items-center justify-between gap-2 border-b pb-3">
               <CardTitle className="text-base font-bold text-primary">
                 Contactos familiares

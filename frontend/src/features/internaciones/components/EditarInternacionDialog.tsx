@@ -74,7 +74,7 @@ export function EditarInternacionDialog({
 }: EditarInternacionDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl lg:max-w-5xl">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl lg:max-w-5xl">
         <DialogHeader>
           <DialogTitle className="text-xl font-extrabold text-primary">
             Modificar internación
@@ -247,16 +247,16 @@ function EditarInternacionForm({
   }
 
   return (
-    <form noValidate onSubmit={enviar} className="grid gap-4" aria-busy={enviando}>
+    <form noValidate onSubmit={enviar} className="@container/dialog grid gap-4" aria-busy={enviando}>
       {(errorServidor || catalogosError) && (
         <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {errorServidor ?? `No se pudieron cargar los catálogos: ${catalogosError}`}
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 @[760px]/dialog:grid-cols-12">
         {/* Columna izquierda: ubicación, motivos y enfermedad actual */}
-        <FieldGroup className="gap-3.5 lg:col-span-7">
+        <FieldGroup className="min-w-0 gap-3.5 @[760px]/dialog:col-span-7">
           <p className="text-sm font-bold tracking-wide text-primary uppercase">
             Ubicación y datos de ingreso
           </p>
@@ -450,7 +450,7 @@ function EditarInternacionForm({
         </FieldGroup>
 
         {/* Columna derecha: aislamiento y datos clínicos complementarios */}
-        <FieldGroup className="gap-3.5 border-t pt-4 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5">
+        <FieldGroup className="min-w-0 gap-3.5 border-t pt-4 @[760px]/dialog:col-span-5 @[760px]/dialog:border-t-0 @[760px]/dialog:border-l @[760px]/dialog:pt-0 @[760px]/dialog:pl-5">
           <p className="text-sm font-bold tracking-wide text-primary uppercase">
             Aislamiento y datos complementarios
           </p>

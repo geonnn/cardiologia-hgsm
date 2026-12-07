@@ -29,7 +29,7 @@ export function LoginPage() {
   }
 
   return (
-    <main className="grid min-h-svh place-items-center bg-background p-4">
+    <main className="grid min-h-dvh place-items-center bg-background p-4">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center justify-center gap-3">
           <img

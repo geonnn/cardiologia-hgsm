@@ -89,7 +89,7 @@ export function NuevoPacienteRapidoDialog({
 }: NuevoPacienteRapidoDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[92vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl lg:max-w-5xl">
+      <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl lg:max-w-5xl">
         <DialogHeader className="shrink-0 border-b px-6 py-4 pr-12">
           <DialogTitle className="text-xl font-extrabold text-primary">
             Registrar nuevo paciente
@@ -272,7 +272,7 @@ function NuevoPacienteRapidoForm({
       className="flex min-h-0 flex-1 flex-col"
       aria-busy={enviando}
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-6 py-4">
+      <div className="@container/dialog flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-6 py-4">
         {(errorServidor || catalogosError) && (
           <div
             role="alert"
@@ -287,7 +287,7 @@ function NuevoPacienteRapidoForm({
             Datos personales obligatorios
           </p>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_140px_145px_165px]">
+          <div className="grid grid-cols-1 gap-3 @[460px]/dialog:grid-cols-2 @[780px]/dialog:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_140px_145px_165px]">
             <Field data-invalid={erroresPaciente.nombre ? true : undefined}>
               <FieldLabel htmlFor="rapido-nombre">
                 Nombre <span className="text-destructive">*</span>
@@ -379,7 +379,7 @@ function NuevoPacienteRapidoForm({
 
             <Field
               data-invalid={erroresPaciente.fechaNacimiento ? true : undefined}
-              className="sm:col-span-2 lg:col-span-1"
+              className="@[460px]/dialog:col-span-2 @[780px]/dialog:col-span-1"
             >
               <FieldLabel htmlFor="rapido-nacimiento">
                 F. Nacimiento <span className="text-destructive">*</span>
@@ -418,14 +418,14 @@ function NuevoPacienteRapidoForm({
             <ChevronDownIcon className="size-4 transition-transform group-open:rotate-180" />
           </summary>
 
-          <div className="grid grid-cols-1 gap-5 border-t px-4 py-4 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-5 border-t px-4 py-4 @[760px]/dialog:grid-cols-12">
             {/* Columna izquierda: perfil clínico */}
-            <div className="flex flex-col gap-3.5 lg:col-span-7">
+            <div className="flex min-w-0 flex-col gap-3.5 @[760px]/dialog:col-span-7">
               <p className="text-sm font-bold tracking-wide text-primary uppercase">
                 Perfil clínico
               </p>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 @[460px]/dialog:grid-cols-2">
                 <Field data-invalid={erroresPaciente.medicoDeCabecera ? true : undefined}>
                   <FieldLabel htmlFor="rapido-medico">Médico de cabecera</FieldLabel>
                   <Input
@@ -472,12 +472,12 @@ function NuevoPacienteRapidoForm({
             </div>
 
             {/* Columna derecha: contacto familiar */}
-            <div className="flex flex-col gap-3.5 border-t pt-4 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5">
+            <div className="flex min-w-0 flex-col gap-3.5 border-t pt-4 @[760px]/dialog:col-span-5 @[760px]/dialog:border-t-0 @[760px]/dialog:border-l @[760px]/dialog:pt-0 @[760px]/dialog:pl-5">
               <p className="text-sm font-bold tracking-wide text-primary uppercase">
                 Contacto familiar
               </p>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 @[460px]/dialog:grid-cols-2">
                 <Field data-invalid={erroresContacto.nombre ? true : undefined}>
                   <FieldLabel htmlFor="rapido-contacto-nombre">Nombre</FieldLabel>
                   <Input
