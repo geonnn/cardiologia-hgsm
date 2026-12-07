@@ -15,7 +15,7 @@ export function RootLayout() {
 export function HydrateFallback() {
   return (
     <div
-      className="grid min-h-svh place-items-center bg-background"
+      className="grid min-h-dvh place-items-center bg-background"
       aria-busy="true"
       aria-label="Cargando aplicación"
     >
