@@ -1,12 +1,16 @@
 import { ESTADOS } from './constants'
-import type { Cama, FiltroEstado, Sexo } from './types'
+import type { Cama, FiltroEstado } from './types'
 
 export const textoDiasInternacion = (dias: number) => {
   if (dias <= 0) return 'ingresó hoy'
   return dias === 1 ? '1 día' : `${dias} días`
 }
 
-export const abreviarSexo = (sexo: Sexo) => (sexo === 'Femenino' ? 'F' : 'M')
+/** Separa los motivos en los visibles inicialmente (por defecto 2) y los restantes para "+X". */
+export const resumirMotivos = (motivos: ReadonlyArray<string>, limite = 2) => ({
+  visibles: motivos.slice(0, limite),
+  ocultos: motivos.slice(limite),
+})
 
 export const contarPorEstado = (camas: ReadonlyArray<Cama>): Record<FiltroEstado, number> => {
   const conteo: Record<FiltroEstado, number> = { todos: camas.length, ocupada: 0, disponible: 0, aislamiento: 0, deshabilitada: 0 }

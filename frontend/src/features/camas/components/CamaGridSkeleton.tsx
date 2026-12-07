@@ -2,11 +2,11 @@
 export function CamaGridSkeleton({ cantidad = 6 }: { cantidad?: number }) {
   return (
     <div
-      className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-[repeat(auto-fill,minmax(250px,1fr))] md:gap-4"
+      className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-[repeat(auto-fill,minmax(285px,1fr))] md:gap-4"
       aria-hidden="true"
     >
       {Array.from({ length: cantidad }, (_, i) => (
-        <div key={i} className="min-h-42 animate-pulse rounded-2xl bg-muted" />
+        <div key={i} className="min-h-60 animate-pulse rounded-2xl bg-muted" />
       ))}
     </div>
   )
