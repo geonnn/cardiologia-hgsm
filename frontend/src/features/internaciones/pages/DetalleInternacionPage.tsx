@@ -108,9 +108,9 @@ export function DetalleInternacionPage() {
             <div className="h-4 w-96 max-w-full animate-pulse rounded bg-muted" />
           </div>
         </Card>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <Card className="h-56 animate-pulse bg-muted/40 lg:col-span-7" />
-          <Card className="h-56 animate-pulse bg-muted/40 lg:col-span-5" />
+        <div className="grid grid-cols-1 gap-4 @[860px]/main:grid-cols-12">
+          <Card className="h-56 animate-pulse bg-muted/40 @[860px]/main:col-span-7" />
+          <Card className="h-56 animate-pulse bg-muted/40 @[860px]/main:col-span-5" />
         </div>
       </div>
     )
@@ -238,9 +238,9 @@ export function DetalleInternacionPage() {
         aria-busy={actualizando}
         className={cn('gap-0 py-0 transition-opacity', actualizando && 'opacity-70')}
       >
-        <CardContent className="flex flex-col gap-6 p-5 sm:px-6 lg:flex-row lg:items-start">
+        <CardContent className="flex flex-col gap-6 p-5 sm:px-6 @[840px]/main:flex-row @[840px]/main:items-start">
           {/* Columna izquierda: identidad del paciente y fechas de internación */}
-          <div className="flex min-w-0 flex-1 flex-col gap-4">
+          <div className="@container flex min-w-0 flex-1 flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex min-w-0 flex-wrap items-center gap-2.5">
                 <h2 className="truncate text-xl font-extrabold tracking-tight text-primary sm:text-2xl">
@@ -256,7 +256,7 @@ export function DetalleInternacionPage() {
                   type="button"
                   variant="outline"
                   size="lg"
-                  className="h-10 shrink-0 px-4 font-semibold"
+                  className="h-auto min-h-10 max-w-full shrink-0 px-4 py-2 text-left font-semibold whitespace-normal"
                   onClick={() => setEditarAbierto(true)}
                 >
                   <PencilIcon className="size-4" />
@@ -267,7 +267,7 @@ export function DetalleInternacionPage() {
 
             <div className="h-px w-full bg-border" />
 
-            <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-4 @[420px]:grid-cols-2">
               <DatoClaveValor etiqueta="Sexo" valor={paciente.sexo} />
               <DatoClaveValor
                 etiqueta="Fecha de ingreso"
@@ -303,7 +303,7 @@ export function DetalleInternacionPage() {
               }
             />
           ) : (
-            <div className="flex w-full shrink-0 flex-col gap-3 rounded-[10px] border border-border bg-muted/40 px-[18px] py-4 lg:w-[360px]">
+            <div className="flex w-full shrink-0 flex-col gap-3 rounded-[10px] border border-border bg-muted/40 px-[18px] py-4 @[840px]/main:w-[320px] @[1040px]/main:w-[360px]">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
                   Internación finalizada
@@ -431,8 +431,8 @@ export function DetalleInternacionPage() {
 
       {/* TAB 1: Resumen clínico */}
       {activeTab === 'resumen' && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <Card className="gap-3.5 py-4 lg:col-span-7">
+        <div className="grid grid-cols-1 gap-4 @[860px]/main:grid-cols-12">
+          <Card className="@container gap-3.5 py-4 @[860px]/main:col-span-7">
             <CardHeader className="border-b pb-3">
               <CardTitle className="text-base font-bold text-primary">
                 Motivos y cuadro de ingreso
@@ -461,7 +461,7 @@ export function DetalleInternacionPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 @[440px]:grid-cols-2">
                 <div className="flex flex-col gap-1">
                   <span className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                     Obra social
@@ -508,7 +508,7 @@ export function DetalleInternacionPage() {
             </CardContent>
           </Card>
 
-          <Card className="gap-3.5 py-4 lg:col-span-5">
+          <Card className="gap-3.5 py-4 @[860px]/main:col-span-5">
             <CardHeader className="border-b pb-3">
               <CardTitle className="text-base font-bold text-primary">
                 Información clínica complementaria
