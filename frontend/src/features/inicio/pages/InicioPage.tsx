@@ -23,12 +23,14 @@ import { useFilasVisibles } from '../hooks/useFilasVisibles'
 const ALTURA_FILA_ESTADIA_PX = 56
 const RESERVA_PIE_ESTADIA_PX = 24
 
-const formatearFechaHoy = () =>
-  new Intl.DateTimeFormat('es-AR', {
+const formatearFechaHoy = () => {
+  const texto = new Intl.DateTimeFormat('es-AR', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
   }).format(new Date())
+  return texto.charAt(0).toUpperCase() + texto.slice(1)
+}
 
 /** Página de inicio (`/`) con tablero de vistazo del servicio ajustado al viewport sin scroll en desktop. */
 export function InicioPage() {
@@ -75,10 +77,7 @@ export function InicioPage() {
       {/* Encabezado y accesos rápidos */}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
-          <PageTitle>Servicio de cardiología</PageTitle>
-          <p className="text-sm text-muted-foreground capitalize">
-            {fechaHoy}
-          </p>
+          <PageTitle>{fechaHoy}</PageTitle>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
