@@ -2,7 +2,6 @@ import { useState } from 'react'
 import {
   ArrowLeftIcon,
   BedDoubleIcon,
-  CalendarIcon,
   ClipboardListIcon,
   PencilIcon,
   PhoneIcon,
@@ -13,7 +12,7 @@ import {
 } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
-import { DatoClaveValor, PageTitle, Paginacion } from '@/components/layout'
+import { DatoClaveValor, PageTitle } from '@/components/layout'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -22,29 +21,21 @@ import {
   EmptyContent,
   EmptyDescription,
   EmptyHeader,
-  EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
 import { HistorialInternacionesPanel, PanelInternacionActiva } from '@/features/internaciones'
 import { mensajeDeError } from '@/lib/api'
 import { formatearFecha } from '@/lib/fechas'
 import { cn } from '@/lib/utils'
-import type { Contacto, Estudio } from '../api/pacientesApi'
+import type { Contacto } from '../api/pacientesApi'
 import { ConfirmarEliminacionDialog } from '../components/ConfirmarEliminacionDialog'
 import { ContactoDialog } from '../components/ContactoDialog'
 import { EditarPacienteDialog } from '../components/EditarPacienteDialog'
-import { NuevoEstudioDialog } from '../components/NuevoEstudioDialog'
+import { EstudiosPacientePanel } from '../components/EstudiosPacientePanel'
 import { usePacienteDetalle } from '../hooks/usePacienteDetalle'
 import { MAX_CONTACTOS } from '../validaciones'
 
 type TabDetalle = 'datos' | 'estudios' | 'internaciones'
-
-interface ConfirmacionPendiente {
-  tipo: 'contacto' | 'estudio'
-  id: string
-  titulo: string
-  descripcion: string
-}
 
 /** Ficha clínica del paciente: datos personales, contactos, estudios e internaciones (RF-25 / RF-35–37). */
 export function DetallePacientePage() {
@@ -57,34 +48,24 @@ export function DetallePacientePage() {
     actualizando,
     noEncontrado,
     errorPaciente,
-    estudios,
-    estudiosPage,
-    setEstudiosPage,
     totalEstudios,
-    estudiosTotalPages,
-    cargandoEstudios,
-    actualizandoEstudios,
-    errorEstudios,
     totalInternaciones,
     internacionActiva,
     recargarPaciente,
-    recargarEstudios,
+    recargarTotalEstudios,
     guardarDatos,
     guardarContacto,
     borrarContacto,
-    agregarEstudio,
-    borrarEstudio,
   } = usePacienteDetalle(id)
 
   const [activeTab, setActiveTab] = useState<TabDetalle>('datos')
 
   // Estado de diálogos (el `open` va separado del ítem seleccionado para no cambiar textos al cerrar)
   const [editarAbierto, setEditarAbierto] = useState(false)
-  const [estudioAbierto, setEstudioAbierto] = useState(false)
   const [contactoAbierto, setContactoAbierto] = useState(false)
   const [contactoEditando, setContactoEditando] = useState<Contacto>()
   const [confirmacionAbierta, setConfirmacionAbierta] = useState(false)
-  const [confirmacion, setConfirmacion] = useState<ConfirmacionPendiente | null>(null)
+  const [contactoAEliminar, setContactoAEliminar] = useState<Contacto | null>(null)
 
   const abrirAltaContacto = () => {
     setContactoEditando(undefined)
@@ -97,36 +78,15 @@ export function DetallePacientePage() {
   }
 
   const solicitarEliminarContacto = (contacto: Contacto) => {
-    const nombreCompleto = [contacto.nombre, contacto.apellido].filter(Boolean).join(' ')
-    setConfirmacion({
-      tipo: 'contacto',
-      id: contacto.id,
-      titulo: 'Eliminar contacto',
-      descripcion: `¿Deseás quitar a ${nombreCompleto} de la lista de contactos del paciente?`,
-    })
+    setContactoAEliminar(contacto)
     setConfirmacionAbierta(true)
   }
 
-  const solicitarEliminarEstudio = (estudio: Estudio) => {
-    setConfirmacion({
-      tipo: 'estudio',
-      id: estudio.id,
-      titulo: 'Eliminar estudio médico',
-      descripcion: `¿Estás seguro de eliminar "${estudio.titulo}"? Esta acción no se puede deshacer.`,
-    })
-    setConfirmacionAbierta(true)
-  }
-
-  const confirmarEliminacion = async () => {
-    if (!confirmacion) return
+  const confirmarEliminacionContacto = async () => {
+    if (!contactoAEliminar) return
     try {
-      if (confirmacion.tipo === 'contacto') {
-        await borrarContacto(confirmacion.id)
-        toast.success('Contacto eliminado correctamente')
-      } else {
-        await borrarEstudio(confirmacion.id)
-        toast.success('Estudio eliminado correctamente')
-      }
+      await borrarContacto(contactoAEliminar.id)
+      toast.success('Contacto eliminado correctamente')
     } catch (err: unknown) {
       toast.error(mensajeDeError(err))
     }
@@ -507,124 +467,10 @@ export function DetallePacientePage() {
 
       {/* TAB 2: Estudios médicos (RF-35 a RF-37) */}
       {activeTab === 'estudios' && (
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-bold text-primary">Estudios complementarios realizados</h2>
-              <p className="text-sm text-muted-foreground">
-                Registro cronológico ordenado del más reciente al más antiguo
-              </p>
-            </div>
-            <Button
-              type="button"
-              variant="brand"
-              size="lg"
-              className="h-10 px-4 font-semibold"
-              onClick={() => setEstudioAbierto(true)}
-            >
-              <PlusIcon className="size-4" strokeWidth={2.5} />
-              <span>Nuevo estudio médico</span>
-            </Button>
-          </div>
-
-          {errorEstudios ? (
-            <Empty className="border-2 border-dashed bg-card py-10">
-              <EmptyHeader>
-                <EmptyTitle className="font-extrabold">
-                  No se pudieron cargar los estudios
-                </EmptyTitle>
-                <EmptyDescription>{errorEstudios}</EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  className="h-10 px-4"
-                  onClick={recargarEstudios}
-                >
-                  Reintentar
-                </Button>
-              </EmptyContent>
-            </Empty>
-          ) : cargandoEstudios ? (
-            <div className="flex flex-col gap-3" aria-hidden="true">
-              <Card className="h-24 animate-pulse bg-muted/40" />
-              <Card className="h-24 animate-pulse bg-muted/40" />
-            </div>
-          ) : estudios.length === 0 ? (
-            <Empty className="border-2 border-dashed bg-card py-12">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <StethoscopeIcon />
-                </EmptyMedia>
-                <EmptyTitle className="font-extrabold">Sin estudios registrados</EmptyTitle>
-                <EmptyDescription>
-                  El paciente aún no cuenta con estudios médicos complementarios cargados.
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          ) : (
-            <div
-              aria-busy={actualizandoEstudios}
-              className={cn(
-                'flex flex-col gap-3 transition-opacity',
-                actualizandoEstudios && 'opacity-60',
-              )}
-            >
-              <div className="flex flex-col gap-3 [overflow-anchor:none]">
-                {estudios.map((est) => (
-                  <Card key={est.id} className="gap-3 py-4">
-                    <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 pb-0">
-                      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
-                        <Badge variant="subtle" className="shrink-0">
-                          {est.tipoEstudio.nombre}
-                        </Badge>
-                        <CardTitle className="min-w-0 text-base font-bold break-words text-foreground [overflow-wrap:anywhere]">
-                          {est.titulo}
-                        </CardTitle>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-3">
-                        <span className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground tabular-nums">
-                          <CalendarIcon className="size-3.5" />
-                          <span>{formatearFecha(est.fecha)}</span>
-                        </span>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="xs"
-                          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                          onClick={() => solicitarEliminarEstudio(est)}
-                          title="Eliminar estudio médico"
-                        >
-                          <Trash2Icon className="size-3.5" />
-                          <span>Eliminar</span>
-                        </Button>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="min-w-0">
-                      <p className="text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground/90 [overflow-wrap:anywhere]">
-                        {est.descripcion}
-                      </p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-
-              {estudiosTotalPages > 1 && (
-                <Paginacion
-                  page={estudiosPage}
-                  totalPages={estudiosTotalPages}
-                  totalCount={totalEstudios ?? 0}
-                  etiquetaSingular="estudio"
-                  etiquetaPlural="estudios"
-                  onPageChange={setEstudiosPage}
-                  disabled={actualizandoEstudios}
-                />
-              )}
-            </div>
-          )}
-        </div>
+        <EstudiosPacientePanel
+          pacienteId={paciente.id}
+          onTotalCambio={recargarTotalEstudios}
+        />
       )}
 
       {/* TAB 3: Historial de internaciones (RF-48) */}
@@ -659,21 +505,16 @@ export function DetallePacientePage() {
         }}
       />
 
-      <NuevoEstudioDialog
-        open={estudioAbierto}
-        onOpenChange={setEstudioAbierto}
-        onGuardar={async (payload) => {
-          await agregarEstudio(payload)
-          toast.success('Estudio registrado correctamente')
-        }}
-      />
-
       <ConfirmarEliminacionDialog
         open={confirmacionAbierta}
-        titulo={confirmacion?.titulo ?? ''}
-        descripcion={confirmacion?.descripcion ?? ''}
+        titulo="Eliminar contacto"
+        descripcion={
+          contactoAEliminar
+            ? `¿Deseás quitar a ${[contactoAEliminar.nombre, contactoAEliminar.apellido].filter(Boolean).join(' ')} de la lista de contactos del paciente?`
+            : ''
+        }
         onOpenChange={setConfirmacionAbierta}
-        onConfirmar={confirmarEliminacion}
+        onConfirmar={confirmarEliminacionContacto}
       />
     </div>
   )

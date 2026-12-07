@@ -9,31 +9,25 @@ import { useApiQuery } from '@/hooks/useApiQuery'
 import { obtenerOCrearMedicoDeCabecera } from '../api/catalogosApi'
 import {
   agregarContacto,
-  crearEstudio,
   eliminarContacto,
-  eliminarEstudio,
   listarEstudiosRequest,
   modificarContacto,
   modificarPaciente,
   obtenerPacienteRequest,
   reemplazarFactoresDeRiesgo,
   type ContactoInput,
-  type CrearEstudioPayload,
   type Estudio,
   type ModificarPacientePayload,
   type PacienteDetalle,
   type PaginatedList,
 } from '../api/pacientesApi'
 
-const ESTUDIOS_PAGE_SIZE = 10
-
 /**
- * Estado de la ficha clínica de un paciente y sus estudios complementarios.
+ * Estado de la ficha clínica de un paciente y contadores de pestañas.
  */
 export function usePacienteDetalle(id: string | undefined) {
   const [pacienteVersion, setPacienteVersion] = useState(0)
-  const [estudiosVersion, setEstudiosVersion] = useState(0)
-  const [estudiosPage, setEstudiosPage] = useState(1)
+  const [estudiosTotalVersion, setEstudiosTotalVersion] = useState(0)
 
   const habilitado = Boolean(id)
 
@@ -42,10 +36,10 @@ export function usePacienteDetalle(id: string | undefined) {
     enabled: habilitado,
   })
 
-  const estudiosQuery = useApiQuery<PaginatedList<Estudio>>(
-    listarEstudiosRequest(id ?? '', { page: estudiosPage, pageSize: ESTUDIOS_PAGE_SIZE }),
+  const estudiosResumenQuery = useApiQuery<PaginatedList<Estudio>>(
+    listarEstudiosRequest(id ?? '', { page: 1, pageSize: 1 }),
     {
-      deps: [estudiosVersion],
+      deps: [pacienteVersion, estudiosTotalVersion],
       enabled: habilitado,
     },
   )
@@ -67,7 +61,7 @@ export function usePacienteDetalle(id: string | undefined) {
   )
 
   const recargarPaciente = () => setPacienteVersion((v) => v + 1)
-  const recargarEstudios = () => setEstudiosVersion((v) => v + 1)
+  const recargarTotalEstudios = () => setEstudiosTotalVersion((v) => v + 1)
 
   const guardarDatos = async (
     datos: Omit<ModificarPacientePayload, 'medicoDeCabeceraId'> & {
@@ -110,37 +104,13 @@ export function usePacienteDetalle(id: string | undefined) {
     recargarPaciente()
   }
 
-  const agregarEstudio = async (datos: CrearEstudioPayload) => {
-    if (!id) return
-    await crearEstudio(id, datos)
-    setEstudiosPage(1)
-    recargarEstudios()
-  }
-
-  const borrarEstudio = async (estudioId: string) => {
-    if (!id) return
-    await eliminarEstudio(id, estudioId)
-    if ((estudiosQuery.data?.items.length ?? 0) <= 1 && estudiosPage > 1) {
-      setEstudiosPage((p) => Math.max(1, p - 1))
-    } else {
-      recargarEstudios()
-    }
-  }
-
   return {
     paciente: pacienteQuery.data ?? null,
     cargandoInicial: pacienteQuery.cargando && pacienteQuery.data === undefined,
     actualizando: pacienteQuery.cargando && pacienteQuery.data !== undefined,
     noEncontrado: pacienteQuery.errorStatus === 404,
     errorPaciente: pacienteQuery.errorStatus === 404 ? null : pacienteQuery.error,
-    estudios: estudiosQuery.data?.items ?? [],
-    estudiosPage,
-    setEstudiosPage,
-    totalEstudios: estudiosQuery.data?.totalCount,
-    estudiosTotalPages: Math.max(1, estudiosQuery.data?.totalPages ?? 1),
-    cargandoEstudios: estudiosQuery.cargando && estudiosQuery.data === undefined,
-    actualizandoEstudios: estudiosQuery.cargando && estudiosQuery.data !== undefined,
-    errorEstudios: estudiosQuery.error,
+    totalEstudios: estudiosResumenQuery.data?.totalCount,
     totalInternaciones: internacionesResumenQuery.data?.totalCount,
     internacionActiva:
       internacionActivaQuery.errorStatus === 404
@@ -149,11 +119,9 @@ export function usePacienteDetalle(id: string | undefined) {
           ? internacionActivaQuery.data
           : null,
     recargarPaciente,
-    recargarEstudios,
+    recargarTotalEstudios,
     guardarDatos,
     guardarContacto,
     borrarContacto,
-    agregarEstudio,
-    borrarEstudio,
   }
 }
