@@ -15,8 +15,10 @@ export interface PacienteInternado {
   internacionId: string
   pacienteId: string
   nombreCompleto: string
+  dni: string
   edad: number
   sexo: Sexo
+  manejo: Sector
   motivosInternacion: string[]
   /** Días desde la fecha de internación (0 = ingresó hoy). */
   diasInternado: number
