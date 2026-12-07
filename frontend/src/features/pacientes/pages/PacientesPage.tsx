@@ -139,7 +139,7 @@ export function PacientesPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 lg:h-full">
+    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 [@media(min-height:760px)]:@[920px]/main:h-full">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <PageTitle>Gestión de pacientes</PageTitle>
 
@@ -148,7 +148,7 @@ export function PacientesPage() {
             type="button"
             variant="outline"
             size="lg"
-            className="h-10 px-3 lg:hidden"
+            className="h-10 px-3 @[920px]/main:hidden"
             onClick={() => setFiltrosMobileAbiertos((prev) => !prev)}
             aria-expanded={filtrosMobileAbiertos}
           >
@@ -187,8 +187,8 @@ export function PacientesPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-5 lg:min-h-0 lg:flex-1 lg:grid-cols-[290px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
-        <aside className={cn(filtrosMobileAbiertos ? 'block' : 'hidden', 'lg:block')}>
+      <div className="grid grid-cols-1 items-start gap-5 @[920px]/main:grid-cols-[290px_minmax(0,1fr)] [@media(min-height:760px)]:@[920px]/main:min-h-0 [@media(min-height:760px)]:@[920px]/main:flex-1 [@media(min-height:760px)]:@[920px]/main:grid-rows-[minmax(0,1fr)]">
+        <aside className={cn(filtrosMobileAbiertos ? 'block' : 'hidden', '@[920px]/main:block')}>
           <PacientesFiltros
             busqueda={busqueda}
             onBusquedaChange={setBusqueda}
@@ -219,7 +219,7 @@ export function PacientesPage() {
           ref={tablaContenedorRef}
           aria-busy={actualizando}
           className={cn(
-            'min-w-0 transition-opacity lg:flex lg:h-full lg:min-h-0 lg:flex-col',
+            'min-w-0 transition-opacity [@media(min-height:760px)]:@[920px]/main:flex [@media(min-height:760px)]:@[920px]/main:h-full [@media(min-height:760px)]:@[920px]/main:min-h-0 [@media(min-height:760px)]:@[920px]/main:flex-col',
             actualizando && 'opacity-60',
           )}
         >

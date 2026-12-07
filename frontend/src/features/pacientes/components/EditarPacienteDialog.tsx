@@ -63,7 +63,7 @@ export function EditarPacienteDialog({
 }: EditarPacienteDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="text-xl font-extrabold text-primary">
             Modificar datos del paciente
@@ -191,7 +191,7 @@ function EditarPacienteForm({
           </Field>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 @[420px]/field-group:grid-cols-2 @[540px]/field-group:grid-cols-3">
           <Field data-invalid={errores.dni ? true : undefined}>
             <FieldLabel htmlFor="editar-dni">
               DNI <span className="text-destructive">*</span>
