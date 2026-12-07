@@ -11,6 +11,7 @@ import {
   PlusIcon,
   StethoscopeIcon,
   UserCogIcon,
+  UserIcon,
   UsersIcon,
   type LucideIcon,
 } from 'lucide-react'
@@ -183,16 +184,35 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
       {/* Pie del Sidebar */}
       <div
         className={cn(
-          'flex h-[68px] shrink-0 items-center justify-between gap-2 border-t border-white/15 bg-black/15 px-4',
-          !open && 'md:justify-center md:gap-0 md:px-2',
+          'flex h-[68px] shrink-0 items-center justify-between gap-2 border-t border-white/15 bg-black/15 px-3',
+          !open && 'md:h-auto md:flex-col md:justify-center md:gap-1.5 md:px-2 md:py-2.5',
         )}
       >
-        <div className={cn('min-w-0', !open && 'md:hidden')}>
-          <p className="truncate text-sm font-semibold text-white">
-            {usuario ? `${usuario.nombre} ${usuario.apellido}` : 'Personal de Guardia'}
-          </p>
-          <p className="truncate text-sm text-primary-foreground/75">{usuario?.email ?? 'Servicio Cardiología'}</p>
-        </div>
+        <NavLink
+          to="/mi-cuenta"
+          onClick={onNavigate}
+          title="Mi cuenta"
+          aria-label="Mi cuenta"
+          className={({ isActive }) =>
+            cn(
+              'min-w-0 flex-1 rounded-lg px-2 py-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none',
+              !open && 'md:grid md:size-9 md:flex-none md:place-items-center md:p-0',
+              isActive
+                ? 'bg-white/15 text-white ring-1 ring-white/25'
+                : 'text-primary-foreground/85 hover:bg-white/10 hover:text-white',
+            )
+          }
+        >
+          <UserIcon className={cn('hidden size-4 shrink-0', !open && 'md:block')} aria-hidden="true" />
+          <div className={cn('min-w-0', !open && 'md:hidden')}>
+            <p className="truncate text-sm font-semibold text-white">
+              {usuario ? `${usuario.nombre} ${usuario.apellido}` : 'Personal de Guardia'}
+            </p>
+            <p className="truncate text-sm text-primary-foreground/75">
+              {usuario?.email ?? 'Servicio Cardiología'}
+            </p>
+          </div>
+        </NavLink>
         <button
           type="button"
           title="Cerrar sesión"

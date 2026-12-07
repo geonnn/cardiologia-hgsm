@@ -55,6 +55,14 @@ export const router = createBrowserRouter([
             lazy: lazyComponent(() => import('@/components/layout/AppShell'), 'AppShell'),
             children: [
               {
+                // RF-05 y RF-06: perfil propio accesible para cualquier usuario autenticado
+                path: 'mi-cuenta',
+                lazy: lazyComponent(
+                  () => import('@/features/auth/pages/MiCuentaPage'),
+                  'MiCuentaPage',
+                ),
+              },
+              {
                 // Sólo el administrador: gestión de usuarios (RF-02, RF-07 a RF-09)
                 loader: requerirRolLoader('administrador'),
                 element: <RequireRol permitido="administrador" />,
