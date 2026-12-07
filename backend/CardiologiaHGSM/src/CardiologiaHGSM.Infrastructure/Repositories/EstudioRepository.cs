@@ -35,6 +35,7 @@ public class EstudioRepository(CardiologiaDbContext context)
 
         return await query
             .OrderByDescending(e => e.Fecha)
+            .ThenByDescending(e => e.Id)
             .ToPaginatedListAsync(page, pageSize, ct);
     }
 }

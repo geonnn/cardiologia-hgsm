@@ -8,12 +8,33 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { esRangoFechasInvalido } from '@/lib/fechas'
 import type { OrdenUsuarios } from '../api/usuariosApi'
 
-const OPCIONES_ORDEN: ReadonlyArray<{ value: OrdenUsuarios; label: string }> = [
-  { value: 'ApellidoAsc', label: 'Apellido y nombre (A → Z)' },
-  { value: 'ApellidoDesc', label: 'Apellido y nombre (Z → A)' },
-  { value: 'FechaCargaDesc', label: 'Fecha de carga (más reciente)' },
-  { value: 'FechaCargaAsc', label: 'Fecha de carga (más antigua)' },
-]
+type CriterioOrdenUsuarios = 'apellido' | 'fechaCarga'
+
+const DIRECCIONES_POR_CRITERIO: Record<
+  CriterioOrdenUsuarios,
+  ReadonlyArray<{ value: 'asc' | 'desc'; label: string }>
+> = {
+  apellido: [
+    { value: 'asc', label: 'A → Z' },
+    { value: 'desc', label: 'Z → A' },
+  ],
+  fechaCarga: [
+    { value: 'desc', label: 'Más reciente primero' },
+    { value: 'asc', label: 'Más antiguo primero' },
+  ],
+}
+
+const combinarOrdenUsuarios = (
+  criterio: CriterioOrdenUsuarios,
+  descendente: boolean,
+): OrdenUsuarios =>
+  criterio === 'fechaCarga'
+    ? descendente
+      ? 'FechaCargaDesc'
+      : 'FechaCargaAsc'
+    : descendente
+      ? 'ApellidoDesc'
+      : 'ApellidoAsc'
 
 interface UsuariosFiltrosProps {
   nombre: string
@@ -35,14 +56,17 @@ interface UsuariosFiltrosProps {
 /** Búsqueda combinada (RF-08.3), orden (RF-08.1) y rango de fecha de carga (RF-08.2) de usuarios. */
 export function UsuariosFiltros(props: UsuariosFiltrosProps) {
   const rangoInvalido = esRangoFechasInvalido(props.fechaDesde, props.fechaHasta)
+  const criterioOrden: CriterioOrdenUsuarios =
+    props.orden === 'FechaCargaAsc' || props.orden === 'FechaCargaDesc' ? 'fechaCarga' : 'apellido'
+  const ordenDescendente = props.orden === 'ApellidoDesc' || props.orden === 'FechaCargaDesc'
 
   return (
     <search aria-label="Filtros de usuarios">
       <Card className="gap-4 py-4">
-        <CardHeader className="flex flex-row items-center justify-between border-b pb-3">
-          <CardTitle className="flex items-center gap-2 text-sm font-bold text-primary">
-            <FilterIcon className="size-4" />
-            <span>Búsqueda, filtros y orden</span>
+        <CardHeader className="flex flex-row items-center justify-between gap-2 border-b pb-3">
+          <CardTitle className="flex h-6 min-w-0 items-center gap-2 text-sm font-bold text-primary">
+            <FilterIcon className="size-4 shrink-0" />
+            <span className="truncate">Búsqueda, filtros y orden</span>
           </CardTitle>
           {props.tieneFiltrosActivos && (
             <Button
@@ -50,7 +74,7 @@ export function UsuariosFiltros(props: UsuariosFiltrosProps) {
               variant="link"
               size="xs"
               onClick={props.onLimpiar}
-              className="h-auto p-0 text-sm font-semibold text-brand"
+              className="h-6 border-0 p-0 text-sm font-semibold text-brand"
             >
               Limpiar
             </Button>
@@ -76,18 +100,42 @@ export function UsuariosFiltros(props: UsuariosFiltrosProps) {
             <FieldLabel htmlFor="usuarios-orden" className="text-sm font-semibold text-primary">
               Ordenar por
             </FieldLabel>
-            <Select value={props.orden} onValueChange={(v) => props.onOrdenChange(v as OrdenUsuarios)}>
-              <SelectTrigger id="usuarios-orden" size="sm">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {OPCIONES_ORDEN.map((opcion) => (
-                  <SelectItem key={opcion.value} value={opcion.value}>
-                    {opcion.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <div className="flex flex-col gap-2">
+              <Select
+                value={criterioOrden}
+                onValueChange={(v) => {
+                  const nuevoCriterio = v as CriterioOrdenUsuarios
+                  props.onOrdenChange(
+                    combinarOrdenUsuarios(nuevoCriterio, nuevoCriterio === 'fechaCarga'),
+                  )
+                }}
+              >
+                <SelectTrigger id="usuarios-orden" size="sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="apellido">Alfabético (Apellido y Nombre)</SelectItem>
+                  <SelectItem value="fechaCarga">Fecha de carga</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select
+                value={ordenDescendente ? 'desc' : 'asc'}
+                onValueChange={(v) =>
+                  props.onOrdenChange(combinarOrdenUsuarios(criterioOrden, v === 'desc'))
+                }
+              >
+                <SelectTrigger aria-label="Dirección de ordenamiento" size="sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {DIRECCIONES_POR_CRITERIO[criterioOrden].map((opcion) => (
+                    <SelectItem key={opcion.value} value={opcion.value}>
+                      {opcion.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </Field>
 
           {/* Rango de fecha de carga (RF-08.2) */}

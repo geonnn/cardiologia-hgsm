@@ -167,7 +167,7 @@ export function usePacientes(pageSize: number | null = PAGE_SIZE_FALLBACK) {
   const actualizarFechaHasta = (valor: string) =>
     actualizarFiltros({ fechaCargaHasta: valor, page: 1 })
   const actualizarOrden = (valor: PacienteOrden) =>
-    actualizarFiltros({ ordenarPor: valor, page: 1 })
+    actualizarFiltros({ ordenarPor: valor, descendente: valor === 'FechaCarga', page: 1 })
   const actualizarDescendente = (valor: boolean) =>
     actualizarFiltros({ descendente: valor, page: 1 })
   const setPage = (nuevaPagina: number) => actualizarFiltros({ page: Math.max(1, nuevaPagina) })

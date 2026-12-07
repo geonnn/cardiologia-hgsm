@@ -28,6 +28,32 @@ export function validarPassword(password: string): string | undefined {
   return undefined
 }
 
+export interface DatosPersonalesUsuario {
+  nombre: string
+  apellido: string
+}
+
+export type ErroresDatosPersonales = Partial<Record<keyof DatosPersonalesUsuario, string>>
+
+/** RF-02 / RF-05: nombre y apellido obligatorios, largo máximo y formato de persona. */
+export function validarDatosPersonales(datos: DatosPersonalesUsuario): ErroresDatosPersonales {
+  const errores: ErroresDatosPersonales = {}
+  const nombre = datos.nombre.trim()
+  const apellido = datos.apellido.trim()
+
+  if (!nombre) errores.nombre = 'Ingresá el nombre.'
+  else if (nombre.length > MAX_LONGITUD_NOMBRE)
+    errores.nombre = `El nombre no puede superar los ${MAX_LONGITUD_NOMBRE} caracteres.`
+  else if (!REGEX_NOMBRE_PERSONA.test(nombre)) errores.nombre = MENSAJE_NOMBRE_INVALIDO
+
+  if (!apellido) errores.apellido = 'Ingresá el apellido.'
+  else if (apellido.length > MAX_LONGITUD_APELLIDO)
+    errores.apellido = `El apellido no puede superar los ${MAX_LONGITUD_APELLIDO} caracteres.`
+  else if (!REGEX_NOMBRE_PERSONA.test(apellido)) errores.apellido = MENSAJE_NOMBRE_INVALIDO
+
+  return errores
+}
+
 export interface DatosNuevoUsuario {
   nombre: string
   apellido: string
@@ -40,19 +66,8 @@ export type ErroresNuevoUsuario = Partial<Record<keyof DatosNuevoUsuario, string
 
 /** RF-02: todos los campos obligatorios, largos máximos, formato de correo y reglas de contraseña. */
 export function validarNuevoUsuario(datos: DatosNuevoUsuario): ErroresNuevoUsuario {
-  const errores: ErroresNuevoUsuario = {}
-  const nombre = datos.nombre.trim()
-  const apellido = datos.apellido.trim()
+  const errores: ErroresNuevoUsuario = validarDatosPersonales(datos)
   const email = datos.email.trim()
-
-  if (!nombre) errores.nombre = 'Ingresá el nombre.'
-  else if (nombre.length > MAX_LONGITUD_NOMBRE) errores.nombre = `El nombre no puede superar los ${MAX_LONGITUD_NOMBRE} caracteres.`
-  else if (!REGEX_NOMBRE_PERSONA.test(nombre)) errores.nombre = MENSAJE_NOMBRE_INVALIDO
-
-  if (!apellido) errores.apellido = 'Ingresá el apellido.'
-  else if (apellido.length > MAX_LONGITUD_APELLIDO)
-    errores.apellido = `El apellido no puede superar los ${MAX_LONGITUD_APELLIDO} caracteres.`
-  else if (!REGEX_NOMBRE_PERSONA.test(apellido)) errores.apellido = MENSAJE_NOMBRE_INVALIDO
 
   if (!email) errores.email = 'Ingresá el correo electrónico.'
   else if (!FORMATO_EMAIL.test(email)) errores.email = 'Ingresá un correo válido, por ejemplo usuario@dominio.com.'
@@ -79,6 +94,23 @@ export function validarCambioPassword({ nueva, confirmacion }: DatosCambioPasswo
   if (errorNueva) errores.nueva = errorNueva
   if (!confirmacion) errores.confirmacion = 'Repetí la contraseña nueva.'
   else if (confirmacion !== nueva) errores.confirmacion = 'Las contraseñas no coinciden.'
+  return errores
+}
+
+export interface DatosCambioMiPassword extends DatosCambioPassword {
+  actual: string
+}
+
+export type ErroresCambioMiPassword = Partial<Record<keyof DatosCambioMiPassword, string>>
+
+/** RF-06: contraseña actual requerida, nueva válida y reiteración idéntica. */
+export function validarCambioMiPassword({
+  actual,
+  nueva,
+  confirmacion,
+}: DatosCambioMiPassword): ErroresCambioMiPassword {
+  const errores: ErroresCambioMiPassword = validarCambioPassword({ nueva, confirmacion })
+  if (!actual) errores.actual = 'Ingresá tu contraseña actual.'
   return errores
 }
 

@@ -76,16 +76,18 @@ public class PacienteRepository : RepositoryBase<Paciente, Guid>, IPacienteRepos
 
         query = (filtro.OrdenarPor, filtro.Descendente) switch
         {
-            (PacienteOrden.FechaCarga, false) => query.OrderBy(p => p.FechaCarga),
-            (PacienteOrden.FechaCarga, true) => query.OrderByDescending(p => p.FechaCarga),
-            (PacienteOrden.Edad, false) => query.OrderByDescending(p => p.FechaNacimiento),
-            (PacienteOrden.Edad, true) => query.OrderBy(p => p.FechaNacimiento),
+            (PacienteOrden.FechaCarga, false) => query.OrderBy(p => p.FechaCarga).ThenBy(p => p.Id),
+            (PacienteOrden.FechaCarga, true) => query.OrderByDescending(p => p.FechaCarga).ThenByDescending(p => p.Id),
+            (PacienteOrden.Edad, false) => query.OrderByDescending(p => p.FechaNacimiento).ThenBy(p => p.Id),
+            (PacienteOrden.Edad, true) => query.OrderBy(p => p.FechaNacimiento).ThenByDescending(p => p.Id),
             (PacienteOrden.Alfabetico, true) => query
                 .OrderByDescending(p => EF.Functions.Collate(p.Apellido, PostgresCollations.Espanol))
-                .ThenByDescending(p => EF.Functions.Collate(p.Nombre, PostgresCollations.Espanol)),
+                .ThenByDescending(p => EF.Functions.Collate(p.Nombre, PostgresCollations.Espanol))
+                .ThenByDescending(p => p.Id),
             _ => query
                 .OrderBy(p => EF.Functions.Collate(p.Apellido, PostgresCollations.Espanol))
                 .ThenBy(p => EF.Functions.Collate(p.Nombre, PostgresCollations.Espanol))
+                .ThenBy(p => p.Id)
         };
 
         return await query.ToPaginatedListAsync(filtro.Page, filtro.PageSize, ct);

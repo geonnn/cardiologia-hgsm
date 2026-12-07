@@ -40,6 +40,7 @@ export const puedeAccederARuta = (
   ruta: string,
 ): boolean => {
   const pathname = ruta.split(/[?#]/)[0]
+  if (pathname === '/mi-cuenta') return true
   const esRutaAdmin = pathname === '/usuarios' || pathname.startsWith('/usuarios/')
   return esAdministrador(usuario) ? esRutaAdmin : !esRutaAdmin
 }
@@ -84,6 +85,24 @@ export function guardarSesion(sesion: Sesion) {
   limpiarTodosLosFiltros()
   actual = sesion
   localStorage.setItem(CLAVE, JSON.stringify(sesion))
+  notificar()
+}
+
+/** Reemplaza el token y los datos de la sesión vigente sin limpiar filtros persistidos (ej. RF-06). */
+export function actualizarSesion(sesion: Sesion) {
+  actual = sesion
+  localStorage.setItem(CLAVE, JSON.stringify(sesion))
+  notificar()
+}
+
+/** Actualiza los datos del usuario en la sesión vigente sin reiniciar la sesión ni limpiar filtros (ej. RF-05). */
+export function actualizarUsuarioSesion(cambios: Partial<UsuarioActual>) {
+  if (!actual) return
+  actual = {
+    ...actual,
+    usuario: { ...actual.usuario, ...cambios },
+  }
+  localStorage.setItem(CLAVE, JSON.stringify(actual))
   notificar()
 }
 

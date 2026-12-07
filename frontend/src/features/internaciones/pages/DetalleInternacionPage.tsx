@@ -81,7 +81,13 @@ export function DetalleInternacionPage() {
     actualizando,
     noEncontrado,
     error,
+    totalEvoluciones,
+    totalTratamientos,
+    totalPendientes,
     recargar,
+    recargarTotalEvoluciones,
+    recargarTotalTratamientos,
+    recargarTotalPendientes,
     modificar,
     darAlta,
   } = useInternacionDetalle(id)
@@ -373,6 +379,11 @@ export function DetalleInternacionPage() {
         >
           <FileTextIcon className="size-4" />
           <span>Evolución</span>
+          {totalEvoluciones !== undefined && (
+            <Badge variant="secondary" className="h-5 px-1.5 text-sm tabular-nums">
+              {totalEvoluciones}
+            </Badge>
+          )}
         </button>
 
         <button
@@ -389,6 +400,11 @@ export function DetalleInternacionPage() {
         >
           <PillIcon className="size-4" />
           <span>Tratamientos</span>
+          {totalTratamientos !== undefined && (
+            <Badge variant="secondary" className="h-5 px-1.5 text-sm tabular-nums">
+              {totalTratamientos}
+            </Badge>
+          )}
         </button>
 
         <button
@@ -405,6 +421,11 @@ export function DetalleInternacionPage() {
         >
           <CheckSquareIcon className="size-4" />
           <span>Pendientes</span>
+          {totalPendientes !== undefined && (
+            <Badge variant="secondary" className="h-5 px-1.5 text-sm tabular-nums">
+              {totalPendientes}
+            </Badge>
+          )}
         </button>
       </div>
 
@@ -535,6 +556,7 @@ export function DetalleInternacionPage() {
         <EvolucionesInternacionPanel
           internacionId={internacion.id}
           estaActiva={internacion.estaActiva}
+          onTotalCambio={recargarTotalEvoluciones}
         />
       )}
 
@@ -542,6 +564,7 @@ export function DetalleInternacionPage() {
         <TratamientosInternacionPanel
           internacionId={internacion.id}
           estaActiva={internacion.estaActiva}
+          onTotalCambio={recargarTotalTratamientos}
         />
       )}
 
@@ -549,6 +572,7 @@ export function DetalleInternacionPage() {
         <PendientesInternacionPanel
           internacionId={internacion.id}
           estaActiva={internacion.estaActiva}
+          onTotalCambio={recargarTotalPendientes}
         />
       )}
 

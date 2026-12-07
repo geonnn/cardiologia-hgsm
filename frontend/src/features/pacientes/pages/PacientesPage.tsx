@@ -187,7 +187,7 @@ export function PacientesPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[310px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:min-h-0 lg:flex-1 lg:grid-cols-[290px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
         <aside className={cn(filtrosMobileAbiertos ? 'block' : 'hidden', 'lg:block')}>
           <PacientesFiltros
             busqueda={busqueda}
