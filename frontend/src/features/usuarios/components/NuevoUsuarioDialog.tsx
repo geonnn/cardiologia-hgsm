@@ -49,7 +49,7 @@ interface NuevoUsuarioDialogProps {
 export function NuevoUsuarioDialog({ open, onOpenChange, roles, onCrear }: NuevoUsuarioDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-xl font-extrabold text-primary">Nuevo usuario</DialogTitle>
           <DialogDescription>La fecha de carga se registra automáticamente.</DialogDescription>

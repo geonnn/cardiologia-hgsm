@@ -120,7 +120,7 @@ export function UsuariosPage() {
             type="button"
             variant="outline"
             size="lg"
-            className="h-10 px-3 lg:hidden"
+            className="h-10 px-3 @[960px]/main:hidden"
             onClick={() => setFiltrosMobileAbiertos((prev) => !prev)}
             aria-expanded={filtrosMobileAbiertos}
           >
@@ -151,8 +151,8 @@ export function UsuariosPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[290px_minmax(0,1fr)]">
-        <aside className={cn(filtrosMobileAbiertos ? 'block' : 'hidden', 'lg:block')}>
+      <div className="grid grid-cols-1 items-start gap-5 @[960px]/main:grid-cols-[290px_minmax(0,1fr)]">
+        <aside className={cn(filtrosMobileAbiertos ? 'block' : 'hidden', '@[960px]/main:block')}>
           <UsuariosFiltros
             nombre={u.nombre}
             onNombreChange={u.setNombre}
