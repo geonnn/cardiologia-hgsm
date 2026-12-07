@@ -114,7 +114,7 @@ export function CamaCard({ cama, onAbrirFicha, onIniciarInternacion, onAccion }:
                 {cama.bloqueadaPor.nombreCompleto}
               </strong>
             </p>
-            <p className="inline-flex w-fit items-center gap-1.5 rounded-md bg-estado-aislamiento/70 px-2 py-0.5 font-bold whitespace-nowrap">
+            <p className="inline-flex w-fit items-center gap-1.5 rounded bg-estado-aislamiento/70 px-2 py-0.5 font-bold whitespace-nowrap">
               <BedDoubleIcon className="size-4 shrink-0" aria-hidden="true" />
               <span>
                 {cama.bloqueadaPor.sectorCamaOrigen} #

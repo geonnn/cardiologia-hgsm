@@ -2,7 +2,7 @@
 export function CamaGridSkeleton({ cantidad = 6 }: { cantidad?: number }) {
   return (
     <div
-      className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-[repeat(auto-fill,minmax(285px,1fr))] md:gap-4"
+      className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(min(280px,100%),1fr))] gap-3 md:gap-4"
       aria-hidden="true"
     >
       {Array.from({ length: cantidad }, (_, i) => (

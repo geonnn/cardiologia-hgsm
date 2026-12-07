@@ -229,7 +229,7 @@ export function CamasPage() {
           </Button>
         </div>
 
-        <EstadoFilter className="lg:hidden" value={filtro} onChange={setFiltro} conteos={conteos} />
+        <EstadoFilter className="@[860px]/main:hidden" value={filtro} onChange={setFiltro} conteos={conteos} />
 
         <p className="sr-only" aria-live="polite">
           {cargandoInicial ? 'Cargando camas…' : `Mostrando ${visibles.length} camas de ${sector}`}
