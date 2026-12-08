@@ -1,9 +1,13 @@
+using System.ComponentModel.DataAnnotations;
 using CardiologiaHGSM.Application.Common.Interfaces;
+using CardiologiaHGSM.Application.Common.Models;
 using CardiologiaHGSM.Application.Internaciones.Commands.CrearInternacion;
 using CardiologiaHGSM.Application.Internaciones.Commands.ModificarInternacion;
 using CardiologiaHGSM.Application.Internaciones.Commands.RegistrarAlta;
 using CardiologiaHGSM.Application.Internaciones.Dtos;
+using CardiologiaHGSM.Application.Internaciones.Queries.ListarAltasRecientes;
 using CardiologiaHGSM.Application.Internaciones.Queries.ObtenerInternacionPorId;
+using CardiologiaHGSM.Domain.Enums;
 using CardiologiaHGSM.Domain.Usuarios;
 using CardiologiaHGSM.WebApi.Contracts.Internaciones;
 using Microsoft.AspNetCore.Authorization;
@@ -15,6 +19,28 @@ namespace CardiologiaHGSM.WebApi.Controllers;
 [Authorize(Roles = Rol.Usuario)]
 public class InternacionesController : ApiControllerBase
 {
+    // Listado global de internaciones finalizadas (tablero de inicio).
+    [HttpGet("altas")]
+    [ProducesResponseType(typeof(PaginatedList<InternacionAltaResumenDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ListarAltas(
+        [FromServices] IQueryHandler<ListarAltasRecientesQuery, PaginatedList<InternacionAltaResumenDto>> handler,
+        CancellationToken ct,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        [FromQuery, EnumDataType(typeof(Manejo))] Manejo? sector = null,
+        [FromQuery, EnumDataType(typeof(CondicionAlta))] CondicionAlta? condicionAlta = null,
+        [FromQuery] DateOnly? fechaDesde = null,
+        [FromQuery] DateOnly? fechaHasta = null,
+        [FromQuery] bool ascendente = false)
+    {
+        var query = new ListarAltasRecientesQuery(
+            page, pageSize, sector, condicionAlta, fechaDesde, fechaHasta, ascendente);
+
+        var result = await handler.HandleAsync(query, ct);
+        return result.Match(Ok, Problem);
+    }
+
     // HU-19 / RF-47: crear internación de un paciente.
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
