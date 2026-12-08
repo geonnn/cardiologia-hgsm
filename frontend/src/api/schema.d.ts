@@ -3265,6 +3265,8 @@ export interface components {
             motivosInternacion: string[];
             /** Format: int32 */
             diasInternado: number;
+            /** Format: date-time */
+            fechaInternacion: string;
         };
         PacienteDetalleDto: {
             /** Format: uuid */

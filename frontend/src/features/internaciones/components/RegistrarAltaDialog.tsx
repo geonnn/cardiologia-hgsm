@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/select'
 import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
-import { ahoraInputLocal, inputLocalAIsoUtc } from '@/lib/fechas'
+import { ahoraInputLocal, inputLocalAIsoUtc, isoAInputLocal } from '@/lib/fechas'
 import type { CondicionAlta, RegistrarAltaPayload } from '../api/internacionesApi'
 import { CONDICIONES_ALTA } from '../constants'
 import { validarRegistrarAlta, type ErroresRegistrarAlta } from '../validaciones'
@@ -160,6 +160,7 @@ function RegistrarAltaForm({
           <DateTimePicker
             id="alta-fecha"
             required
+            min={fechaIngresoIso ? isoAInputLocal(fechaIngresoIso) : undefined}
             max={ahoraStr}
             className="h-10"
             value={fechaFin}

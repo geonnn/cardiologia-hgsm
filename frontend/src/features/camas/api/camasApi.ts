@@ -41,6 +41,7 @@ const aCama = (dto: CamaDto): Cama => ({
         manejo: dto.ocupante.manejo,
         motivosInternacion: dto.ocupante.motivosInternacion,
         diasInternado: dto.ocupante.diasInternado,
+        fechaInternacion: dto.ocupante.fechaInternacion,
       }
     : undefined,
   bloqueadaPor: dto.bloqueadaPor
