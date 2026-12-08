@@ -220,10 +220,10 @@ export function CamasPage() {
             variant="brand"
             size="lg"
             aria-label="Nueva cama"
-            className="h-14 shrink-0 px-4 font-semibold"
+            className="h-14 w-14 shrink-0 px-0 font-semibold sm:w-auto sm:px-4"
             onClick={() => setCreandoCama(true)}
           >
-            <PlusIcon data-icon="inline-start" className="size-5" strokeWidth={2.5} />
+            <PlusIcon className="size-5" strokeWidth={2.5} />
             {/* En pantallas angostas sólo se ve el "+" */}
             <span className="hidden sm:inline">Nueva cama</span>
           </Button>
