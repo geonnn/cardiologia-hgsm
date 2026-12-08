@@ -276,7 +276,7 @@ export function DetallePacientePage() {
       <div
         role="tablist"
         aria-label="Secciones de la ficha del paciente"
-        className="flex flex-wrap gap-1 border-b border-border"
+        className="flex flex-nowrap gap-1 overflow-x-auto overflow-y-hidden border-b border-border sm:flex-wrap"
       >
         <button
           type="button"
@@ -284,7 +284,7 @@ export function DetallePacientePage() {
           aria-selected={activeTab === 'datos'}
           onClick={() => setActiveTab('datos')}
           className={cn(
-            '-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors',
+            'inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors sm:px-4 sm:py-2.5',
             activeTab === 'datos'
               ? 'border-primary text-primary'
               : 'border-transparent text-muted-foreground hover:text-foreground',
@@ -300,7 +300,7 @@ export function DetallePacientePage() {
           aria-selected={activeTab === 'estudios'}
           onClick={() => setActiveTab('estudios')}
           className={cn(
-            '-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors',
+            'inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors sm:px-4 sm:py-2.5',
             activeTab === 'estudios'
               ? 'border-primary text-primary'
               : 'border-transparent text-muted-foreground hover:text-foreground',
@@ -321,7 +321,7 @@ export function DetallePacientePage() {
           aria-selected={activeTab === 'internaciones'}
           onClick={() => setActiveTab('internaciones')}
           className={cn(
-            '-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors',
+            'inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors sm:px-4 sm:py-2.5',
             activeTab === 'internaciones'
               ? 'border-primary text-primary'
               : 'border-transparent text-muted-foreground hover:text-foreground',
