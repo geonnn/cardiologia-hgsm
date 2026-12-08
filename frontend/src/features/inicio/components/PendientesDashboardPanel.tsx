@@ -10,7 +10,7 @@ import {
   type PaginatedListOfPendienteActivoDto,
 } from '@/features/internaciones'
 import { useApiQuery } from '@/hooks/useApiQuery'
-import { diasDesde, formatearFechaHora } from '@/lib/fechas'
+import { formatearFechaHora, formatearFechaHoraCorta } from '@/lib/fechas'
 import { cn } from '@/lib/utils'
 import { useFilasVisibles } from '../hooks/useFilasVisibles'
 
@@ -25,17 +25,6 @@ const FILTROS_SECTOR: ReadonlyArray<{ valor: FiltroSector; label: string }> = [
 const ALTURA_FILA_PX = 56
 const RESERVA_PIE_PX = 24
 const LIMITE_CONSULTA = 30
-
-const pad = (n: number) => String(n).padStart(2, '0')
-
-const formatearFechaCorta = (iso: string): string => {
-  const d = new Date(iso)
-  const hora = `${pad(d.getHours())}:${pad(d.getMinutes())}`
-  const dias = diasDesde(iso)
-  if (dias === 0) return `Hoy ${hora}`
-  if (dias === 1) return `Ayer ${hora}`
-  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${hora}`
-}
 
 interface PendientesDashboardPanelProps {
   /** Contador externo (botón "Actualizar" del encabezado) para refrescar el listado. */
@@ -91,7 +80,7 @@ export function PendientesDashboardPanel({
         className,
       )}
     >
-      <CardHeader className="flex shrink-0 flex-row flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+      <CardHeader className="flex shrink-0 flex-row flex-wrap items-center justify-between gap-2 border-b [.border-b]:pb-2.5">
         <CardTitle className="flex items-center gap-2 text-sm font-bold text-primary">
           <ClipboardListIcon className="size-4 shrink-0" />
           <span>Pendientes</span>
@@ -113,7 +102,7 @@ export function PendientesDashboardPanel({
         <div
           role="group"
           aria-label="Filtrar pendientes por sector"
-          className="inline-flex shrink-0 items-center gap-0.5 rounded-md border bg-muted p-0.5 text-sm font-semibold"
+          className="-my-0.5 inline-flex h-6 shrink-0 items-center gap-0.5 rounded-md border bg-muted p-0.5 text-xs leading-none font-semibold"
         >
           {FILTROS_SECTOR.map((opcion) => {
             const activo = sector === opcion.valor
@@ -124,7 +113,7 @@ export function PendientesDashboardPanel({
                 aria-pressed={activo}
                 onClick={() => setSector(opcion.valor)}
                 className={cn(
-                  'rounded-sm px-2.5 py-1 transition-colors',
+                  'inline-flex h-full items-center rounded-sm px-2 transition-colors',
                   activo
                     ? 'bg-primary text-primary-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground',
@@ -216,7 +205,7 @@ export function PendientesDashboardPanel({
 
                       <div className="flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground tabular-nums">
                         <span title={formatearFechaHora(item.fechaCarga)}>
-                          {formatearFechaCorta(item.fechaCarga)}
+                          {formatearFechaHoraCorta(item.fechaCarga)}
                         </span>
                         <ChevronRightIcon className="size-3.5 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
                       </div>
