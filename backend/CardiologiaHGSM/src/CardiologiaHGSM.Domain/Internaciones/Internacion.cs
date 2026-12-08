@@ -69,7 +69,7 @@ public class Internacion
         var internacion = new Internacion
         {
             Id = Guid.CreateVersion7(),
-            FechaInternacion = fechaIngreso,
+            FechaInternacion = TruncarAMinuto(fechaIngreso),
             PacienteId = pacienteId,
             CamaId = camaId,
             CamaAislamientoId = camaAislamientoId,
@@ -106,7 +106,7 @@ public class Internacion
         if (errores.Count > 0)
             return errores;
 
-        this.FechaInternacion = fechaIngreso;
+        this.FechaInternacion = TruncarAMinuto(fechaIngreso);
         this.Manejo = manejo;
         this.EnfermedadActual = enfermedadActual.Trim();
         this.ObraSocialId = obraSocialId;
@@ -161,7 +161,11 @@ public class Internacion
             return errores;
 
         this.CondicionAlta = condicionAlta;
-        this.FechaFin = fechaEgreso;
+        // Si un registro previo tenía segundos en FechaInternacion y se da el alta en el mismo minuto (:00),
+        // se conserva el invariante FechaFin >= FechaInternacion.
+        this.FechaFin = fechaEgreso < this.FechaInternacion
+            ? this.FechaInternacion
+            : TruncarAMinuto(fechaEgreso);
         return Result.Success;
     }
 
@@ -234,11 +238,14 @@ public class Internacion
         if (fechaFin > ahora)
             errores.Add(InternacionErrors.FechaFinFutura);
 
-        if (fechaFin < this.FechaInternacion)
+        if (TruncarAMinuto(fechaFin) < TruncarAMinuto(this.FechaInternacion))
             errores.Add(InternacionErrors.FechaFinAnteriorAIngreso);
 
         return errores;
     }
+
+    private static DateTimeOffset TruncarAMinuto(DateTimeOffset valor) =>
+        new(valor.Year, valor.Month, valor.Day, valor.Hour, valor.Minute, 0, valor.Offset);
 
     private static string? NormalizarOpcional(string? valor) =>
         string.IsNullOrWhiteSpace(valor) ? null : valor.Trim();

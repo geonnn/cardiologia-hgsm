@@ -1,4 +1,4 @@
-import { ahoraInputLocal, sumarMeses } from '@/lib/fechas'
+import { ahoraInputLocal, isoAInputLocal, sumarMeses } from '@/lib/fechas'
 import type { CondicionAlta } from './api/internacionesApi'
 import {
   MAX_LONGITUD_AISLAMIENTO,
@@ -149,7 +149,7 @@ export function validarRegistrarAlta(datos: {
     errores.fechaFin = 'La fecha de egreso no puede ser posterior a la fecha actual.'
   } else if (
     datos.fechaIngresoIso &&
-    new Date(datos.fechaFin).getTime() < new Date(datos.fechaIngresoIso).getTime()
+    datos.fechaFin < isoAInputLocal(datos.fechaIngresoIso)
   ) {
     errores.fechaFin = 'La fecha de egreso no puede ser anterior a la fecha de ingreso.'
   }
