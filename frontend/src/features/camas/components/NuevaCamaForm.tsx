@@ -79,7 +79,7 @@ export function NuevaCamaForm({ sectorInicial, camasExistentes, onSubmit, accion
             autoFocus
             inputMode="numeric"
             autoComplete="off"
-            maxLength={9}
+            maxLength={5}
             placeholder="Ej. 9"
             className="h-11 text-base"
             value={numero}

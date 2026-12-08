@@ -1,5 +1,7 @@
 import type { Cama, Sector } from './types'
 
+export const MAX_NUMERO_CAMA = 99999
+
 export interface NuevaCamaValores {
   /** Texto tal como lo escribió el usuario. */
   numero: string
@@ -10,7 +12,7 @@ export type NuevaCamaErrores = Partial<Record<keyof NuevaCamaValores, string>>
 
 /**
  * Reglas de RF-10:
- * - Número de cama: entero, mayor a 0.
+ * - Número de cama: entero entre 1 y 99999.
  * - Único entre camas de un mismo sector.
  */
 export function validarNuevaCama(valores: NuevaCamaValores, camasExistentes: ReadonlyArray<Cama>): NuevaCamaErrores {
@@ -19,8 +21,8 @@ export function validarNuevaCama(valores: NuevaCamaValores, camasExistentes: Rea
   if (!texto) return { numero: 'Ingresá el número de cama.' }
 
   const numero = Number(texto)
-  if (!/^\d+$/.test(texto) || !Number.isSafeInteger(numero) || numero <= 0) {
-    return { numero: 'El número de cama debe ser un número entero mayor a 0.' }
+  if (!/^\d+$/.test(texto) || !Number.isSafeInteger(numero) || numero <= 0 || numero > MAX_NUMERO_CAMA) {
+    return { numero: `El número de cama debe ser un número entero entre 1 y ${MAX_NUMERO_CAMA}.` }
   }
 
   if (camasExistentes.some((c) => c.sector === valores.sector && c.numero === numero)) {
