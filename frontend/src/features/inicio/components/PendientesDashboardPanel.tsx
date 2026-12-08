@@ -113,7 +113,7 @@ export function PendientesDashboardPanel({
         <div
           role="group"
           aria-label="Filtrar pendientes por sector"
-          className="inline-flex items-center gap-0.5 rounded-md border bg-muted p-0.5 text-[11px] font-semibold"
+          className="inline-flex shrink-0 items-center gap-0.5 rounded-md border bg-muted p-0.5 text-sm font-semibold"
         >
           {FILTROS_SECTOR.map((opcion) => {
             const activo = sector === opcion.valor
@@ -124,7 +124,7 @@ export function PendientesDashboardPanel({
                 aria-pressed={activo}
                 onClick={() => setSector(opcion.valor)}
                 className={cn(
-                  'rounded-sm px-2 py-0.5 transition-colors',
+                  'rounded-sm px-2.5 py-1 transition-colors',
                   activo
                     ? 'bg-primary text-primary-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground',
