@@ -16,7 +16,8 @@ public class CrearEstudioHandler(
         CrearEstudioCommand command,
         CancellationToken ct = default)
     {
-        if (!await pacienteRepository.ExisteAsync(command.PacienteId, ct))
+        var paciente = await pacienteRepository.GetByIdAsync(command.PacienteId, ct);
+        if (paciente is null)
             return PacienteErrors.NoEncontrado;
 
         if (!await tipoEstudioRepository.ExisteAsync(command.TipoEstudioId, ct))
@@ -27,7 +28,8 @@ public class CrearEstudioHandler(
             command.TipoEstudioId,
             command.Titulo,
             command.Fecha,
-            command.Descripcion);
+            command.Descripcion,
+            fechaNacimiento: paciente.FechaNacimiento);
 
         if (estudioResult.IsError)
             return estudioResult.Errors;

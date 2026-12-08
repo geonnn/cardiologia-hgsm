@@ -2,15 +2,18 @@ using CardiologiaHGSM.Application.Camas;
 using CardiologiaHGSM.Application.Catalogos.Interfaces;
 using CardiologiaHGSM.Application.Common;
 using CardiologiaHGSM.Application.Common.Interfaces;
+using CardiologiaHGSM.Application.Pacientes;
 using CardiologiaHGSM.Domain.Camas;
 using CardiologiaHGSM.Domain.Camas.EstadoCama;
 using CardiologiaHGSM.Domain.Internaciones;
+using CardiologiaHGSM.Domain.Pacientes;
 using ErrorOr;
 
 namespace CardiologiaHGSM.Application.Internaciones.Commands.ModificarInternacion;
 
 public class ModificarInternacionHandler(
     IInternacionRepository internacionRepository,
+    IPacienteRepository pacienteRepository,
     ICamaRepository camaRepository,
     IMotivoInternacionRepository motivoInternacionRepository,
     IObraSocialRepository obraSocialRepository,
@@ -56,6 +59,13 @@ public class ModificarInternacionHandler(
 
         if (modificarResult.IsError)
             return modificarResult.Errors;
+
+        var paciente = await pacienteRepository.GetByIdAsync(internacion.PacienteId, ct);
+        if (paciente is null)
+            return PacienteErrors.NoEncontrado;
+
+        if (DateOnly.FromDateTime(internacion.FechaInternacion.ToLocalTime().DateTime) < paciente.FechaNacimiento)
+            return InternacionErrors.FechaIngresoAnteriorANacimiento;
 
         if (await internacionRepository.ExisteFechaParaPacienteAsync(
                 internacion.PacienteId, internacion.FechaInternacion, excluirInternacionId: internacion.Id, ct))
