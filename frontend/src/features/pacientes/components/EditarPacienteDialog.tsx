@@ -221,7 +221,9 @@ function EditarPacienteForm({
           </Field>
 
           <Field data-invalid={errores.fechaNacimiento ? true : undefined}>
-            <FieldLabel htmlFor="editar-nacimiento">F. Nacimiento</FieldLabel>
+            <FieldLabel htmlFor="editar-nacimiento">
+              F. Nacimiento <span className="text-destructive">*</span>
+            </FieldLabel>
             <DatePicker
               id="editar-nacimiento"
               required
@@ -264,6 +266,7 @@ function EditarPacienteForm({
           options={factoresQuery.data ?? []}
           selectedIds={factoresSeleccionados}
           onChange={setFactoresSeleccionados}
+          side="top"
         />
 
         <Field>
