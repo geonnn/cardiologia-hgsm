@@ -6,7 +6,7 @@ import {
   type PaginatedListOfInternacionResumenDto,
 } from '@/features/internaciones'
 import { useApiQuery } from '@/hooks/useApiQuery'
-import { obtenerOCrearMedicoDeCabecera } from '../api/catalogosApi'
+import { eliminarMedicoDeCabecera, obtenerOCrearMedicoConEstado } from '../api/catalogosApi'
 import {
   agregarContacto,
   eliminarContacto,
@@ -74,22 +74,30 @@ export function usePacienteDetalle(id: string | undefined) {
     },
   ) => {
     if (!id) return
-    const medicoId = datos.medicoDeCabeceraNombre.trim()
-      ? await obtenerOCrearMedicoDeCabecera(datos.medicoDeCabeceraNombre.trim())
+    const medicoRes = datos.medicoDeCabeceraNombre.trim()
+      ? await obtenerOCrearMedicoConEstado(datos.medicoDeCabeceraNombre.trim())
       : null
 
-    await modificarPaciente(id, {
-      nombre: datos.nombre,
-      apellido: datos.apellido,
-      dni: datos.dni,
-      fechaNacimiento: datos.fechaNacimiento,
-      sexo: datos.sexo,
-      antecedentes: datos.antecedentes,
-      medicoDeCabeceraId: medicoId,
-    })
+    try {
+      await modificarPaciente(id, {
+        nombre: datos.nombre,
+        apellido: datos.apellido,
+        dni: datos.dni,
+        fechaNacimiento: datos.fechaNacimiento,
+        sexo: datos.sexo,
+        antecedentes: datos.antecedentes,
+        medicoDeCabeceraId: medicoRes?.id ?? null,
+      })
+    } catch (err) {
+      if (medicoRes?.creado) void eliminarMedicoDeCabecera(medicoRes.id)
+      throw err
+    }
 
-    await reemplazarFactoresDeRiesgo(id, datos.factorDeRiesgoIds)
-    recargarPaciente()
+    try {
+      await reemplazarFactoresDeRiesgo(id, datos.factorDeRiesgoIds)
+    } finally {
+      recargarPaciente()
+    }
   }
 
   const guardarContacto = async (contactoId: string | null, datos: ContactoInput) => {

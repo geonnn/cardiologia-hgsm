@@ -21,9 +21,10 @@ import { useApiQuery } from '@/hooks/useApiQuery'
 import { mensajeDeError } from '@/lib/api'
 import { hoyIso } from '@/lib/fechas'
 import {
+  eliminarMedicoDeCabecera,
   listarFactoresDeRiesgoRequest,
   listarMedicosDeCabeceraRequest,
-  obtenerOCrearMedicoDeCabecera,
+  obtenerOCrearMedicoConEstado,
   type FactorDeRiesgo,
   type MedicoDeCabecera,
 } from '../api/catalogosApi'
@@ -134,10 +135,12 @@ export function NuevoPacientePage() {
 
     setDestinoEnvio(destino)
     setEnviando(true)
+    let medicoCreadoId: string | null = null
     try {
-      const medicoId = medicoDeCabecera.trim()
-        ? await obtenerOCrearMedicoDeCabecera(medicoDeCabecera.trim())
+      const medicoRes = medicoDeCabecera.trim()
+        ? await obtenerOCrearMedicoConEstado(medicoDeCabecera.trim())
         : null
+      if (medicoRes?.creado) medicoCreadoId = medicoRes.id
 
       const nuevoId = await crearPaciente({
         nombre: nombre.trim(),
@@ -146,7 +149,7 @@ export function NuevoPacientePage() {
         sexo,
         fechaNacimiento,
         antecedentes: antecedentes.trim() || null,
-        medicoDeCabeceraId: medicoId,
+        medicoDeCabeceraId: medicoRes?.id ?? null,
         factorDeRiesgoIds: factoresSeleccionados,
         contactos: contactos.map((c) => ({
           nombre: c.nombre.trim(),
@@ -160,9 +163,10 @@ export function NuevoPacientePage() {
       if (destino === 'internar') {
         navigate(`/internaciones/nueva?pacienteId=${nuevoId}&desde=pacientes`)
       } else {
-        navigate('/pacientes')
+        navigate(`/pacientes/${nuevoId}`)
       }
     } catch (err: unknown) {
+      if (medicoCreadoId) void eliminarMedicoDeCabecera(medicoCreadoId)
       setErrorServidor(mensajeDeError(err))
     } finally {
       setEnviando(false)
