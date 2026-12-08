@@ -15,7 +15,7 @@ export const REQUISITOS_PASSWORD: ReadonlyArray<{ id: string; texto: string; cum
     texto: `Entre ${MIN_LONGITUD_PASSWORD} y ${MAX_LONGITUD_PASSWORD} caracteres`,
     cumple: (p) => p.length >= MIN_LONGITUD_PASSWORD && p.length <= MAX_LONGITUD_PASSWORD,
   },
-  { id: 'minuscula', texto: 'Al menos una letra minúscula', cumple: (p) => /[a-zà-ÿñ]/.test(p) },
+  { id: 'minuscula', texto: 'Al menos una letra minúscula', cumple: (p) => /\p{Ll}/u.test(p) },
   { id: 'numero', texto: 'Al menos un número', cumple: (p) => /\d/.test(p) },
 ]
 
