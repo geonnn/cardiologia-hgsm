@@ -107,6 +107,20 @@ export type InternacionDetalleDto = Omit<
   cama: InternacionCamaDto
   camaAislamiento: InternacionCamaDto | null
 }
+export type InternacionAltaResumenDto = Omit<
+  Schemas['InternacionAltaResumenDto'],
+  'sector' | 'manejo' | 'condicionAlta'
+> & {
+  sector: Manejo
+  manejo: Manejo
+  condicionAlta: CondicionAlta
+}
+export type PaginatedListOfInternacionAltaResumenDto = Omit<
+  Schemas['PaginatedListOfInternacionAltaResumenDto'],
+  'items'
+> & {
+  items: InternacionAltaResumenDto[]
+}
 export type PaginatedListOfInternacionResumenDto = Omit<
   Schemas['PaginatedListOfInternacionResumenDto'],
   'items'
