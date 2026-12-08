@@ -21,7 +21,16 @@ api.interceptors.request.use((config) => {
 // El 401 del propio login son credenciales inválidas, no una sesión vencida.
 api.interceptors.response.use(undefined, (error: unknown) => {
   if (axios.isAxiosError(error) && error.response?.status === 401 && !error.config?.url?.endsWith('/auth/login')) {
-    cerrarSesionLocal()
+    const authHeader = error.config?.headers?.Authorization
+    const tokenEnviado =
+      typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
+        ? authHeader.slice(7)
+        : undefined
+    const tokenActual = obtenerSesion()?.accessToken
+    // Si ya se renovó el token (ej. cambio de contraseña), un 401 tardío del token previo no debe cerrar la sesión vigente
+    if (!tokenActual || !tokenEnviado || tokenEnviado === tokenActual) {
+      cerrarSesionLocal()
+    }
   }
   return Promise.reject(error)
 })
@@ -72,4 +81,18 @@ export function codigosDeError(error: unknown): string[] {
   const problema = problemaDe(error)
   if (!problema) return []
   return [...(problema.code ? [problema.code] : []), ...Object.keys(problema.errors ?? {})]
+}
+
+/** Mapa código → primer mensaje legible para respuestas `ProblemDetails` / `ValidationProblemDetails`. */
+export function mensajesPorCodigo(error: unknown): Record<string, string> {
+  const problema = problemaDe(error)
+  if (!problema) return {}
+  const resultado: Record<string, string> = {}
+  if (problema.code) resultado[problema.code] = mensajeDeError(error)
+  if (problema.errors) {
+    for (const [codigo, mensajes] of Object.entries(problema.errors)) {
+      if (mensajes[0]) resultado[codigo] = mensajes[0]
+    }
+  }
+  return resultado
 }
