@@ -30,7 +30,7 @@ export function EstadoFilter({ value, onChange, conteos, variant = 'chips', clas
       className={cn(
         esLista
           ? 'w-full'
-          : '-mx-4 w-auto max-w-none justify-start overflow-x-auto px-4 pt-3.5 pb-1.5 [scrollbar-width:none]',
+          : 'w-full flex-wrap justify-start pt-3 pb-1',
         className,
       )}
     >
@@ -39,9 +39,11 @@ export function EstadoFilter({ value, onChange, conteos, variant = 'chips', clas
           key={op}
           value={op}
           className={cn(
-            'h-11 gap-2 border-[1.5px] bg-card px-3.5 font-semibold',
+            'border-[1.5px] bg-card font-semibold',
             'data-[state=on]:border-primary data-[state=on]:bg-card data-[state=on]:shadow-[inset_0_0_0_1px_var(--primary)]',
-            esLista ? 'w-full justify-start rounded-xl' : 'rounded-full',
+            esLista
+              ? 'h-11 w-full justify-start gap-2 rounded-xl px-3.5'
+              : 'h-9 gap-1.5 rounded-full px-3 text-sm',
           )}
         >
           {op !== 'todos' && <EstadoDot estado={op} />}

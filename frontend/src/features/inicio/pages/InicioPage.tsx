@@ -146,17 +146,17 @@ export function InicioPage() {
             actualizando && 'opacity-70',
           )}
         >
-          <Card className="gap-2 py-3">
-            <CardContent className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between gap-2">
+          <Card className="h-full gap-2 py-3">
+            <CardContent className="flex flex-1 flex-col justify-between gap-1.5">
+              <div className="flex min-h-10 items-start justify-between gap-2 @[1100px]/main:min-h-7 @[1100px]/main:items-center">
                 <span className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
                   Camas ocupadas
                 </span>
-                <span className="grid size-7 place-items-center rounded-lg bg-primary/10 text-primary">
+                <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                   <ActivityIcon className="size-3.5" />
                 </span>
               </div>
-              <div className="flex items-baseline justify-between gap-2">
+              <div className="flex h-7 items-center justify-between gap-2">
                 <span className="text-2xl leading-none font-extrabold tracking-tight text-foreground tabular-nums">
                   {camasOcupadas}{' '}
                   <span className="text-sm font-semibold text-muted-foreground">
@@ -175,36 +175,38 @@ export function InicioPage() {
                   {porcentajeOcupacion}%
                 </Badge>
               </div>
-              <div
-                role="progressbar"
-                aria-label="Porcentaje de ocupación general"
-                aria-valuenow={porcentajeOcupacion}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                className="h-1.5 w-full overflow-clip rounded-full bg-muted"
-              >
+              <div className="flex h-5 items-center">
                 <div
-                  className={cn(
-                    'h-full rounded-full transition-all',
-                    porcentajeOcupacion >= 85 ? 'bg-brand' : 'bg-primary',
-                  )}
-                  style={{ width: `${porcentajeOcupacion}%` }}
-                />
+                  role="progressbar"
+                  aria-label="Porcentaje de ocupación general"
+                  aria-valuenow={porcentajeOcupacion}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  className="h-1.5 w-full overflow-clip rounded-full bg-muted"
+                >
+                  <div
+                    className={cn(
+                      'h-full rounded-full transition-all',
+                      porcentajeOcupacion >= 85 ? 'bg-brand' : 'bg-primary',
+                    )}
+                    style={{ width: `${porcentajeOcupacion}%` }}
+                  />
+                </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="gap-2 py-3">
-            <CardContent className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between gap-2">
+          <Card className="h-full gap-2 py-3">
+            <CardContent className="flex flex-1 flex-col justify-between gap-1.5">
+              <div className="flex min-h-10 items-start justify-between gap-2 @[1100px]/main:min-h-7 @[1100px]/main:items-center">
                 <span className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
                   Camas disponibles
                 </span>
-                <span className="grid size-7 place-items-center rounded-lg bg-estado-disponible text-estado-disponible-ink">
+                <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-estado-disponible text-estado-disponible-ink">
                   <CheckCircle2Icon className="size-3.5" />
                 </span>
               </div>
-              <span className="text-2xl leading-none font-extrabold tracking-tight text-foreground tabular-nums">
+              <span className="flex h-7 items-center text-2xl leading-none font-extrabold tracking-tight text-foreground tabular-nums">
                 {camasDisponibles}
               </span>
               <p className="text-sm text-muted-foreground">
@@ -214,17 +216,17 @@ export function InicioPage() {
             </CardContent>
           </Card>
 
-          <Card className="gap-2 py-3">
-            <CardContent className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between gap-2">
+          <Card className="h-full gap-2 py-3">
+            <CardContent className="flex flex-1 flex-col justify-between gap-1.5">
+              <div className="flex min-h-10 items-start justify-between gap-2 @[1100px]/main:min-h-7 @[1100px]/main:items-center">
                 <span className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
                   Camas en aislamiento
                 </span>
-                <span className="grid size-7 place-items-center rounded-lg bg-estado-aislamiento text-estado-aislamiento-ink">
+                <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-estado-aislamiento text-estado-aislamiento-ink">
                   <ShieldAlertIcon className="size-3.5" />
                 </span>
               </div>
-              <span className="text-2xl leading-none font-extrabold tracking-tight text-foreground tabular-nums">
+              <span className="flex h-7 items-center text-2xl leading-none font-extrabold tracking-tight text-foreground tabular-nums">
                 {camasAislamiento}
               </span>
               <p className="text-sm text-muted-foreground">
@@ -234,17 +236,17 @@ export function InicioPage() {
             </CardContent>
           </Card>
 
-          <Card className="gap-2 py-3">
-            <CardContent className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between gap-2">
+          <Card className="h-full gap-2 py-3">
+            <CardContent className="flex flex-1 flex-col justify-between gap-1.5">
+              <div className="flex min-h-10 items-start justify-between gap-2 @[1100px]/main:min-h-7 @[1100px]/main:items-center">
                 <span className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
                   Pacientes registrados
                 </span>
-                <span className="grid size-7 place-items-center rounded-lg bg-primary/10 text-primary">
+                <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                   <UsersIcon className="size-3.5" />
                 </span>
               </div>
-              <span className="text-2xl leading-none font-extrabold tracking-tight text-foreground tabular-nums">
+              <span className="flex h-7 items-center text-2xl leading-none font-extrabold tracking-tight text-foreground tabular-nums">
                 {totalPacientes}
               </span>
               <p className="text-sm text-muted-foreground">
@@ -393,9 +395,9 @@ export function InicioPage() {
               </CardTitle>
               <Link
                 to="/pacientes"
-                className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-primary hover:underline"
               >
-                <span>Ver pacientes registrados</span>
+                <span>Ver todos</span>
                 <ArrowRightIcon className="size-3.5" />
               </Link>
             </CardHeader>
@@ -473,7 +475,7 @@ function SectorResumenCard({ resumen, titulo }: { resumen: ResumenSector; titulo
         <div className="min-w-0">
           <h3 className="truncate text-sm font-bold text-foreground">{titulo}</h3>
           <p className="text-sm text-muted-foreground tabular-nums">
-            {resumen.ocupadas} de {resumen.habilitadas} camas habilitadas ocupadas
+            {resumen.ocupadas} de {resumen.habilitadas} habilitadas ocupadas
           </p>
         </div>
         <span className="text-sm font-extrabold text-primary tabular-nums">
@@ -498,22 +500,22 @@ function SectorResumenCard({ resumen, titulo }: { resumen: ResumenSector; titulo
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-x-3 gap-y-1 text-sm @[220px]:grid-cols-2">
-        <span className="flex items-center gap-1.5 text-muted-foreground">
-          <span className="size-2 rounded-full bg-estado-ocupada ring-1 ring-black/15" />
+      <div className="grid grid-cols-1 gap-x-3 gap-y-1 text-sm @[260px]:grid-cols-[minmax(0,1fr)_auto]">
+        <span className="flex items-center gap-1.5 whitespace-nowrap text-muted-foreground">
+          <span className="size-2 shrink-0 rounded-full bg-estado-ocupada ring-1 ring-black/15" />
           Ocupadas: <strong className="text-foreground tabular-nums">{resumen.ocupadas}</strong>
         </span>
-        <span className="flex items-center gap-1.5 text-muted-foreground">
-          <span className="size-2 rounded-full bg-estado-disponible ring-1 ring-black/15" />
+        <span className="flex items-center gap-1.5 whitespace-nowrap text-muted-foreground">
+          <span className="size-2 shrink-0 rounded-full bg-estado-disponible ring-1 ring-black/15" />
           Libres: <strong className="text-foreground tabular-nums">{resumen.disponibles}</strong>
         </span>
-        <span className="flex items-center gap-1.5 text-muted-foreground">
-          <span className="size-2 rounded-full bg-estado-aislamiento ring-1 ring-black/15" />
+        <span className="flex items-center gap-1.5 whitespace-nowrap text-muted-foreground">
+          <span className="size-2 shrink-0 rounded-full bg-estado-aislamiento ring-1 ring-black/15" />
           Aislamiento:{' '}
           <strong className="text-foreground tabular-nums">{resumen.aislamiento}</strong>
         </span>
-        <span className="flex items-center gap-1.5 text-muted-foreground">
-          <span className="size-2 rounded-full bg-estado-deshabilitada ring-1 ring-black/15" />
+        <span className="flex items-center gap-1.5 whitespace-nowrap text-muted-foreground">
+          <span className="size-2 shrink-0 rounded-full bg-estado-deshabilitada ring-1 ring-black/15" />
           Deshabilitadas:{' '}
           <strong className="text-foreground tabular-nums">{resumen.deshabilitadas}</strong>
         </span>
