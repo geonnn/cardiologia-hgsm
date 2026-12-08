@@ -34,6 +34,7 @@ export function usePacienteDetalle(id: string | undefined) {
   const pacienteQuery = useApiQuery<PacienteDetalle>(obtenerPacienteRequest(id ?? ''), {
     deps: [pacienteVersion],
     enabled: habilitado,
+    resetOnKeyChange: true,
   })
 
   const estudiosResumenQuery = useApiQuery<PaginatedList<Estudio>>(
@@ -41,6 +42,7 @@ export function usePacienteDetalle(id: string | undefined) {
     {
       deps: [pacienteVersion, estudiosTotalVersion],
       enabled: habilitado,
+      resetOnKeyChange: true,
     },
   )
 
@@ -49,6 +51,7 @@ export function usePacienteDetalle(id: string | undefined) {
     {
       deps: [pacienteVersion],
       enabled: habilitado,
+      resetOnKeyChange: true,
     },
   )
 
@@ -57,6 +60,7 @@ export function usePacienteDetalle(id: string | undefined) {
     {
       deps: [pacienteVersion],
       enabled: habilitado,
+      resetOnKeyChange: true,
     },
   )
 
