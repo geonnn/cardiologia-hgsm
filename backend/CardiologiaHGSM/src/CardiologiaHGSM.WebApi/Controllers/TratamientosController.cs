@@ -5,12 +5,15 @@ using CardiologiaHGSM.Application.Internaciones.Commands.EliminarTratamiento;
 using CardiologiaHGSM.Application.Internaciones.Commands.ModificarTratamiento;
 using CardiologiaHGSM.Application.Internaciones.Dtos;
 using CardiologiaHGSM.Application.Internaciones.Queries.ListarTratamientosPorInternacion;
+using CardiologiaHGSM.Domain.Usuarios;
 using CardiologiaHGSM.WebApi.Contracts.Tratamientos;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CardiologiaHGSM.WebApi.Controllers;
 
 [Route("api/internaciones/{internacionId:guid}/tratamientos")]
+[Authorize(Roles = Rol.Usuario)]
 public class TratamientosController : ApiControllerBase
 {
     // HU-26 / RF-41, 41.1, 41.2: listar, ordenar y filtrar tratamientos de una internación.

@@ -7,5 +7,5 @@ namespace CardiologiaHGSM.WebApi.Contracts.Camas;
 // en vez de tomar el valor por defecto del enum (UCO).
 public sealed record CrearCamaRequest(
     int NumeroCama,
-    [Required] Manejo? Sector
+    [Required, EnumDataType(typeof(Manejo))] Manejo? Sector
 );

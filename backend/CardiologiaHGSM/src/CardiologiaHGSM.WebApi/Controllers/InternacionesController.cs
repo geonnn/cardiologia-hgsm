@@ -4,12 +4,15 @@ using CardiologiaHGSM.Application.Internaciones.Commands.ModificarInternacion;
 using CardiologiaHGSM.Application.Internaciones.Commands.RegistrarAlta;
 using CardiologiaHGSM.Application.Internaciones.Dtos;
 using CardiologiaHGSM.Application.Internaciones.Queries.ObtenerInternacionPorId;
+using CardiologiaHGSM.Domain.Usuarios;
 using CardiologiaHGSM.WebApi.Contracts.Internaciones;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CardiologiaHGSM.WebApi.Controllers;
 
 [Route("api/internaciones")]
+[Authorize(Roles = Rol.Usuario)]
 public class InternacionesController : ApiControllerBase
 {
     // HU-19 / RF-47: crear internación de un paciente.

@@ -1,12 +1,15 @@
 using CardiologiaHGSM.Application.Catalogos.Dtos;
 using CardiologiaHGSM.Application.Catalogos.Services;
 using CardiologiaHGSM.Domain.Catalogos;
+using CardiologiaHGSM.Domain.Usuarios;
 using CardiologiaHGSM.WebApi.Contracts.Catalogos;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CardiologiaHGSM.WebApi.Controllers.Catalogos;
 
 [Route("api/motivos-internacion")]
+[Authorize(Roles = Rol.Usuario)]
 public class MotivosInternacionController(
     CatalogoService<MotivoInternacion, int> service) : ApiControllerBase
 {

@@ -17,12 +17,15 @@ using CardiologiaHGSM.Application.Pacientes.Queries.ListarPacientes;
 using CardiologiaHGSM.Application.Pacientes.Queries.ObtenerPacientePorDni;
 using CardiologiaHGSM.Application.Pacientes.Queries.ObtenerPacientePorId;
 using CardiologiaHGSM.Domain.Internaciones;
+using CardiologiaHGSM.Domain.Usuarios;
 using CardiologiaHGSM.WebApi.Contracts.Pacientes;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CardiologiaHGSM.WebApi.Controllers;
 
 [Route("api/pacientes")]
+[Authorize(Roles = Rol.Usuario)]
 public class PacientesController : ApiControllerBase
 {
     [HttpGet]

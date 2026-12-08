@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using CardiologiaHGSM.Application.Common.Interfaces;
 using CardiologiaHGSM.Application.Common.Models;
 using CardiologiaHGSM.Application.Internaciones.Commands.AgregarPendiente;
@@ -7,12 +8,15 @@ using CardiologiaHGSM.Application.Internaciones.Dtos;
 using CardiologiaHGSM.Application.Internaciones.Queries.ListarPendientesActivos;
 using CardiologiaHGSM.Application.Internaciones.Queries.ListarPendientesPorInternacion;
 using CardiologiaHGSM.Domain.Enums;
+using CardiologiaHGSM.Domain.Usuarios;
 using CardiologiaHGSM.WebApi.Contracts.Pendientes;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CardiologiaHGSM.WebApi.Controllers;
 
 [Route("api/internaciones/{internacionId:guid}/pendientes")]
+[Authorize(Roles = Rol.Usuario)]
 public class PendientesController : ApiControllerBase
 {
     // Listado global de pendientes de internaciones activas (tablero de inicio).
@@ -24,7 +28,7 @@ public class PendientesController : ApiControllerBase
         CancellationToken ct,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
-        [FromQuery] Manejo? sector = null,
+        [FromQuery, EnumDataType(typeof(Manejo))] Manejo? sector = null,
         [FromQuery] bool? realizado = null,
         [FromQuery] DateOnly? fechaDesde = null,
         [FromQuery] DateOnly? fechaHasta = null,

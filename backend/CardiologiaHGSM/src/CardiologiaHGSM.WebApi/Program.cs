@@ -16,16 +16,15 @@ var builder = WebApplication.CreateBuilder(CliCommands.StripFromArgs(args));
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
         options.JsonSerializerOptions.Converters.Add(
-            new JsonStringEnumConverter()
+            new JsonStringEnumConverter(allowIntegerValues: false)
         ));
 
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
-    
     options.SerializerOptions.Converters.Add(
-        new JsonStringEnumConverter());
-        
-    options.SerializerOptions.NumberHandling = 
+        new JsonStringEnumConverter(allowIntegerValues: false));
+
+    options.SerializerOptions.NumberHandling =
         JsonNumberHandling.Strict;
 });
 
@@ -36,6 +35,7 @@ builder.Services.AddCorsConfigurable(builder.Configuration);
 builder.Services.AddApiHealthChecks();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ConcurrencyExceptionHandler>();
+builder.Services.AddExceptionHandler<UniqueConstraintExceptionHandler>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

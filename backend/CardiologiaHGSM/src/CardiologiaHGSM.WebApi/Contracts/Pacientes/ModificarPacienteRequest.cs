@@ -10,7 +10,7 @@ public sealed record ModificarPacienteRequest(
     [Required] string Apellido,
     [Required] string Dni,
     [Required] DateOnly? FechaNacimiento,
-    [Required] Sexo? Sexo,
+    [Required, EnumDataType(typeof(Sexo))] Sexo? Sexo,
     string? Antecedentes = null,
     Guid? MedicoDeCabeceraId = null
 );
