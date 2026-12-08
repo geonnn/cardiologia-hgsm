@@ -47,13 +47,15 @@ export function UsuariosTabla({
         <table className="w-full min-w-[640px] table-fixed border-collapse text-left text-sm">
           <thead>
             <tr className="border-b bg-muted/70 text-sm font-semibold tracking-wide text-primary uppercase">
-              <th className="truncate py-3 pr-2.5 pl-3 whitespace-nowrap">Apellido y Nombre</th>
+              <th className="w-[190px] truncate py-3 pr-2.5 pl-3 whitespace-nowrap @[760px]:w-[230px] @[960px]:w-[260px]">
+                Apellido y Nombre
+              </th>
               <th className="truncate px-2.5 py-3 whitespace-nowrap">Correo</th>
-              <th className="w-[128px] px-2.5 py-3 whitespace-nowrap">Rol</th>
+              <th className="w-[124px] px-2.5 py-3 whitespace-nowrap">Rol</th>
               <th className="hidden w-[108px] px-2 py-3 whitespace-nowrap @[760px]:table-cell">
                 F. de carga
               </th>
-              <th className="w-[222px] py-3 pr-3 pl-2 text-right whitespace-nowrap">Acciones</th>
+              <th className="w-[210px] py-3 pr-3 pl-2 text-right whitespace-nowrap">Acciones</th>
             </tr>
           </thead>
           <tbody className="divide-y">
