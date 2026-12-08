@@ -72,7 +72,7 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
     ejecutar: ejecutarSalida,
   } = useBloqueoAccion(confirmarSalidaAbierto)
 
-  // RF-04: al borrarse la sesión, RequireAuth redirige al login
+  // RF-04: cerrarSesion marca salida explícita para que RequireAuth redirija a /login sin conservar state.desde
   const confirmarSalida = () =>
     ejecutarSalida(async () => {
       try {

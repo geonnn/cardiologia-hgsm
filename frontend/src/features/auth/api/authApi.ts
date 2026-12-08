@@ -53,7 +53,7 @@ export async function cerrarSesion(): Promise<void> {
   try {
     await api.post('/auth/logout')
   } finally {
-    cerrarSesionLocal()
+    cerrarSesionLocal(true)
   }
 }
 

@@ -71,9 +71,17 @@ function leer(): Sesion | null {
 
 // Se cachea para que useSyncExternalStore reciba siempre el mismo objeto mientras no cambie
 let actual: Sesion | null = leer()
+// Distingue un cierre de sesión voluntario (no conservar `state.desde`) de un vencimiento o acceso directo
+let salidaExplicita = false
 
 function notificar() {
   for (const suscriptor of suscriptores) suscriptor()
+}
+
+export const esSalidaExplicita = () => salidaExplicita
+
+export function limpiarSalidaExplicita() {
+  salidaExplicita = false
 }
 
 /** Sesión vigente o null (un token vencido cuenta como sin sesión). Sin efectos: React la usa durante el render. */
@@ -82,6 +90,7 @@ export function obtenerSesion(): Sesion | null {
 }
 
 export function guardarSesion(sesion: Sesion) {
+  salidaExplicita = false
   limpiarTodosLosFiltros()
   actual = sesion
   localStorage.setItem(CLAVE, JSON.stringify(sesion))
@@ -107,7 +116,8 @@ export function actualizarUsuarioSesion(cambios: Partial<UsuarioActual>) {
 }
 
 /** Borra la sesión del navegador (no llama a la API). Las rutas protegidas redirigen al login. */
-export function cerrarSesionLocal() {
+export function cerrarSesionLocal(esSalidaManual = false) {
+  salidaExplicita = esSalidaManual
   limpiarTodosLosFiltros()
   if (actual === null && localStorage.getItem(CLAVE) === null) return
   actual = null
