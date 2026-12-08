@@ -84,6 +84,10 @@ public class CrearInternacionHandler(
 
         var internacion = internacionResult.Value;
 
+        if (await internacionRepository.ExisteFechaParaPacienteAsync(
+                command.PacienteId, internacion.FechaInternacion, ct: ct))
+            return InternacionErrors.FechaInternacionDuplicada;
+
         Tratamiento? tratamientoInicial = null;
         if (!string.IsNullOrWhiteSpace(command.TratamientoActual))
         {

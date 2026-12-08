@@ -57,6 +57,10 @@ public class ModificarInternacionHandler(
         if (modificarResult.IsError)
             return modificarResult.Errors;
 
+        if (await internacionRepository.ExisteFechaParaPacienteAsync(
+                internacion.PacienteId, internacion.FechaInternacion, excluirInternacionId: internacion.Id, ct))
+            return InternacionErrors.FechaInternacionDuplicada;
+
         var motivosResult = internacion.ReemplazarMotivosInternacion(motivos);
         if (motivosResult.IsError)
             return motivosResult.Errors;
@@ -90,6 +94,9 @@ public class ModificarInternacionHandler(
             }
             else if (camaDestino.EstadoCama.Tipo == EstadoCamaTipo.Ocupada)
             {
+                if (command.CamaAislamientoId is not null)
+                    return InternacionErrors.CamaAislamientoEnSwapNoPermitida;
+
                 var internacionDestino = await internacionRepository.ObtenerActivaPorCamaAsync(camaDestino.Id, ct);
                 if (internacionDestino is null)
                     return InternacionErrors.CamaOcupadaSinInternacionActiva;
@@ -149,10 +156,11 @@ public class ModificarInternacionHandler(
 
         if (camaAislamientoNuevaId != camaAislamientoActualId)
         {
+            // internacion.Modificar ya aplicó el texto de aislamiento elegido por el usuario (o null si lo borró).
             var liberarAnteriorResult = await LiberarCamaAislamientoAsync(
                 internacion,
                 ct,
-                limpiarTextoAislamiento: camaAislamientoNueva is null);
+                limpiarTextoAislamiento: false);
             if (liberarAnteriorResult.IsError)
                 return liberarAnteriorResult.Errors;
 

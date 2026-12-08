@@ -8,6 +8,11 @@ public interface IInternacionRepository : IRepositoryBase<Internacion, Guid>
 {
     Task<bool> ExisteAsync(Guid id, CancellationToken ct = default);
     Task<bool> ExisteActivaParaPacienteAsync(Guid pacienteId, CancellationToken ct = default);
+    Task<bool> ExisteFechaParaPacienteAsync(
+        Guid pacienteId,
+        DateTimeOffset fechaInternacion,
+        Guid? excluirInternacionId = null,
+        CancellationToken ct = default);
     Task<IReadOnlyDictionary<Guid, Guid>> ObtenerActivasPorPacientesAsync(
         IReadOnlyCollection<Guid> pacienteIds,
         CancellationToken ct = default);

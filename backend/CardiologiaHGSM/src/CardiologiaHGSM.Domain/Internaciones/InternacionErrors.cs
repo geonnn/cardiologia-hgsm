@@ -10,6 +10,14 @@ public static class InternacionErrors
         code: "Internacion.PacienteYaInternado",
         description: "El paciente ya tiene una internación activa.");
 
+    public static readonly Error FechaInternacionDuplicada = Error.Conflict(
+        code: "Internacion.FechaInternacionDuplicada",
+        description: "El paciente ya registra otra internación con esa misma fecha y hora de ingreso.");
+
+    public static readonly Error CamaAislamientoEnSwapNoPermitida = Error.Validation(
+        code: "Internacion.CamaAislamientoEnSwapNoPermitida",
+        description: "Al intercambiar camas con otro paciente se liberan las camas de aislamiento; asigná una nueva luego del intercambio.");
+
     public static readonly Error MotivoNoEncontrado = Error.NotFound(
         code: "Internacion.MotivoNoEncontrado",
         description: "Uno o más motivos de internación indicados no existen.");
