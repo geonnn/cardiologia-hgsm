@@ -202,7 +202,13 @@ export function CamasPage() {
               <EstadoFilter variant="list" value={filtro} onChange={setFiltro} conteos={conteos} />
             </SidebarSection>
             <SidebarSection>
-              <OcupacionResumen sector={sector} ocupadas={conteos.ocupada} total={conteos.todos} />
+              <OcupacionResumen
+                sector={sector}
+                ocupadas={conteos.ocupada}
+                habilitadas={conteos.todos - conteos.deshabilitada}
+                deshabilitadas={conteos.deshabilitada}
+                total={conteos.todos}
+              />
             </SidebarSection>
           </>
         }

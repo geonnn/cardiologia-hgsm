@@ -84,11 +84,8 @@ public class InternacionRepository(CardiologiaDbContext context)
             query = query.Where(i => i.FechaInternacion >= desdeUtc);
         }
 
-        if (fechaHasta is { } hasta)
-        {
-            var hastaUtcExclusivo = hasta.AddDays(1).InicioDelDiaUtc();
+        if (fechaHasta is { } hasta && hasta.FinExclusivoDelDiaUtc() is { } hastaUtcExclusivo)
             query = query.Where(i => i.FechaInternacion < hastaUtcExclusivo);
-        }
 
         query = ascendente
             ? query.OrderBy(i => i.FechaInternacion).ThenBy(i => i.Id)

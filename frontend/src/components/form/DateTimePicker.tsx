@@ -93,10 +93,13 @@ export function DateTimePicker({
   const [abierto, setAbierto] = useState(false)
   const [texto, setTexto] = useState(() => formatearFechaHoraTexto(value))
   const [ultimoValorProp, setUltimoValorProp] = useState(value)
+  const [textoInvalido, setTextoInvalido] = useState(false)
+  const [ahora, setAhora] = useState(ahoraInputLocal)
 
   if (value !== ultimoValorProp) {
     setUltimoValorProp(value)
     setTexto(formatearFechaHoraTexto(value))
+    setTextoInvalido(false)
   }
 
   const { fecha: fechaIso, hora: horaStr } = separarFechaHoraLocal(value)
@@ -106,6 +109,12 @@ export function DateTimePicker({
 
   const minFechaStr = min ? min.slice(0, 10) : undefined
   const maxFechaStr = max ? max.slice(0, 10) : undefined
+  const minComparable = min ? (min.length === 10 ? `${min}T00:00` : min) : undefined
+  const maxComparable = max ? (max.length === 10 ? `${max}T23:59` : max) : undefined
+  const ahoraDeshabilitado = Boolean(
+    (minComparable && ahora < minComparable) || (maxComparable && ahora > maxComparable),
+  )
+
   const minDate = minFechaStr ? isoADateLocal(minFechaStr) : undefined
   const maxDate = maxFechaStr ? isoADateLocal(maxFechaStr) : undefined
   const [mesVisible, setMesVisible] = useState<Date>(() => fechaSeleccionada ?? new Date())
@@ -138,19 +147,30 @@ export function DateTimePicker({
   const handleOpenChange = (proximoAbierto: boolean) => {
     if (disabled) return
     if (proximoAbierto) {
+      setAhora(ahoraInputLocal())
       setMesVisible(calcularMesInicial())
     }
     setAbierto(proximoAbierto)
   }
 
   const emitir = (nuevoValor: string) => {
+    setTextoInvalido(false)
     setTexto(formatearFechaHoraTexto(nuevoValor))
     if (nuevoValor !== value) onChange(nuevoValor)
+  }
+
+  const invalidarValorActual = () => {
+    setTextoInvalido(true)
+    if (value !== '') {
+      setUltimoValorProp('')
+      onChange('')
+    }
   }
 
   const handleTextoChange = (bruto: string) => {
     const formateado = aplicarSeparadoresFechaHora(bruto, texto)
     setTexto(formateado)
+    if (textoInvalido) setTextoInvalido(false)
 
     if (!formateado.trim()) {
       if (value !== '') onChange('')
@@ -163,6 +183,8 @@ export function DateTimePicker({
         const local = isoADateLocal(parsed.slice(0, 10))
         if (local) setMesVisible(local)
         emitir(parsed)
+      } else {
+        invalidarValorActual()
       }
     }
   }
@@ -170,6 +192,7 @@ export function DateTimePicker({
   const handleBlur = () => {
     const limpio = texto.trim()
     if (!limpio) {
+      setTextoInvalido(false)
       if (value !== '') onChange('')
       setTexto('')
       return
@@ -178,7 +201,7 @@ export function DateTimePicker({
     if (parsed) {
       emitir(parsed)
     } else {
-      setTexto(formatearFechaHoraTexto(value))
+      invalidarValorActual()
     }
   }
 
@@ -186,6 +209,18 @@ export function DateTimePicker({
     if ((e.key === 'ArrowDown' && !abierto) || (e.altKey && e.key === 'ArrowDown')) {
       e.preventDefault()
       handleOpenChange(true)
+      return
+    }
+    if (e.key === 'Enter') {
+      const limpio = texto.trim()
+      if (!limpio) return
+      const parsed = parsearFechaHoraTexto(limpio)
+      if (!parsed) {
+        e.preventDefault()
+        invalidarValorActual()
+      } else if (parsed !== value) {
+        emitir(parsed)
+      }
     }
   }
 
@@ -205,132 +240,145 @@ export function DateTimePicker({
   }
 
   const handleAhora = () => {
-    const ahora = ahoraInputLocal()
-    const fechaHoy = isoADateLocal(ahora.slice(0, 10))
+    const ahoraActual = ahoraInputLocal()
+    setAhora(ahoraActual)
+    if ((minComparable && ahoraActual < minComparable) || (maxComparable && ahoraActual > maxComparable)) {
+      return
+    }
+    const fechaHoy = isoADateLocal(ahoraActual.slice(0, 10))
     if (fechaHoy) setMesVisible(fechaHoy)
-    emitir(ahora)
+    emitir(ahoraActual)
     setAbierto(false)
   }
 
   const handleLimpiar = () => {
+    setTextoInvalido(false)
     setTexto('')
     onChange('')
     setAbierto(false)
   }
 
   return (
-    <Popover open={abierto} onOpenChange={handleOpenChange}>
-      <PopoverAnchor asChild>
-        <InputGroup className={cn('h-10 bg-card', className)}>
-          <InputGroupInput
-            ref={ref}
-            id={id}
-            name={name}
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder={placeholder}
-            disabled={disabled}
-            required={required}
-            value={texto}
-            onChange={(e) => handleTextoChange(e.target.value)}
-            onBlur={handleBlur}
-            onKeyDown={handleKeyDown}
-            aria-label={ariaLabel}
-            aria-invalid={ariaInvalid}
-            aria-describedby={ariaDescribedBy}
-            className="min-w-0 pr-0 tabular-nums"
+    <>
+      <Popover open={abierto} onOpenChange={handleOpenChange}>
+        <PopoverAnchor asChild>
+          <InputGroup className={cn('h-10 bg-card', className)}>
+            <InputGroupInput
+              ref={ref}
+              id={id}
+              name={name}
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder={placeholder}
+              disabled={disabled}
+              required={required}
+              value={texto}
+              onChange={(e) => handleTextoChange(e.target.value)}
+              onBlur={handleBlur}
+              onKeyDown={handleKeyDown}
+              aria-label={ariaLabel}
+              aria-invalid={ariaInvalid || textoInvalido ? true : undefined}
+              aria-describedby={ariaDescribedBy}
+              className="min-w-0 pr-0 tabular-nums"
+            />
+            <InputGroupAddon align="inline-end" className="pr-1.5">
+              <PopoverTrigger asChild>
+                <InputGroupButton
+                  size="icon-xs"
+                  disabled={disabled}
+                  aria-label="Abrir calendario y selector de hora"
+                  aria-expanded={abierto}
+                  className="text-muted-foreground hover:text-primary"
+                >
+                  <CalendarIcon className="size-4" />
+                </InputGroupButton>
+              </PopoverTrigger>
+            </InputGroupAddon>
+          </InputGroup>
+        </PopoverAnchor>
+
+        <PopoverContent align={align} className="w-auto p-0">
+          <Calendar
+            mode="single"
+            captionLayout="dropdown"
+            selected={fechaSeleccionada}
+            month={mesVisible}
+            onMonthChange={setMesVisible}
+            startMonth={startMonth}
+            endMonth={endMonth}
+            disabled={disabledMatchers.length > 0 ? disabledMatchers : undefined}
+            onSelect={handleSeleccionDia}
           />
-          <InputGroupAddon align="inline-end" className="pr-1.5">
-            <PopoverTrigger asChild>
-              <InputGroupButton
-                size="icon-xs"
-                disabled={disabled}
-                aria-label="Abrir calendario y selector de hora"
-                aria-expanded={abierto}
-                className="text-muted-foreground hover:text-primary"
-              >
-                <CalendarIcon className="size-4" />
-              </InputGroupButton>
-            </PopoverTrigger>
-          </InputGroupAddon>
-        </InputGroup>
-      </PopoverAnchor>
 
-      <PopoverContent align={align} className="w-auto p-0">
-        <Calendar
-          mode="single"
-          captionLayout="dropdown"
-          selected={fechaSeleccionada}
-          month={mesVisible}
-          onMonthChange={setMesVisible}
-          startMonth={startMonth}
-          endMonth={endMonth}
-          disabled={disabledMatchers.length > 0 ? disabledMatchers : undefined}
-          onSelect={handleSeleccionDia}
-        />
-
-        {/* Selector de hora propio (sin input type="time" nativo ni Select anidado en Dialog) */}
-        <div className="flex items-center justify-between gap-3 border-t bg-muted/25 px-3 py-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
-            <ClockIcon className="size-3.5" />
-            Hora
-          </span>
-          <div className="flex items-center gap-1">
-            <ControlNumericoTiempo
-              label="Hora"
-              valor={horasNum}
-              maximo={23}
-              onChange={(h) => actualizarHora(h, minutosNum)}
-            />
-            <span aria-hidden="true" className="font-bold text-muted-foreground">
-              :
+          {/* Selector de hora propio (sin input type="time" nativo ni Select anidado en Dialog) */}
+          <div className="flex items-center justify-between gap-3 border-t bg-muted/25 px-3 py-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+              <ClockIcon className="size-3.5" />
+              Hora
             </span>
-            <ControlNumericoTiempo
-              label="Minutos"
-              valor={minutosNum}
-              maximo={59}
-              onChange={(m) => actualizarHora(horasNum, m)}
-            />
+            <div className="flex items-center gap-1">
+              <ControlNumericoTiempo
+                label="Hora"
+                valor={horasNum}
+                maximo={23}
+                onChange={(h) => actualizarHora(h, minutosNum)}
+              />
+              <span aria-hidden="true" className="font-bold text-muted-foreground">
+                :
+              </span>
+              <ControlNumericoTiempo
+                label="Minutos"
+                valor={minutosNum}
+                maximo={59}
+                onChange={(m) => actualizarHora(horasNum, m)}
+              />
+            </div>
           </div>
-        </div>
 
-        <div className="flex items-center justify-between gap-2 border-t px-3 py-2">
-          <div className="flex items-center gap-1">
-            <Button
-              type="button"
-              variant="ghost"
-              size="xs"
-              onClick={handleAhora}
-              className="font-semibold text-primary"
-            >
-              Ahora
-            </Button>
-            {puedeLimpiar && value && (
+          <div className="flex items-center justify-between gap-2 border-t px-3 py-2">
+            <div className="flex items-center gap-1">
               <Button
                 type="button"
                 variant="ghost"
                 size="xs"
-                onClick={handleLimpiar}
-                className="text-muted-foreground hover:text-destructive"
+                disabled={ahoraDeshabilitado}
+                onClick={handleAhora}
+                className="font-semibold text-primary"
               >
-                Limpiar
+                Ahora
               </Button>
-            )}
+              {puedeLimpiar && value && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  onClick={handleLimpiar}
+                  className="text-muted-foreground hover:text-destructive"
+                >
+                  Limpiar
+                </Button>
+              )}
+            </div>
+            <Button
+              type="button"
+              variant="default"
+              size="xs"
+              onClick={() => setAbierto(false)}
+              className="font-semibold"
+            >
+              Listo
+            </Button>
           </div>
-          <Button
-            type="button"
-            variant="default"
-            size="xs"
-            onClick={() => setAbierto(false)}
-            className="font-semibold"
-          >
-            Listo
-          </Button>
-        </div>
-      </PopoverContent>
-    </Popover>
+        </PopoverContent>
+      </Popover>
+      {textoInvalido && (
+        <p role="alert" className="text-sm font-normal text-destructive">
+          Fecha y hora inválida (usá dd/mm/aaaa hh:mm).
+        </p>
+      )}
+    </>
   )
 }
 

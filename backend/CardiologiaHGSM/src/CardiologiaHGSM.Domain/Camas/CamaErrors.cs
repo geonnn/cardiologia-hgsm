@@ -4,7 +4,7 @@ public static class CamaErrors
 {
     public static readonly Error NumeroInvalido = Error.Validation(
         code: "Cama.NumeroInvalido",
-        description: "El número de cama debe ser mayor a 0.");
+        description: $"El número de cama debe estar entre 1 y {Cama.MaxNumeroCama}.");
 
     public static readonly Error NumeroDuplicado = Error.Conflict(
         code: "Cama.NumeroDuplicado",

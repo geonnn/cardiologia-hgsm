@@ -81,10 +81,12 @@ export function DatePicker({
   const [abierto, setAbierto] = useState(false)
   const [texto, setTexto] = useState(() => formatearFechaTexto(value))
   const [ultimoValorProp, setUltimoValorProp] = useState(value)
+  const [textoInvalido, setTextoInvalido] = useState(false)
 
   if (value !== ultimoValorProp) {
     setUltimoValorProp(value)
     setTexto(formatearFechaTexto(value))
+    setTextoInvalido(false)
   }
 
   const fechaSeleccionada = isoADateLocal(value)
@@ -93,7 +95,7 @@ export function DatePicker({
   const [mesVisible, setMesVisible] = useState<Date>(() => fechaSeleccionada ?? new Date())
 
   const puedeLimpiar = clearable ?? !required
-  const [hoy] = useState(hoyIso)
+  const [hoy, setHoy] = useState(hoyIso)
   const hoyDeshabilitado = Boolean((min && hoy < min) || (max && hoy > max))
 
   const anioFin = maxDate
@@ -123,14 +125,25 @@ export function DatePicker({
   const handleOpenChange = (proximoAbierto: boolean) => {
     if (disabled) return
     if (proximoAbierto) {
+      setHoy(hoyIso())
       setMesVisible(calcularMesInicial())
     }
     setAbierto(proximoAbierto)
   }
 
+  const invalidarValorActual = () => {
+    setTextoInvalido(true)
+    if (value !== '') {
+      // Mantiene el texto inválido visible en el input mientras limpia el valor controlado para impedir envíos con la fecha anterior
+      setUltimoValorProp('')
+      onChange('')
+    }
+  }
+
   const handleTextoChange = (bruto: string) => {
     const formateado = aplicarSeparadoresFecha(bruto, texto)
     setTexto(formateado)
+    if (textoInvalido) setTextoInvalido(false)
 
     if (!formateado.trim()) {
       if (value !== '') onChange('')
@@ -145,6 +158,8 @@ export function DatePicker({
         if (local) setMesVisible(local)
         setTexto(formatearFechaTexto(iso))
         if (iso !== value) onChange(iso)
+      } else {
+        invalidarValorActual()
       }
     }
   }
@@ -152,16 +167,18 @@ export function DatePicker({
   const handleBlur = () => {
     const limpio = texto.trim()
     if (!limpio) {
+      setTextoInvalido(false)
       if (value !== '') onChange('')
       setTexto('')
       return
     }
     const iso = parsearFechaTexto(limpio)
     if (iso) {
+      setTextoInvalido(false)
       setTexto(formatearFechaTexto(iso))
       if (iso !== value) onChange(iso)
     } else {
-      setTexto(formatearFechaTexto(value))
+      invalidarValorActual()
     }
   }
 
@@ -169,12 +186,27 @@ export function DatePicker({
     if ((e.key === 'ArrowDown' && !abierto) || (e.altKey && e.key === 'ArrowDown')) {
       e.preventDefault()
       handleOpenChange(true)
+      return
+    }
+    if (e.key === 'Enter') {
+      const limpio = texto.trim()
+      if (!limpio) return
+      const iso = parsearFechaTexto(limpio)
+      if (!iso) {
+        e.preventDefault()
+        invalidarValorActual()
+      } else if (iso !== value) {
+        setTextoInvalido(false)
+        setTexto(formatearFechaTexto(iso))
+        onChange(iso)
+      }
     }
   }
 
   const handleSeleccionDia = (dia: Date | undefined) => {
     if (!dia) return
     const iso = dateLocalAIso(dia)
+    setTextoInvalido(false)
     setTexto(formatearFechaTexto(iso))
     setMesVisible(dia)
     onChange(iso)
@@ -182,96 +214,107 @@ export function DatePicker({
   }
 
   const handleHoy = () => {
-    const fechaHoy = isoADateLocal(hoy)
-    if (!fechaHoy || hoyDeshabilitado) return
-    setTexto(formatearFechaTexto(hoy))
+    const hoyActual = hoyIso()
+    setHoy(hoyActual)
+    const fechaHoy = isoADateLocal(hoyActual)
+    if (!fechaHoy || (min && hoyActual < min) || (max && hoyActual > max)) return
+    setTextoInvalido(false)
+    setTexto(formatearFechaTexto(hoyActual))
     setMesVisible(fechaHoy)
-    onChange(hoy)
+    onChange(hoyActual)
     setAbierto(false)
   }
 
   const handleLimpiar = () => {
+    setTextoInvalido(false)
     setTexto('')
     onChange('')
     setAbierto(false)
   }
 
   return (
-    <Popover open={abierto} onOpenChange={handleOpenChange}>
-      <PopoverAnchor asChild>
-        <InputGroup className={cn('h-10 bg-card', className)}>
-          <InputGroupInput
-            ref={ref}
-            id={id}
-            name={name}
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder={placeholder}
-            disabled={disabled}
-            required={required}
-            value={texto}
-            onChange={(e) => handleTextoChange(e.target.value)}
-            onBlur={handleBlur}
-            onKeyDown={handleKeyDown}
-            aria-label={ariaLabel}
-            aria-invalid={ariaInvalid}
-            aria-describedby={ariaDescribedBy}
-            className="min-w-0 pr-0 tabular-nums"
-          />
-          <InputGroupAddon align="inline-end" className="pr-1.5">
-            <PopoverTrigger asChild>
-              <InputGroupButton
-                size="icon-xs"
-                disabled={disabled}
-                aria-label="Abrir calendario"
-                aria-expanded={abierto}
-                className="text-muted-foreground hover:text-primary"
-              >
-                <CalendarIcon className="size-4" />
-              </InputGroupButton>
-            </PopoverTrigger>
-          </InputGroupAddon>
-        </InputGroup>
-      </PopoverAnchor>
+    <>
+      <Popover open={abierto} onOpenChange={handleOpenChange}>
+        <PopoverAnchor asChild>
+          <InputGroup className={cn('h-10 bg-card', className)}>
+            <InputGroupInput
+              ref={ref}
+              id={id}
+              name={name}
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder={placeholder}
+              disabled={disabled}
+              required={required}
+              value={texto}
+              onChange={(e) => handleTextoChange(e.target.value)}
+              onBlur={handleBlur}
+              onKeyDown={handleKeyDown}
+              aria-label={ariaLabel}
+              aria-invalid={ariaInvalid || textoInvalido ? true : undefined}
+              aria-describedby={ariaDescribedBy}
+              className="min-w-0 pr-0 tabular-nums"
+            />
+            <InputGroupAddon align="inline-end" className="pr-1.5">
+              <PopoverTrigger asChild>
+                <InputGroupButton
+                  size="icon-xs"
+                  disabled={disabled}
+                  aria-label="Abrir calendario"
+                  aria-expanded={abierto}
+                  className="text-muted-foreground hover:text-primary"
+                >
+                  <CalendarIcon className="size-4" />
+                </InputGroupButton>
+              </PopoverTrigger>
+            </InputGroupAddon>
+          </InputGroup>
+        </PopoverAnchor>
 
-      <PopoverContent align={align} className="w-auto p-0">
-        <Calendar
-          mode="single"
-          captionLayout="dropdown"
-          selected={fechaSeleccionada}
-          month={mesVisible}
-          onMonthChange={setMesVisible}
-          startMonth={startMonth}
-          endMonth={endMonth}
-          disabled={disabledMatchers.length > 0 ? disabledMatchers : undefined}
-          onSelect={handleSeleccionDia}
-        />
-        <div className="flex items-center justify-between gap-2 border-t px-3 py-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            disabled={hoyDeshabilitado}
-            onClick={handleHoy}
-            className="font-semibold text-primary"
-          >
-            Hoy
-          </Button>
-          {puedeLimpiar && value && (
+        <PopoverContent align={align} className="w-auto p-0">
+          <Calendar
+            mode="single"
+            captionLayout="dropdown"
+            selected={fechaSeleccionada}
+            month={mesVisible}
+            onMonthChange={setMesVisible}
+            startMonth={startMonth}
+            endMonth={endMonth}
+            disabled={disabledMatchers.length > 0 ? disabledMatchers : undefined}
+            onSelect={handleSeleccionDia}
+          />
+          <div className="flex items-center justify-between gap-2 border-t px-3 py-2">
             <Button
               type="button"
               variant="ghost"
               size="xs"
-              onClick={handleLimpiar}
-              className="text-muted-foreground hover:text-destructive"
+              disabled={hoyDeshabilitado}
+              onClick={handleHoy}
+              className="font-semibold text-primary"
             >
-              Limpiar
+              Hoy
             </Button>
-          )}
-        </div>
-      </PopoverContent>
-    </Popover>
+            {puedeLimpiar && value && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                onClick={handleLimpiar}
+                className="text-muted-foreground hover:text-destructive"
+              >
+                Limpiar
+              </Button>
+            )}
+          </div>
+        </PopoverContent>
+      </Popover>
+      {textoInvalido && (
+        <p role="alert" className="text-sm font-normal text-destructive">
+          Fecha inválida (usá dd/mm/aaaa).
+        </p>
+      )}
+    </>
   )
 }

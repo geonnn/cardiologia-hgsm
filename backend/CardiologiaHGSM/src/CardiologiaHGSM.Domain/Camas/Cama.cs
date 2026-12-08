@@ -5,6 +5,8 @@ namespace CardiologiaHGSM.Domain.Camas;
 
 public class Cama
 {
+    public const int MaxNumeroCama = 99999;
+
     public Guid Id { get; private set; }
     public int NumeroCama { get; private set; }
     public IEstadoCama EstadoCama { get; internal set; } = new DisponibleState();
@@ -53,5 +55,5 @@ public class Cama
         this.EstaEliminada ? CamaErrors.YaEliminada : transicion();
 
     private static Error? ValidarNumeroCama(int numeroCama) =>
-        numeroCama <= 0 ? CamaErrors.NumeroInvalido : null;
+        numeroCama <= 0 || numeroCama > MaxNumeroCama ? CamaErrors.NumeroInvalido : null;
 }

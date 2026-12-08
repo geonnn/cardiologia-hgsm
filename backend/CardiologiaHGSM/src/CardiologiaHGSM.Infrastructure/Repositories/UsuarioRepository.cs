@@ -46,7 +46,7 @@ public class UsuarioRepository(CardiologiaDbContext context) : IUsuarioRepositor
             query = query.Where(u => u.FechaCarga >= desdeUtc);
         }
 
-        if (fechaHasta is { } hasta)
+        if (fechaHasta is { } hasta && hasta < DateOnly.MaxValue)
         {
             var hastaUtc = InicioDelDiaUtc(hasta.AddDays(1));
             query = query.Where(u => u.FechaCarga < hastaUtc);

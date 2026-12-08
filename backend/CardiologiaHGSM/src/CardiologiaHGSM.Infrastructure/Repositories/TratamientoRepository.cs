@@ -46,11 +46,8 @@ public class TratamientoRepository(CardiologiaDbContext context)
             query = query.Where(t => t.Fecha >= desdeUtc);
         }
 
-        if (fechaHasta is { } hasta)
-        {
-            var hastaUtcExclusivo = hasta.AddDays(1).InicioDelDiaUtc();
+        if (fechaHasta is { } hasta && hasta.FinExclusivoDelDiaUtc() is { } hastaUtcExclusivo)
             query = query.Where(t => t.Fecha < hastaUtcExclusivo);
-        }
 
         query = ascendente
             ? query.OrderBy(t => t.Fecha).ThenBy(t => t.Id)
