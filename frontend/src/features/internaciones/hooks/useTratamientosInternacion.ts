@@ -96,6 +96,9 @@ export function useTratamientosInternacion(
   const eliminar = async (tratamientoId: string) => {
     if (!internacionId) return
     await eliminarTratamiento(internacionId, tratamientoId)
+    if ((query.data?.items.length ?? 0) <= 1 && page > 1) {
+      setPage((p) => Math.max(1, p - 1))
+    }
     recargar()
   }
 

@@ -34,7 +34,10 @@ public class ModificarTratamientoHandler(
         if (ultimoId != tratamiento.Id)
             return InternacionErrors.SoloUltimoTratamientoModificable;
 
-        var resultado = tratamiento.Modificar(command.Descripcion, command.Fecha);
+        var resultado = tratamiento.Modificar(
+            command.Descripcion,
+            command.Fecha,
+            fechaIngreso: internacion.FechaInternacion);
         if (resultado.IsError)
             return resultado.Errors;
 

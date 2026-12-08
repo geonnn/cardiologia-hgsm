@@ -145,7 +145,9 @@ function EditarInternacionForm({
   const { ejecutando: enviando, ejecutar: ejecutarGuardado } = useBloqueoAccion()
 
   const camas = camasQuery.data ?? []
-  const camasDisponibles = camas.filter((c) => c.estado === 'Disponible')
+  const camasDisponibles = camas.filter(
+    (c) => c.estado === 'Disponible' && c.id !== internacion.cama.id,
+  )
   const camasOcupadasOtras = camas.filter(
     (c) => c.estado === 'Ocupada' && c.id !== internacion.cama.id,
   )
@@ -172,17 +174,23 @@ function EditarInternacionForm({
   const internacionDestinoId = camaDestinoSwap?.ocupante?.internacionId ?? ''
   const internacionDestinoQuery = useApiQuery<InternacionDetalle>(
     obtenerInternacionRequest(internacionDestinoId),
-    { enabled: Boolean(internacionDestinoId) },
+    { enabled: Boolean(internacionDestinoId), resetOnKeyChange: true },
   )
+  const internacionDestinoData =
+    internacionDestinoQuery.data?.id === internacionDestinoId
+      ? internacionDestinoQuery.data
+      : undefined
+  const cargandoSwapDestino = Boolean(camaDestinoSwap && internacionDestinoQuery.cargando)
+  const errorSwapDestino = camaDestinoSwap ? internacionDestinoQuery.error : null
   const camasAisladasALiberar = camaDestinoSwap
     ? [
         internacion.camaAislamiento && {
           cama: internacion.camaAislamiento,
           paciente: `${internacion.paciente.apellido}, ${internacion.paciente.nombre}`,
         },
-        internacionDestinoQuery.data?.camaAislamiento && {
-          cama: internacionDestinoQuery.data.camaAislamiento,
-          paciente: `${internacionDestinoQuery.data.paciente.apellido}, ${internacionDestinoQuery.data.paciente.nombre}`,
+        internacionDestinoData?.camaAislamiento && {
+          cama: internacionDestinoData.camaAislamiento,
+          paciente: `${internacionDestinoData.paciente.apellido}, ${internacionDestinoData.paciente.nombre}`,
         },
       ].filter((x) => Boolean(x))
     : []
@@ -198,7 +206,7 @@ function EditarInternacionForm({
 
   const enviar = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (enviando) return
+    if (enviando || cargandoSwapDestino || errorSwapDestino) return
     setErrorServidor(null)
 
     const validacion = validarModificarInternacion({
@@ -248,9 +256,12 @@ function EditarInternacionForm({
 
   return (
     <form noValidate onSubmit={enviar} className="@container/dialog grid gap-4" aria-busy={enviando}>
-      {(errorServidor || catalogosError) && (
+      {(errorServidor || errorSwapDestino || catalogosError) && (
         <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {errorServidor ?? `No se pudieron cargar los catálogos: ${catalogosError}`}
+          {errorServidor ??
+            (errorSwapDestino
+              ? `No se pudo verificar la cama de destino para el intercambio: ${errorSwapDestino}`
+              : `No se pudieron cargar los catálogos: ${catalogosError}`)}
         </div>
       )}
 
@@ -501,7 +512,7 @@ function EditarInternacionForm({
             {!camaDestinoSwap && camaAislamientoActual && !camaAislamientoId && (
               <FieldDescription>
                 Al guardar se desbloqueará la cama {camaAislamientoActual.sector} #
-                {camaAislamientoActual.numeroCama} y se limpiará el aislamiento de la internación.
+                {camaAislamientoActual.numeroCama} y pasará a estado Disponible.
               </FieldDescription>
             )}
             {errores.camaAislamientoId && <FieldError>{errores.camaAislamientoId}</FieldError>}
@@ -547,8 +558,18 @@ function EditarInternacionForm({
             Cancelar
           </Button>
         </DialogClose>
-        <Button type="submit" variant="brand" size="lg" className="h-10 px-4" disabled={enviando}>
-          {enviando ? 'Guardando…' : 'Guardar cambios'}
+        <Button
+          type="submit"
+          variant="brand"
+          size="lg"
+          className="h-10 px-4"
+          disabled={enviando || cargandoSwapDestino || Boolean(errorSwapDestino)}
+        >
+          {enviando
+            ? 'Guardando…'
+            : cargandoSwapDestino
+              ? 'Verificando intercambio…'
+              : 'Guardar cambios'}
         </Button>
       </DialogFooter>
 

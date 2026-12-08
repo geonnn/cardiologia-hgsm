@@ -92,7 +92,11 @@ export function usePendientesInternacion(internacionId: string | undefined) {
     setProcesandoIds((prev) => ({ ...prev, [pendienteId]: true }))
     try {
       await accion(internacionId, pendienteId)
-      recargar()
+      if (estado !== 'todos' && (query.data?.items.length ?? 0) <= 1 && page > 1) {
+        setPage((p) => Math.max(1, p - 1))
+      } else {
+        recargar()
+      }
     } finally {
       setProcesandoIds((prev) => {
         const next = { ...prev }

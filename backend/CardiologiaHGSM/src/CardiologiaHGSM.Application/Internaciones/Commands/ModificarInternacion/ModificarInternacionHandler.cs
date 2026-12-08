@@ -2,15 +2,18 @@ using CardiologiaHGSM.Application.Camas;
 using CardiologiaHGSM.Application.Catalogos.Interfaces;
 using CardiologiaHGSM.Application.Common;
 using CardiologiaHGSM.Application.Common.Interfaces;
+using CardiologiaHGSM.Application.Pacientes;
 using CardiologiaHGSM.Domain.Camas;
 using CardiologiaHGSM.Domain.Camas.EstadoCama;
 using CardiologiaHGSM.Domain.Internaciones;
+using CardiologiaHGSM.Domain.Pacientes;
 using ErrorOr;
 
 namespace CardiologiaHGSM.Application.Internaciones.Commands.ModificarInternacion;
 
 public class ModificarInternacionHandler(
     IInternacionRepository internacionRepository,
+    IPacienteRepository pacienteRepository,
     ICamaRepository camaRepository,
     IMotivoInternacionRepository motivoInternacionRepository,
     IObraSocialRepository obraSocialRepository,
@@ -57,6 +60,17 @@ public class ModificarInternacionHandler(
         if (modificarResult.IsError)
             return modificarResult.Errors;
 
+        var paciente = await pacienteRepository.GetByIdAsync(internacion.PacienteId, ct);
+        if (paciente is null)
+            return PacienteErrors.NoEncontrado;
+
+        if (DateOnly.FromDateTime(internacion.FechaInternacion.ToLocalTime().DateTime) < paciente.FechaNacimiento)
+            return InternacionErrors.FechaIngresoAnteriorANacimiento;
+
+        if (await internacionRepository.ExisteFechaParaPacienteAsync(
+                internacion.PacienteId, internacion.FechaInternacion, excluirInternacionId: internacion.Id, ct))
+            return InternacionErrors.FechaInternacionDuplicada;
+
         var motivosResult = internacion.ReemplazarMotivosInternacion(motivos);
         if (motivosResult.IsError)
             return motivosResult.Errors;
@@ -90,6 +104,9 @@ public class ModificarInternacionHandler(
             }
             else if (camaDestino.EstadoCama.Tipo == EstadoCamaTipo.Ocupada)
             {
+                if (command.CamaAislamientoId is not null)
+                    return InternacionErrors.CamaAislamientoEnSwapNoPermitida;
+
                 var internacionDestino = await internacionRepository.ObtenerActivaPorCamaAsync(camaDestino.Id, ct);
                 if (internacionDestino is null)
                     return InternacionErrors.CamaOcupadaSinInternacionActiva;
@@ -149,10 +166,11 @@ public class ModificarInternacionHandler(
 
         if (camaAislamientoNuevaId != camaAislamientoActualId)
         {
+            // internacion.Modificar ya aplicó el texto de aislamiento elegido por el usuario (o null si lo borró).
             var liberarAnteriorResult = await LiberarCamaAislamientoAsync(
                 internacion,
                 ct,
-                limpiarTextoAislamiento: camaAislamientoNueva is null);
+                limpiarTextoAislamiento: false);
             if (liberarAnteriorResult.IsError)
                 return liberarAnteriorResult.Errors;
 

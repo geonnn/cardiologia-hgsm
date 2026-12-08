@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using CardiologiaHGSM.Application.Camas.Commands.CambiarEstadoCama;
 using CardiologiaHGSM.Application.Camas.Commands.CrearCama;
 using CardiologiaHGSM.Application.Camas.Commands.EliminarCama;
@@ -7,13 +8,16 @@ using CardiologiaHGSM.Application.Camas.Queries.ObtenerCamaPorId;
 using CardiologiaHGSM.Application.Common.Interfaces;
 using CardiologiaHGSM.Domain.Camas.EstadoCama;
 using CardiologiaHGSM.Domain.Enums;
+using CardiologiaHGSM.Domain.Usuarios;
 using CardiologiaHGSM.WebApi.Contracts.Camas;
 using ErrorOr;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CardiologiaHGSM.WebApi.Controllers;
 
 [Route("api/camas")]
+[Authorize(Roles = Rol.Usuario)]
 public class CamasController : ApiControllerBase
 {
     // RF-10
@@ -38,8 +42,8 @@ public class CamasController : ApiControllerBase
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<CamaDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> Listar(
-        [FromQuery] Manejo? sector,
-        [FromQuery] EstadoCamaTipo? estado,
+        [FromQuery, EnumDataType(typeof(Manejo))] Manejo? sector,
+        [FromQuery, EnumDataType(typeof(EstadoCamaTipo))] EstadoCamaTipo? estado,
         [FromServices] IQueryHandler<ListarCamasQuery, IReadOnlyList<CamaDto>> handler,
         CancellationToken ct)
     {

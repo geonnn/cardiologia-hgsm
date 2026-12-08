@@ -58,7 +58,13 @@ export function DetallePacientePage() {
     borrarContacto,
   } = usePacienteDetalle(id)
 
-  const [activeTab, setActiveTab] = useState<TabDetalle>('datos')
+  const [tabSeleccionado, setTabSeleccionado] = useState<{
+    clave: string
+    tab: TabDetalle
+  }>(() => ({ clave: id ?? '', tab: 'datos' }))
+  const claveTab = id ?? ''
+  const activeTab = tabSeleccionado.clave === claveTab ? tabSeleccionado.tab : 'datos'
+  const setActiveTab = (tab: TabDetalle) => setTabSeleccionado({ clave: claveTab, tab })
 
   // Estado de diálogos (el `open` va separado del ítem seleccionado para no cambiar textos al cerrar)
   const [editarAbierto, setEditarAbierto] = useState(false)
@@ -185,6 +191,18 @@ export function DetallePacientePage() {
           <span>Volver a pacientes</span>
         </Button>
       </div>
+
+      {errorPaciente && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+        >
+          <span>No se pudo actualizar la ficha: {errorPaciente}</span>
+          <Button type="button" variant="outline" size="sm" onClick={recargarPaciente}>
+            Reintentar
+          </Button>
+        </div>
+      )}
 
       {/* Banner principal */}
       <Card
@@ -469,6 +487,7 @@ export function DetallePacientePage() {
       {activeTab === 'estudios' && (
         <EstudiosPacientePanel
           pacienteId={paciente.id}
+          fechaNacimiento={paciente.fechaNacimiento}
           onTotalCambio={recargarTotalEstudios}
         />
       )}

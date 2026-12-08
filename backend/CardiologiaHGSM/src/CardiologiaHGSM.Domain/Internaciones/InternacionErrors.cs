@@ -10,6 +10,14 @@ public static class InternacionErrors
         code: "Internacion.PacienteYaInternado",
         description: "El paciente ya tiene una internación activa.");
 
+    public static readonly Error FechaInternacionDuplicada = Error.Conflict(
+        code: "Internacion.FechaInternacionDuplicada",
+        description: "El paciente ya registra otra internación con esa misma fecha y hora de ingreso.");
+
+    public static readonly Error CamaAislamientoEnSwapNoPermitida = Error.Validation(
+        code: "Internacion.CamaAislamientoEnSwapNoPermitida",
+        description: "Al intercambiar camas con otro paciente se liberan las camas de aislamiento; asigná una nueva luego del intercambio.");
+
     public static readonly Error MotivoNoEncontrado = Error.NotFound(
         code: "Internacion.MotivoNoEncontrado",
         description: "Uno o más motivos de internación indicados no existen.");
@@ -41,6 +49,10 @@ public static class InternacionErrors
     public static readonly Error FechaIngresoFutura = Error.Validation(
         code: "Internacion.FechaIngresoFutura",
         description: "La fecha de ingreso no puede ser posterior a la fecha actual.");
+
+    public static readonly Error FechaIngresoAnteriorANacimiento = Error.Validation(
+        code: "Internacion.FechaIngresoAnteriorANacimiento",
+        description: "La fecha de ingreso no puede ser anterior a la fecha de nacimiento del paciente.");
 
     public static readonly Error FechaFinFutura = Error.Validation(
         code: "Internacion.FechaFinFutura",
@@ -74,6 +86,10 @@ public static class InternacionErrors
         code: "Evolucion.FechaFutura",
         description: "La fecha de la evolución no puede ser posterior a la fecha actual.");
 
+    public static readonly Error EvolucionFechaAnteriorAIngreso = Error.Validation(
+        code: "Evolucion.FechaAnteriorAIngreso",
+        description: "La fecha de la evolución no puede ser anterior a la fecha de ingreso de la internación.");
+
     public static readonly Error TratamientoNoEncontrado = Error.NotFound(
         code: "Internacion.TratamientoNoEncontrado",
         description: "No se encontró el tratamiento especificado en la internación.");
@@ -89,6 +105,10 @@ public static class InternacionErrors
     public static readonly Error TratamientoFechaFueraDeRango = Error.Validation(
         code: "Tratamiento.FechaFueraDeRango",
         description: $"La fecha del tratamiento no puede diferir en más de {Tratamiento.MaxMesesDesfasaje} meses respecto a la fecha actual.");
+
+    public static readonly Error TratamientoFechaAnteriorAIngreso = Error.Validation(
+        code: "Tratamiento.FechaAnteriorAIngreso",
+        description: "La fecha del tratamiento no puede ser anterior a la fecha de ingreso de la internación.");
 
     public static readonly Error PendienteNoEncontrado = Error.NotFound(
         code: "Internacion.PendienteNoEncontrado",

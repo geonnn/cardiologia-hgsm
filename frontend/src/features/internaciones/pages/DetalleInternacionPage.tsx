@@ -92,9 +92,15 @@ export function DetalleInternacionPage() {
     darAlta,
   } = useInternacionDetalle(id)
 
-  const [activeTab, setActiveTab] = useState<TabInternacion>(() =>
-    tabDesdeParam(searchParams.get('tab')),
-  )
+  const tabUrl = searchParams.get('tab')
+  const claveTab = `${id ?? ''}:${tabUrl ?? ''}`
+  const [tabSeleccionado, setTabSeleccionado] = useState<{
+    clave: string
+    tab: TabInternacion
+  }>(() => ({ clave: claveTab, tab: tabDesdeParam(tabUrl) }))
+  const activeTab =
+    tabSeleccionado.clave === claveTab ? tabSeleccionado.tab : tabDesdeParam(tabUrl)
+  const setActiveTab = (tab: TabInternacion) => setTabSeleccionado({ clave: claveTab, tab })
   const [editarAbierto, setEditarAbierto] = useState(false)
   const [altaAbierta, setAltaAbierta] = useState(false)
 
@@ -212,6 +218,17 @@ export function DetalleInternacionPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4">
+      {error && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+        >
+          <span>No se pudo actualizar la internación: {error}</span>
+          <Button type="button" variant="outline" size="sm" onClick={recargar}>
+            Reintentar
+          </Button>
+        </div>
+      )}
       {/* Encabezado y navegación superior */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <PageTitle>Ficha de internación</PageTitle>
@@ -556,6 +573,7 @@ export function DetalleInternacionPage() {
         <EvolucionesInternacionPanel
           internacionId={internacion.id}
           estaActiva={internacion.estaActiva}
+          fechaIngresoIso={internacion.fechaInternacion}
           onTotalCambio={recargarTotalEvoluciones}
         />
       )}
@@ -564,6 +582,7 @@ export function DetalleInternacionPage() {
         <TratamientosInternacionPanel
           internacionId={internacion.id}
           estaActiva={internacion.estaActiva}
+          fechaIngresoIso={internacion.fechaInternacion}
           onTotalCambio={recargarTotalTratamientos}
         />
       )}

@@ -258,6 +258,7 @@ export function CamasPage() {
               ? `${camaAislamientoParaAlta.sector} #${camaAislamientoParaAlta.numero}`
               : undefined
           }
+          fechaIngresoIso={camaParaAlta.paciente.fechaInternacion}
           onOpenChange={setAltaAbierta}
           onConfirmar={confirmarAlta}
         />

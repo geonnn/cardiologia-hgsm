@@ -13,7 +13,8 @@ public sealed record OcupanteCamaDto(
     Sexo Sexo,
     Manejo Manejo,
     IReadOnlyList<string> MotivosInternacion,
-    int DiasInternado)
+    int DiasInternado,
+    DateTimeOffset FechaInternacion)
 {
     public static OcupanteCamaDto FromEntity(Internacion internacion, DateOnly hoy)
     {
@@ -30,6 +31,7 @@ public sealed record OcupanteCamaDto(
             paciente.Sexo,
             internacion.Manejo,
             internacion.MotivosInternacion.Select(m => m.Nombre).ToList(),
-            Math.Max(0, hoy.DayNumber - fechaIngreso.DayNumber));
+            Math.Max(0, hoy.DayNumber - fechaIngreso.DayNumber),
+            internacion.FechaInternacion);
     }
 }

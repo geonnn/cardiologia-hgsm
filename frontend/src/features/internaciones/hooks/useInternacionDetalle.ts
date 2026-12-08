@@ -27,21 +27,22 @@ export function useInternacionDetalle(id: string | undefined) {
   const query = useApiQuery<InternacionDetalle>(obtenerInternacionRequest(id ?? ''), {
     deps: [version],
     enabled: habilitado,
+    resetOnKeyChange: true,
   })
 
   const evolucionesTotalQuery = useApiQuery<PaginatedListOfEvolucionDto>(
     listarEvolucionesRequest(id ?? '', { page: 1, pageSize: 1 }),
-    { deps: [version, evolucionesVersion], enabled: habilitado },
+    { deps: [version, evolucionesVersion], enabled: habilitado, resetOnKeyChange: true },
   )
 
   const tratamientosTotalQuery = useApiQuery<PaginatedListOfTratamientoDto>(
     listarTratamientosRequest(id ?? '', { page: 1, pageSize: 1 }),
-    { deps: [version, tratamientosVersion], enabled: habilitado },
+    { deps: [version, tratamientosVersion], enabled: habilitado, resetOnKeyChange: true },
   )
 
   const pendientesTotalQuery = useApiQuery<PaginatedListOfPendienteDto>(
     listarPendientesRequest(id ?? '', { page: 1, pageSize: 1 }),
-    { deps: [version, pendientesVersion], enabled: habilitado },
+    { deps: [version, pendientesVersion], enabled: habilitado, resetOnKeyChange: true },
   )
 
   const recargar = () => setVersion((v) => v + 1)

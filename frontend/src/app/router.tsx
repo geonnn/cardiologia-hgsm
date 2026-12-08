@@ -168,11 +168,11 @@ export const router = createBrowserRouter([
                       },
                     ],
                   },
-                  {
-                    path: '*',
-                    lazy: lazyComponent(() => import('./NotFoundPage'), 'NotFoundPage'),
-                  },
                 ],
+              },
+              {
+                path: '*',
+                lazy: lazyComponent(() => import('./NotFoundPage'), 'NotFoundPage'),
               },
             ],
           },

@@ -22,6 +22,8 @@ export interface PacienteInternado {
   motivosInternacion: string[]
   /** Días desde la fecha de internación (0 = ingresó hoy). */
   diasInternado: number
+  /** Fecha y hora ISO de ingreso de la internación activa. */
+  fechaInternacion: string
 }
 
 /** Internación activa que mantiene bloqueada la cama por aislamiento (BloqueoAislamientoCamaDto). */

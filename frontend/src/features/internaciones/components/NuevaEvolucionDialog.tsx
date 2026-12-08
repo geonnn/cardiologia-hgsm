@@ -14,12 +14,13 @@ import { DateTimePicker } from '@/components/form/DateTimePicker'
 import { Textarea } from '@/components/ui/textarea'
 import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
-import { ahoraInputLocal, inputLocalAIsoUtc } from '@/lib/fechas'
+import { ahoraInputLocal, inputLocalAIsoUtc, isoAInputLocal } from '@/lib/fechas'
 import type { CrearEvolucionRequest } from '../api/internacionesApi'
 import { validarNuevaEvolucion, type ErroresNuevaEvolucion } from '../validaciones'
 
 interface NuevaEvolucionDialogProps {
   open: boolean
+  fechaIngresoIso?: string
   onOpenChange: (open: boolean) => void
   onGuardar: (payload: CrearEvolucionRequest) => Promise<unknown>
 }
@@ -27,6 +28,7 @@ interface NuevaEvolucionDialogProps {
 /** Modal de registro de nota de evolución clínica para una internación activa (HU-23 / RF-38). */
 export function NuevaEvolucionDialog({
   open,
+  fechaIngresoIso,
   onOpenChange,
   onGuardar,
 }: NuevaEvolucionDialogProps) {
@@ -43,6 +45,7 @@ export function NuevaEvolucionDialog({
         </DialogHeader>
 
         <NuevaEvolucionForm
+          fechaIngresoIso={fechaIngresoIso}
           onSubmit={async (payload) => {
             await onGuardar(payload)
             onOpenChange(false)
@@ -54,8 +57,10 @@ export function NuevaEvolucionDialog({
 }
 
 function NuevaEvolucionForm({
+  fechaIngresoIso,
   onSubmit,
 }: {
+  fechaIngresoIso?: string
   onSubmit: (payload: CrearEvolucionRequest) => Promise<void>
 }) {
   const [ahoraStr] = useState(ahoraInputLocal)
@@ -70,7 +75,7 @@ function NuevaEvolucionForm({
     if (enviando) return
     setErrorServidor(null)
 
-    const validacion = validarNuevaEvolucion({ fecha, detalle })
+    const validacion = validarNuevaEvolucion({ fecha, detalle, fechaIngresoIso })
     setErrores(validacion)
     if (Object.keys(validacion).length > 0) return
 
@@ -104,6 +109,7 @@ function NuevaEvolucionForm({
           <DateTimePicker
             id="evolucion-fecha"
             required
+            min={fechaIngresoIso ? isoAInputLocal(fechaIngresoIso) : undefined}
             max={ahoraStr}
             className="h-10 sm:max-w-xs"
             value={fecha}

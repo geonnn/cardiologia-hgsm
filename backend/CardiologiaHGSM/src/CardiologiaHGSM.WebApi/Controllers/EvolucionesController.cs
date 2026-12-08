@@ -3,12 +3,15 @@ using CardiologiaHGSM.Application.Common.Models;
 using CardiologiaHGSM.Application.Internaciones.Commands.CrearEvolucion;
 using CardiologiaHGSM.Application.Internaciones.Dtos;
 using CardiologiaHGSM.Application.Internaciones.Queries.ListarEvolucionesPorInternacion;
+using CardiologiaHGSM.Domain.Usuarios;
 using CardiologiaHGSM.WebApi.Contracts.Evoluciones;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CardiologiaHGSM.WebApi.Controllers;
 
 [Route("api/internaciones/{internacionId:guid}/evoluciones")]
+[Authorize(Roles = Rol.Usuario)]
 public class EvolucionesController : ApiControllerBase
 {
     // HU-24 / RF-39, 39.1, 39.2: listar, ordenar y filtrar evoluciones de una internación.

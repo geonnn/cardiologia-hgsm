@@ -42,6 +42,7 @@ import { TratamientoDialog } from './TratamientoDialog'
 interface TratamientosInternacionPanelProps {
   internacionId: string
   estaActiva: boolean
+  fechaIngresoIso?: string
   onTotalCambio?: () => void
 }
 
@@ -49,6 +50,7 @@ interface TratamientosInternacionPanelProps {
 export function TratamientosInternacionPanel({
   internacionId,
   estaActiva,
+  fechaIngresoIso,
   onTotalCambio,
 }: TratamientosInternacionPanelProps) {
   const [dialogoAbierto, setDialogoAbierto] = useState(false)
@@ -357,6 +359,7 @@ export function TratamientosInternacionPanel({
         open={dialogoAbierto}
         tratamiento={tratamientoEnEdicion}
         esquemaVigente={tratamientoVigente?.descripcion ?? null}
+        fechaIngresoIso={fechaIngresoIso}
         onOpenChange={(next) => {
           setDialogoAbierto(next)
           if (!next) setTratamientoEnEdicion(null)

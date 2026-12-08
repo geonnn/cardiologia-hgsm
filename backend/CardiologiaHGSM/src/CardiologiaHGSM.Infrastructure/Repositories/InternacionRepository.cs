@@ -16,6 +16,17 @@ public class InternacionRepository(CardiologiaDbContext context)
     public Task<bool> ExisteActivaParaPacienteAsync(Guid pacienteId, CancellationToken ct = default)
         => _dbSet.AnyAsync(i => i.PacienteId == pacienteId && i.FechaFin == null, ct);
 
+    public Task<bool> ExisteFechaParaPacienteAsync(
+        Guid pacienteId,
+        DateTimeOffset fechaInternacion,
+        Guid? excluirInternacionId = null,
+        CancellationToken ct = default)
+        => _dbSet.AnyAsync(
+            i => i.PacienteId == pacienteId
+                && i.FechaInternacion == fechaInternacion
+                && (excluirInternacionId == null || i.Id != excluirInternacionId.Value),
+            ct);
+
     public async Task<IReadOnlyDictionary<Guid, Guid>> ObtenerActivasPorPacientesAsync(
         IReadOnlyCollection<Guid> pacienteIds,
         CancellationToken ct = default)

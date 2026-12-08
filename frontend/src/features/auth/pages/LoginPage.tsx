@@ -1,7 +1,14 @@
+import { useEffect } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import logoImg from '@/assets/logo-icono.webp'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { inicioSegunRol, puedeAccederARuta, useSesion, type UsuarioActual } from '@/lib/sesion'
+import {
+  inicioSegunRol,
+  limpiarSalidaExplicita,
+  puedeAccederARuta,
+  useSesion,
+  type UsuarioActual,
+} from '@/lib/sesion'
 import { iniciarSesion, type Credenciales } from '../api/authApi'
 import { LoginForm } from '../components/LoginForm'
 
@@ -19,6 +26,10 @@ export function LoginPage() {
   const sesion = useSesion()
   const navigate = useNavigate()
   const location = useLocation()
+
+  useEffect(() => {
+    limpiarSalidaExplicita()
+  }, [])
 
   // Con sesión activa no tiene sentido mostrar el login
   if (sesion) return <Navigate to={destinoTrasLogin(location.state, sesion.usuario)} replace />
