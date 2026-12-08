@@ -29,11 +29,8 @@ public class EvolucionRepository(CardiologiaDbContext context)
             query = query.Where(e => e.Fecha >= desdeUtc);
         }
 
-        if (fechaHasta is { } hasta)
-        {
-            var hastaUtcExclusivo = hasta.AddDays(1).InicioDelDiaUtc();
+        if (fechaHasta is { } hasta && hasta.FinExclusivoDelDiaUtc() is { } hastaUtcExclusivo)
             query = query.Where(e => e.Fecha < hastaUtcExclusivo);
-        }
 
         query = ascendente
             ? query.OrderBy(e => e.Fecha).ThenBy(e => e.Id)

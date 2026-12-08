@@ -68,11 +68,8 @@ public class PacienteRepository : RepositoryBase<Paciente, Guid>, IPacienteRepos
             query = query.Where(p => p.FechaCarga >= desdeUtc);
         }
 
-        if (filtro.FechaCargaHasta is { } fechaHasta)
-        {
-            var hastaUtcExclusivo = fechaHasta.AddDays(1).InicioDelDiaUtc();
+        if (filtro.FechaCargaHasta is { } fechaHasta && fechaHasta.FinExclusivoDelDiaUtc() is { } hastaUtcExclusivo)
             query = query.Where(p => p.FechaCarga < hastaUtcExclusivo);
-        }
 
         query = (filtro.OrdenarPor, filtro.Descendente) switch
         {
