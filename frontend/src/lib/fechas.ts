@@ -197,6 +197,29 @@ export const sumarMeses = (base: Date, meses: number): Date => {
   return destino
 }
 
+/**
+ * Desplaza una fecha `meses` meses calendario en UTC (equivalente exacto a `DateTimeOffset.ToUniversalTime().AddMonths`
+ * de .NET), evitando discrepancias en los bordes de mes entre hora local y UTC del servidor.
+ */
+export const sumarMesesUtc = (base: Date, meses: number): Date => {
+  const totalMeses = base.getUTCFullYear() * 12 + base.getUTCMonth() + meses
+  const anioDestino = Math.floor(totalMeses / 12)
+  const mesDestino = ((totalMeses % 12) + 12) % 12
+  const ultimoDiaMes = new Date(Date.UTC(anioDestino, mesDestino + 1, 0)).getUTCDate()
+  const diaClamped = Math.min(base.getUTCDate(), ultimoDiaMes)
+  return new Date(
+    Date.UTC(
+      anioDestino,
+      mesDestino,
+      diaClamped,
+      base.getUTCHours(),
+      base.getUTCMinutes(),
+      base.getUTCSeconds(),
+      base.getUTCMilliseconds(),
+    ),
+  )
+}
+
 /** Fecha ISO de hace `dias` días (útil para datos de prueba). */
 export const haceDias = (dias: number) => {
   const d = new Date()

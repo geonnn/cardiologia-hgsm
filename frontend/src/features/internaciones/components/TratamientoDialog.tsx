@@ -15,7 +15,7 @@ import { DateTimePicker } from '@/components/form/DateTimePicker'
 import { Textarea } from '@/components/ui/textarea'
 import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
-import { ahoraInputLocal, dateLocalAIso, inputLocalAIsoUtc, isoAInputLocal, sumarMeses } from '@/lib/fechas'
+import { ahoraInputLocal, dateLocalAIso, inputLocalAIsoUtc, isoAInputLocal, sumarMesesUtc } from '@/lib/fechas'
 import type { Tratamiento } from '../api/internacionesApi'
 import { MAX_MESES_DESFASAJE_TRATAMIENTO } from '../constants'
 import { validarTratamiento, type ErroresTratamiento } from '../validaciones'
@@ -24,6 +24,7 @@ interface TratamientoDialogProps {
   open: boolean
   tratamiento?: Tratamiento | null
   esquemaVigente?: string | null
+  fechaIngresoIso?: string
   onOpenChange: (open: boolean) => void
   onGuardar: (payload: { descripcion: string; fecha: string | null }) => Promise<unknown>
 }
@@ -33,6 +34,7 @@ export function TratamientoDialog({
   open,
   tratamiento,
   esquemaVigente,
+  fechaIngresoIso,
   onOpenChange,
   onGuardar,
 }: TratamientoDialogProps) {
@@ -56,6 +58,7 @@ export function TratamientoDialog({
           key={tratamiento?.id ?? 'nuevo'}
           tratamiento={tratamiento}
           esquemaVigente={esquemaVigente}
+          fechaIngresoIso={fechaIngresoIso}
           onSubmit={async (payload) => {
             await onGuardar(payload)
             onOpenChange(false)
@@ -69,18 +72,22 @@ export function TratamientoDialog({
 function TratamientoForm({
   tratamiento,
   esquemaVigente,
+  fechaIngresoIso,
   onSubmit,
 }: {
   tratamiento?: Tratamiento | null
   esquemaVigente?: string | null
+  fechaIngresoIso?: string
   onSubmit: (payload: { descripcion: string; fecha: string | null }) => Promise<void>
 }) {
   const esEdicion = Boolean(tratamiento)
   const [limitesFecha] = useState(() => {
     const ahora = new Date()
+    const minDosMeses = dateLocalAIso(sumarMesesUtc(ahora, -MAX_MESES_DESFASAJE_TRATAMIENTO))
+    const fechaIngresoDia = fechaIngresoIso ? isoAInputLocal(fechaIngresoIso).slice(0, 10) : ''
     return {
-      min: dateLocalAIso(sumarMeses(ahora, -MAX_MESES_DESFASAJE_TRATAMIENTO)),
-      max: dateLocalAIso(sumarMeses(ahora, MAX_MESES_DESFASAJE_TRATAMIENTO)),
+      min: fechaIngresoDia && fechaIngresoDia > minDosMeses ? fechaIngresoDia : minDosMeses,
+      max: dateLocalAIso(sumarMesesUtc(ahora, MAX_MESES_DESFASAJE_TRATAMIENTO)),
     }
   })
   const [fechaInicial] = useState(() =>
@@ -102,6 +109,7 @@ function TratamientoForm({
       descripcion,
       fecha,
       validarFecha: fechaModificada,
+      fechaIngresoIso,
     })
     setErrores(validacion)
     if (Object.keys(validacion).length > 0) return

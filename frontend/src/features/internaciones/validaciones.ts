@@ -1,4 +1,4 @@
-import { ahoraInputLocal, isoAInputLocal, sumarMeses } from '@/lib/fechas'
+import { ahoraInputLocal, isoAInputLocal, sumarMesesUtc } from '@/lib/fechas'
 import type { CondicionAlta } from './api/internacionesApi'
 import {
   MAX_LONGITUD_AISLAMIENTO,
@@ -182,6 +182,7 @@ export function validarNuevoPendiente(datos: {
 export function validarNuevaEvolucion(datos: {
   fecha: string
   detalle: string
+  fechaIngresoIso?: string
 }): ErroresNuevaEvolucion {
   const errores: ErroresNuevaEvolucion = {}
   const ahora = ahoraInputLocal()
@@ -190,6 +191,8 @@ export function validarNuevaEvolucion(datos: {
     errores.fecha = 'La fecha y hora de evolución es obligatoria.'
   } else if (datos.fecha > ahora) {
     errores.fecha = 'La fecha de evolución no puede ser posterior a la fecha actual.'
+  } else if (datos.fechaIngresoIso && datos.fecha < isoAInputLocal(datos.fechaIngresoIso)) {
+    errores.fecha = 'La fecha de la evolución no puede ser anterior a la fecha de ingreso de la internación.'
   }
 
   if (!datos.detalle.trim()) {
@@ -204,6 +207,7 @@ export function validarTratamiento(datos: {
   descripcion: string
   fecha: string
   validarFecha?: boolean
+  fechaIngresoIso?: string
 }): ErroresTratamiento {
   const errores: ErroresTratamiento = {}
 
@@ -214,8 +218,8 @@ export function validarTratamiento(datos: {
   if (datos.validarFecha !== false && datos.fecha) {
     const fecha = new Date(datos.fecha)
     const ahora = new Date()
-    const limiteInferior = sumarMeses(ahora, -MAX_MESES_DESFASAJE_TRATAMIENTO)
-    const limiteSuperior = sumarMeses(ahora, MAX_MESES_DESFASAJE_TRATAMIENTO)
+    const limiteInferior = sumarMesesUtc(ahora, -MAX_MESES_DESFASAJE_TRATAMIENTO)
+    const limiteSuperior = sumarMesesUtc(ahora, MAX_MESES_DESFASAJE_TRATAMIENTO)
 
     if (
       Number.isNaN(fecha.getTime()) ||
@@ -223,6 +227,8 @@ export function validarTratamiento(datos: {
       fecha.getTime() > limiteSuperior.getTime()
     ) {
       errores.fecha = `La fecha del tratamiento no puede diferir en más de ${MAX_MESES_DESFASAJE_TRATAMIENTO} meses respecto a la fecha actual.`
+    } else if (datos.fechaIngresoIso && datos.fecha < isoAInputLocal(datos.fechaIngresoIso)) {
+      errores.fecha = 'La fecha del tratamiento no puede ser anterior a la fecha de ingreso de la internación.'
     }
   }
 

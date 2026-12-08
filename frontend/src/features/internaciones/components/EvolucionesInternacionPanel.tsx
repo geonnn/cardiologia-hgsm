@@ -29,6 +29,7 @@ import { NuevaEvolucionDialog } from './NuevaEvolucionDialog'
 interface EvolucionesInternacionPanelProps {
   internacionId: string
   estaActiva: boolean
+  fechaIngresoIso?: string
   onTotalCambio?: () => void
 }
 
@@ -36,6 +37,7 @@ interface EvolucionesInternacionPanelProps {
 export function EvolucionesInternacionPanel({
   internacionId,
   estaActiva,
+  fechaIngresoIso,
   onTotalCambio,
 }: EvolucionesInternacionPanelProps) {
   const [dialogoAbierto, setDialogoAbierto] = useState(false)
@@ -252,6 +254,7 @@ export function EvolucionesInternacionPanel({
       {/* Modal de creación */}
       <NuevaEvolucionDialog
         open={dialogoAbierto}
+        fechaIngresoIso={fechaIngresoIso}
         onOpenChange={setDialogoAbierto}
         onGuardar={async (payload) => {
           await crear(payload)

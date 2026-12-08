@@ -33,12 +33,14 @@ import { NuevoEstudioDialog } from './NuevoEstudioDialog'
 
 interface EstudiosPacientePanelProps {
   pacienteId: string
+  fechaNacimiento?: string
   onTotalCambio?: () => void
 }
 
 /** Listado paginado y filtrable por tipo y rango de fechas de estudios complementarios (RF-35 a RF-37). */
 export function EstudiosPacientePanel({
   pacienteId,
+  fechaNacimiento,
   onTotalCambio,
 }: EstudiosPacientePanelProps) {
   const [estudioAbierto, setEstudioAbierto] = useState(false)
@@ -289,6 +291,7 @@ export function EstudiosPacientePanel({
       {/* Diálogos */}
       <NuevoEstudioDialog
         open={estudioAbierto}
+        fechaNacimiento={fechaNacimiento}
         onOpenChange={setEstudioAbierto}
         onGuardar={async (payload) => {
           await agregar(payload)

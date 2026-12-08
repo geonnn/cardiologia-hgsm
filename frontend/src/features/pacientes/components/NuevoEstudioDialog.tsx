@@ -30,12 +30,18 @@ import { MAX_LONGITUD_TITULO_ESTUDIO, validarEstudio, type ErroresEstudio } from
 
 interface NuevoEstudioDialogProps {
   open: boolean
+  fechaNacimiento?: string
   onOpenChange: (open: boolean) => void
   onGuardar: (payload: CrearEstudioPayload) => Promise<unknown>
 }
 
 /** Modal de carga de estudio médico complementario (RF-35). */
-export function NuevoEstudioDialog({ open, onOpenChange, onGuardar }: NuevoEstudioDialogProps) {
+export function NuevoEstudioDialog({
+  open,
+  fechaNacimiento,
+  onOpenChange,
+  onGuardar,
+}: NuevoEstudioDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-xl">
@@ -49,6 +55,7 @@ export function NuevoEstudioDialog({ open, onOpenChange, onGuardar }: NuevoEstud
         </DialogHeader>
 
         <NuevoEstudioForm
+          fechaNacimiento={fechaNacimiento}
           onSubmit={async (payload) => {
             await onGuardar(payload)
             onOpenChange(false)
@@ -60,8 +67,10 @@ export function NuevoEstudioDialog({ open, onOpenChange, onGuardar }: NuevoEstud
 }
 
 function NuevoEstudioForm({
+  fechaNacimiento,
   onSubmit,
 }: {
+  fechaNacimiento?: string
   onSubmit: (payload: CrearEstudioPayload) => Promise<void>
 }) {
   const [hoyStr] = useState(hoyIso)
@@ -89,6 +98,7 @@ function NuevoEstudioForm({
       titulo,
       fecha,
       descripcion,
+      fechaNacimiento,
     })
     setErrores(validacion)
     if (Object.keys(validacion).length > 0) return
@@ -158,6 +168,7 @@ function NuevoEstudioForm({
             <DatePicker
               id="estudio-fecha"
               required
+              min={fechaNacimiento}
               max={hoyStr}
               className="h-10"
               value={fecha}
