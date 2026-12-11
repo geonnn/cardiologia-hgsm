@@ -10,12 +10,21 @@ import {
   type PaginatedListOfInternacionAltaResumenDto,
 } from '@/features/internaciones'
 import { useApiQuery } from '@/hooks/useApiQuery'
-import { diasEntre, formatearFechaHora, formatearFechaHoraCorta } from '@/lib/fechas'
+import {
+  dateLocalAIso,
+  diasEntre,
+  formatearFechaHora,
+  formatearFechaHoraCorta,
+} from '@/lib/fechas'
 import { cn } from '@/lib/utils'
 import type { InternacionActivaResumen } from '../hooks/useDashboard'
 import { useFilasVisibles } from '../hooks/useFilasVisibles'
+import {
+  InternacionesListadoDialog,
+  type ModoListadoInternaciones,
+} from './InternacionesListadoDialog'
 
-type TabInternaciones = 'estadia' | 'altas'
+type TabInternaciones = ModoListadoInternaciones
 
 const TABS: ReadonlyArray<{ valor: TabInternaciones; label: string }> = [
   { valor: 'estadia', label: 'Mayor estadía' },
@@ -23,8 +32,15 @@ const TABS: ReadonlyArray<{ valor: TabInternaciones; label: string }> = [
 ]
 
 const ALTURA_FILA_PX = 56
-const RESERVA_PIE_ESTADIA_PX = 24
+const RESERVA_PIE_PX = 24
 const LIMITE_ALTAS = 30
+const DIAS_ALTAS_RECIENTES = 30
+
+const fechaHaceDiasIso = (dias: number): string => {
+  const fecha = new Date()
+  fecha.setDate(fecha.getDate() - dias)
+  return dateLocalAIso(fecha)
+}
 
 const formatearEstadia = (fechaInternacion: string, fechaFin: string): string => {
   const dias = diasEntre(fechaInternacion, fechaFin)
@@ -58,19 +74,24 @@ export function InternacionesDashboardPanel({
   className,
 }: InternacionesDashboardPanelProps) {
   const [tab, setTab] = useState<TabInternaciones>('estadia')
+  const [modalAbierto, setModalAbierto] = useState<ModoListadoInternaciones | null>(null)
   const [reintentoAltas, setReintentoAltas] = useState(0)
   const listaRef = useRef<HTMLDivElement>(null)
+
+  const fechaDesdeAltas = fechaHaceDiasIso(DIAS_ALTAS_RECIENTES)
 
   const altasQuery = useApiQuery<PaginatedListOfInternacionAltaResumenDto>(
     listarAltasInternacionesRequest({
       page: 1,
       pageSize: LIMITE_ALTAS,
+      fechaDesde: fechaDesdeAltas,
       ascendente: false,
     }),
     { deps: [refreshVersion, reintentoAltas] },
   )
 
   const altas = altasQuery.data?.items ?? []
+  const totalAltas = altasQuery.data?.totalCount ?? 0
   const cargandoAltasInicial = altasQuery.cargando && altasQuery.data === undefined
   const actualizandoAltas = altasQuery.cargando && altasQuery.data !== undefined
 
@@ -89,8 +110,8 @@ export function InternacionesDashboardPanel({
 
   const cantidadVisible = useFilasVisibles(listaRef, {
     alturaFilaPx: ALTURA_FILA_PX,
-    totalItems: tab === 'estadia' ? internacionesMayorEstadia.length : altas.length,
-    reservaPiePx: tab === 'estadia' ? RESERVA_PIE_ESTADIA_PX : 0,
+    totalItems: tab === 'estadia' ? internacionesMayorEstadia.length : totalAltas,
+    reservaPiePx: RESERVA_PIE_PX,
     minimo: 1,
     fallback: 4,
   })
@@ -98,6 +119,7 @@ export function InternacionesDashboardPanel({
   const estadiaVisibles = internacionesMayorEstadia.slice(0, cantidadVisible)
   const estadiaRestantes = Math.max(0, internacionesMayorEstadia.length - estadiaVisibles.length)
   const altasVisibles = altas.slice(0, cantidadVisible)
+  const altasRestantes = Math.max(0, totalAltas - altasVisibles.length)
 
   const panelId = 'inicio-internaciones-tabpanel'
 
@@ -227,79 +249,117 @@ export function InternacionesDashboardPanel({
                 </ul>
 
                 {estadiaRestantes > 0 && (
-                  <p className="flex h-6 shrink-0 items-end justify-center text-[11px] font-medium text-muted-foreground tabular-nums">
-                    +{estadiaRestantes}{' '}
-                    {estadiaRestantes === 1
-                      ? 'internación activa más'
-                      : 'internaciones activas más'}
-                  </p>
+                  <div className="flex h-6 shrink-0 items-end justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setModalAbierto('estadia')}
+                      className="inline-flex items-center gap-0.5 rounded px-2 py-0.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/10 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring tabular-nums"
+                    >
+                      <span>
+                        +{estadiaRestantes}{' '}
+                        {estadiaRestantes === 1
+                          ? 'internación activa más'
+                          : 'internaciones activas más'}
+                      </span>
+                      <ChevronRightIcon className="size-3" />
+                    </button>
+                  </div>
                 )}
               </>
             )
           ) : altasVisibles.length === 0 ? (
             <p className="flex flex-1 items-center justify-center py-4 text-center text-sm text-muted-foreground">
-              Todavía no hay altas registradas.
+              No se registraron altas en los últimos {DIAS_ALTAS_RECIENTES} días.
             </p>
           ) : (
-            <ul className="min-h-0 flex-1 overflow-hidden">
-              {altasVisibles.map((item) => {
-                const condicion = CONDICION_ALTA_POR_VALOR[item.condicionAlta]
-                const textoEstadia = formatearEstadia(item.fechaInternacion, item.fechaFin)
-                return (
-                  <li
-                    key={item.id}
-                    className="h-14 border-b border-border/70 last:border-b-0"
-                  >
-                    <Link
-                      to={`/internaciones/${item.id}?desde=inicio`}
-                      className="group flex h-full items-center gap-2 transition-colors hover:bg-muted/35 sm:-mx-2 sm:rounded-lg sm:px-2"
+            <>
+              <ul className="min-h-0 flex-1 overflow-hidden">
+                {altasVisibles.map((item) => {
+                  const condicion = CONDICION_ALTA_POR_VALOR[item.condicionAlta]
+                  const textoEstadia = formatearEstadia(item.fechaInternacion, item.fechaFin)
+                  return (
+                    <li
+                      key={item.id}
+                      className="h-14 border-b border-border/70 last:border-b-0"
                     >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex min-w-0 items-center gap-1.5">
-                            <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
-                              {item.pacienteNombre} {item.pacienteApellido}
-                            </span>
+                      <Link
+                        to={`/internaciones/${item.id}?desde=inicio`}
+                        className="group flex h-full items-center gap-2 transition-colors hover:bg-muted/35 sm:-mx-2 sm:rounded-lg sm:px-2"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex min-w-0 items-center gap-1.5">
+                              <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
+                                {item.pacienteNombre} {item.pacienteApellido}
+                              </span>
+                              <Badge
+                                variant="secondary"
+                                className="shrink-0 bg-primary/10 px-1.5 py-0 text-[11px] font-semibold text-primary"
+                              >
+                                {item.sector} #{item.numeroCama}
+                              </Badge>
+                            </div>
                             <Badge
                               variant="secondary"
-                              className="shrink-0 bg-primary/10 px-1.5 py-0 text-[11px] font-semibold text-primary"
+                              className={cn(
+                                'shrink-0 px-1.5 py-0 text-[11px] font-semibold',
+                                condicion.badgeClass,
+                              )}
                             >
-                              {item.sector} #{item.numeroCama}
+                              {condicion.label}
                             </Badge>
                           </div>
-                          <Badge
-                            variant="secondary"
-                            className={cn(
-                              'shrink-0 px-1.5 py-0 text-[11px] font-semibold',
-                              condicion.badgeClass,
-                            )}
-                          >
-                            {condicion.label}
-                          </Badge>
+
+                          <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
+                            <span className="min-w-0 truncate">
+                              {item.motivosInternacion.join(' · ')}
+                            </span>
+                            <span
+                              className="shrink-0 whitespace-nowrap tabular-nums"
+                              title={formatearFechaHora(item.fechaFin)}
+                            >
+                              {formatearFechaHoraCorta(item.fechaFin)} · {textoEstadia}
+                            </span>
+                          </div>
                         </div>
 
-                        <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
-                          <span className="min-w-0 truncate">
-                            {item.motivosInternacion.join(' · ')}
-                          </span>
-                          <span
-                            className="shrink-0 whitespace-nowrap tabular-nums"
-                            title={formatearFechaHora(item.fechaFin)}
-                          >
-                            {formatearFechaHoraCorta(item.fechaFin)} · {textoEstadia}
-                          </span>
-                        </div>
-                      </div>
+                        <ChevronRightIcon className="size-3.5 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
 
-                      <ChevronRightIcon className="size-3.5 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
+              {altasRestantes > 0 && (
+                <div className="flex h-6 shrink-0 items-end justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setModalAbierto('altas')}
+                    className="inline-flex items-center gap-0.5 rounded px-2 py-0.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/10 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring tabular-nums"
+                  >
+                    <span>
+                      +{altasRestantes} {altasRestantes === 1 ? 'alta más' : 'altas más'} (últimos{' '}
+                      {DIAS_ALTAS_RECIENTES} días)
+                    </span>
+                    <ChevronRightIcon className="size-3" />
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </CardContent>
+
+      <InternacionesListadoDialog
+        modo={modalAbierto}
+        onOpenChange={(abierto) => {
+          if (!abierto) setModalAbierto(null)
+        }}
+        internacionesMayorEstadia={internacionesMayorEstadia}
+        fechaDesdeAltas={fechaDesdeAltas}
+        diasAltas={DIAS_ALTAS_RECIENTES}
+        refreshVersion={refreshVersion}
+      />
     </Card>
   )
 }
