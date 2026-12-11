@@ -176,7 +176,7 @@ export function PendientesDashboardPanel({
                     className="h-14 border-b border-border/70 last:border-b-0"
                   >
                     <Link
-                      to={`/internaciones/${item.internacionId}?tab=pendientes&desde=inicio`}
+                      to={`/internaciones/${item.internacionId}?tab=pendientes&pendienteId=${item.id}&desde=inicio`}
                       className="group flex h-full items-center gap-2.5 transition-colors hover:bg-muted/35 sm:-mx-2 sm:rounded-lg sm:px-2"
                     >
                       <span

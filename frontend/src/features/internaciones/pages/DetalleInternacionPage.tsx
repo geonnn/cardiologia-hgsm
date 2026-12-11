@@ -62,10 +62,11 @@ const calcularDiasEntre = (inicioIso: string, finIsoOHoy: string) => {
 export function DetalleInternacionPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [hoyStr] = useState(hoyIso)
 
   const desde = searchParams.get('desde')
+  const pendienteDestacadoId = searchParams.get('pendienteId')
   const rutaVolver =
     desde === 'pacientes' ? '/pacientes' : desde === 'inicio' ? '/' : '/camas'
   const textoVolver =
@@ -589,8 +590,21 @@ export function DetalleInternacionPage() {
 
       {activeTab === 'pendientes' && (
         <PendientesInternacionPanel
+          key={internacion.id}
           internacionId={internacion.id}
           estaActiva={internacion.estaActiva}
+          pendienteDestacadoId={pendienteDestacadoId}
+          onDestacadoConsumido={() => {
+            setSearchParams(
+              (prev) => {
+                if (!prev.has('pendienteId')) return prev
+                const next = new URLSearchParams(prev)
+                next.delete('pendienteId')
+                return next
+              },
+              { replace: true },
+            )
+          }}
           onTotalCambio={recargarTotalPendientes}
         />
       )}

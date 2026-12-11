@@ -190,7 +190,7 @@ export function PendientesListadoDialog({
               {pendientes.map((item) => (
                 <li key={item.id}>
                   <Link
-                    to={`/internaciones/${item.internacionId}?tab=pendientes&desde=inicio`}
+                    to={`/internaciones/${item.internacionId}?tab=pendientes&pendienteId=${item.id}&desde=inicio`}
                     onClick={() => manejarCambioApertura(false)}
                     className="group -mx-2 flex min-h-14 items-center gap-2.5 rounded-lg px-2 py-2 transition-colors hover:bg-muted/40"
                   >

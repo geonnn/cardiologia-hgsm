@@ -131,6 +131,7 @@ export function usePendientesInternacion(internacionId: string | undefined) {
     tieneFiltrosActivos,
     rangoFechasInvalido,
     pendientes: query.data?.items ?? [],
+    paginaCargada: query.data?.page ?? null,
     totalCount: query.data?.totalCount ?? 0,
     totalPages: Math.max(1, query.data?.totalPages ?? 1),
     cargandoInicial: !rangoFechasInvalido && query.cargando && query.data === undefined,
