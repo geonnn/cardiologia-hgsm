@@ -135,7 +135,7 @@ function NuevoPacienteRapidoForm({
   const [fechaNacimiento, setFechaNacimiento] = useState('')
 
   // Sección colapsable opcional
-  const [opcionalesAbiertos, setOpcionalesAbiertos] = useState(false)
+  const [opcionalesAbiertos, setOpcionalesAbiertos] = useState(true)
   const [medicoDeCabecera, setMedicoDeCabecera] = useState('')
   const [factoresSeleccionados, setFactoresSeleccionados] = useState<number[]>([])
   const [antecedentes, setAntecedentes] = useState('')

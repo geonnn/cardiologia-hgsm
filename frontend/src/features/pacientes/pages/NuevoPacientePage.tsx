@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { AlertTriangleIcon, ArrowLeftIcon, BedDoubleIcon, PlusIcon, XIcon } from 'lucide-react'
-import { useNavigate } from 'react-router'
+import { AlertTriangleIcon, ArrowLeftIcon, BedSingleIcon, PlusIcon, XIcon } from 'lucide-react'
+import { useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { DatePicker } from '@/components/form/DatePicker'
 import { Badge } from '@/components/ui/badge'
@@ -52,6 +52,15 @@ interface ContactoBorrador extends ContactoInput {
 /** Formulario de alta atómica de paciente con perfil clínico y contactos (RF-24). */
 export function NuevoPacientePage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const desde = searchParams.get('desde') ?? ''
+  const rutaVolver = desde === 'inicio' ? '/' : desde === 'camas' ? '/camas' : '/pacientes'
+  const textoVolver =
+    desde === 'inicio'
+      ? 'Volver al inicio'
+      : desde === 'camas'
+        ? 'Volver a camas'
+        : 'Volver a pacientes'
   const [hoyStr] = useState(hoyIso)
   const nextContactoKeyRef = useRef(1)
 
@@ -161,7 +170,8 @@ export function NuevoPacientePage() {
 
       toast.success('Paciente registrado correctamente')
       if (destino === 'internar') {
-        navigate(`/internaciones/nueva?pacienteId=${nuevoId}&desde=pacientes`)
+        const origen = desde === 'inicio' ? 'inicio' : desde === 'camas' ? 'camas' : 'pacientes'
+        navigate(`/internaciones/nueva?pacienteId=${nuevoId}&desde=${origen}`)
       } else {
         navigate(`/pacientes/${nuevoId}`)
       }
@@ -186,10 +196,10 @@ export function NuevoPacientePage() {
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => navigate('/pacientes')}
+            onClick={() => navigate(rutaVolver)}
           >
             <ArrowLeftIcon className="size-4" />
-            <span>Volver a pacientes</span>
+            <span>{textoVolver}</span>
           </Button>
         </div>
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -491,7 +501,7 @@ export function NuevoPacientePage() {
               variant="outline"
               size="lg"
               className="h-10 px-5"
-              onClick={() => navigate('/pacientes')}
+              onClick={() => navigate(rutaVolver)}
               disabled={enviando}
             >
               Cancelar
@@ -504,7 +514,7 @@ export function NuevoPacientePage() {
               onClick={() => void guardar('internar')}
               disabled={enviando}
             >
-              <BedDoubleIcon className="size-4" />
+              <BedSingleIcon className="size-4" />
               <span>
                 {enviando && destinoEnvio === 'internar'
                   ? 'Guardando paciente…'

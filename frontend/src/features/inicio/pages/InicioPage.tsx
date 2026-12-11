@@ -1,15 +1,15 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   ActivityIcon,
   ArrowRightIcon,
-  BedDoubleIcon,
+  BedSingleIcon,
   CalendarPlusIcon,
   CheckCircle2Icon,
   RefreshCwIcon,
   ShieldAlertIcon,
-  UserPlusIcon,
 } from 'lucide-react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
+import { toast } from 'sonner'
 import { PageTitle } from '@/components/layout'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -30,8 +30,19 @@ const formatearFechaHoy = () => {
 
 /** Página de inicio (`/`) con tablero de vistazo del servicio ajustado al viewport sin scroll en desktop. */
 export function InicioPage() {
-  const navigate = useNavigate()
   const [fechaHoy] = useState(formatearFechaHoy)
+  const recargaManualRef = useRef(false)
+  const [estadoAltas, setEstadoAltas] = useState<{ version: number; error: string | null }>({
+    version: -1,
+    error: null,
+  })
+  const [estadoPendientes, setEstadoPendientes] = useState<{
+    version: number
+    error: string | null
+  }>({
+    version: -1,
+    error: null,
+  })
 
   const {
     version,
@@ -52,9 +63,41 @@ export function InicioPage() {
     recargar,
   } = useDashboard()
 
+  const registrarAltasCargadas = useCallback((v: number, error: string | null) => {
+    setEstadoAltas({ version: v, error })
+  }, [])
+
+  const registrarPendientesCargados = useCallback((v: number, error: string | null) => {
+    setEstadoPendientes({ version: v, error })
+  }, [])
+
+  const cargandoCamas = cargandoInicial || actualizando
+  const cargandoInicialTablero =
+    cargandoInicial || estadoAltas.version < 0 || estadoPendientes.version < 0
+  const actualizandoTablero =
+    version > 0 &&
+    (cargandoCamas || estadoAltas.version < version || estadoPendientes.version < version)
+  const deshabilitarActualizar = cargandoInicialTablero || actualizandoTablero
+
+  const actualizar = () => {
+    if (recargaManualRef.current || deshabilitarActualizar) return
+    recargaManualRef.current = true
+    recargar()
+  }
+
+  useEffect(() => {
+    if (!recargaManualRef.current || actualizandoTablero) return
+    recargaManualRef.current = false
+    if (errorCamas || estadoAltas.error || estadoPendientes.error) {
+      toast.error('No se pudieron actualizar los datos del tablero')
+    } else {
+      toast.success('Tablero actualizado')
+    }
+  }, [actualizandoTablero, errorCamas, estadoAltas.error, estadoPendientes.error])
+
   return (
     <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3.5 [@media(min-height:740px)]:@[920px]/main:h-full">
-      {/* Encabezado y accesos rápidos */}
+      {/* Encabezado y actualización */}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
           <PageTitle>{fechaHoy}</PageTitle>
@@ -66,33 +109,13 @@ export function InicioPage() {
             variant="outline"
             size="sm"
             className="h-9 px-3"
-            onClick={recargar}
-            disabled={actualizando}
+            onClick={actualizar}
+            disabled={deshabilitarActualizar}
           >
             <RefreshCwIcon
-              className={cn("size-4", actualizando && "animate-spin")}
+              className={cn("size-4", actualizandoTablero && "animate-spin")}
             />
-            <span>Actualizar</span>
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="h-9 px-3"
-            onClick={() => navigate("/pacientes/nuevo")}
-          >
-            <UserPlusIcon className="size-4" />
-            <span>Nuevo paciente</span>
-          </Button>
-          <Button
-            type="button"
-            variant="default"
-            size="sm"
-            className="h-9 px-3.5 font-semibold"
-            onClick={() => navigate("/camas")}
-          >
-            <BedDoubleIcon className="size-4" />
-            <span>Ver mapa de camas</span>
+            <span>{actualizandoTablero ? "Actualizando…" : "Actualizar"}</span>
           </Button>
         </div>
       </div>
@@ -100,7 +123,7 @@ export function InicioPage() {
       {errorCamas && (
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-sm text-destructive">
           <span>
-            No se pudieron actualizar algunos datos del tablero: {errorCamas}
+            No se pudieron actualizar los datos del tablero: {errorCamas}
           </span>
           <Button type="button" variant="outline" size="sm" onClick={recargar}>
             Reintentar
@@ -108,25 +131,30 @@ export function InicioPage() {
         </div>
       )}
 
-      {/* 1. Tarjetas KPI principales */}
-      {cargandoInicial ? (
-        <div
-          className="grid shrink-0 grid-cols-1 gap-3.5 @[480px]/main:grid-cols-2 @[920px]/main:grid-cols-4"
-          aria-hidden="true"
-        >
-          {Array.from({ length: 4 }, (_, i) => (
-            <Card key={i} className="h-24 animate-pulse bg-muted/40" />
-          ))}
-        </div>
-      ) : (
-        <section
-          aria-label="Indicadores principales del servicio"
-          aria-busy={actualizando}
-          className={cn(
-            "grid shrink-0 grid-cols-1 gap-3.5 transition-opacity @[480px]/main:grid-cols-2 @[920px]/main:grid-cols-4",
-            actualizando && "opacity-70",
-          )}
-        >
+      {/* Contenido del tablero: se atenúa y bloquea de forma uniforme durante una actualización */}
+      <div
+        aria-busy={actualizandoTablero}
+        inert={actualizandoTablero || undefined}
+        className={cn(
+          "flex flex-col gap-3.5 transition-opacity [@media(min-height:740px)]:@[920px]/main:min-h-0 [@media(min-height:740px)]:@[920px]/main:flex-1",
+          actualizandoTablero && "pointer-events-none opacity-50 select-none",
+        )}
+      >
+        {/* 1. Tarjetas KPI principales */}
+        {cargandoInicial ? (
+          <div
+            className="grid shrink-0 grid-cols-1 gap-3.5 @[480px]/main:grid-cols-2 @[920px]/main:grid-cols-4"
+            aria-hidden="true"
+          >
+            {Array.from({ length: 4 }, (_, i) => (
+              <Card key={i} className="h-24 animate-pulse bg-muted/40" />
+            ))}
+          </div>
+        ) : (
+          <section
+            aria-label="Indicadores principales del servicio"
+            className="grid shrink-0 grid-cols-1 gap-3.5 @[480px]/main:grid-cols-2 @[920px]/main:grid-cols-4"
+          >
           <Card className="h-full gap-2 py-3">
             <CardContent className="flex flex-1 flex-col justify-between gap-1.5">
               <div className="flex min-h-10 items-start justify-between gap-2 @[960px]/main:min-h-7 @[960px]/main:items-center">
@@ -252,7 +280,7 @@ export function InicioPage() {
           <Card className="@container shrink-0 gap-2.5 py-3">
             <CardHeader className="flex shrink-0 flex-row flex-wrap items-center justify-between gap-2 border-b [.border-b]:pb-2.5">
               <CardTitle className="flex items-center gap-2 text-sm font-bold text-primary">
-                <BedDoubleIcon className="size-4 shrink-0" />
+                <BedSingleIcon className="size-4 shrink-0" />
                 <span>Estado de camas por sector</span>
               </CardTitle>
               <Link
@@ -288,13 +316,20 @@ export function InicioPage() {
             errorCamas={errorCamas}
             onReintentarCamas={recargar}
             refreshVersion={version}
+            actualizandoGlobal={actualizandoTablero}
+            onVersionCargada={registrarAltasCargadas}
           />
         </div>
 
         {/* Columna derecha (5/12): pendientes sin resolver ocupando todo el alto */}
         <div className="flex min-h-0 min-w-0 flex-col @[920px]/main:col-span-5">
-          <PendientesDashboardPanel refreshVersion={version} />
+          <PendientesDashboardPanel
+            refreshVersion={version}
+            actualizandoGlobal={actualizandoTablero}
+            onVersionCargada={registrarPendientesCargados}
+          />
         </div>
+      </div>
       </div>
     </div>
   );

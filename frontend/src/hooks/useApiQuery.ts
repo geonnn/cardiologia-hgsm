@@ -28,7 +28,12 @@ interface ApiQueryOptions<TResponse, TData> {
 
 interface InternalQueryState<T> extends ApiQueryState<T> {
   claveData: string | null
+  claveResuelta: string | null
+  depsResueltas: DependencyList | null
 }
+
+const mismasDeps = (a: DependencyList | null, b: DependencyList): boolean =>
+  a !== null && a.length === b.length && a.every((v, i) => Object.is(v, b[i]))
 
 /**
  * Hace un pedido con axios (`api.request`) al montar y cada vez que cambian
@@ -52,6 +57,8 @@ export function useApiQuery<TResponse, TData = TResponse>(
     errorStatus: null,
     cargando: enabled,
     claveData: null,
+    claveResuelta: null,
+    depsResueltas: null,
   })
 
   // Clave estable del pedido: un objeto nuevo con los mismos valores no vuelve a consultar
@@ -61,9 +68,17 @@ export function useApiQuery<TResponse, TData = TResponse>(
     if (!enabled) {
       setState((prev) =>
         resetOnKeyChange
-          ? { data: undefined, error: null, errorStatus: null, cargando: false, claveData: null }
-          : prev.cargando
-            ? { ...prev, cargando: false }
+          ? {
+              data: undefined,
+              error: null,
+              errorStatus: null,
+              cargando: false,
+              claveData: null,
+              claveResuelta: null,
+              depsResueltas: null,
+            }
+          : prev.cargando || prev.claveResuelta !== null
+            ? { ...prev, cargando: false, claveResuelta: null, depsResueltas: null }
             : prev,
       )
       return
@@ -75,6 +90,8 @@ export function useApiQuery<TResponse, TData = TResponse>(
       return {
         data: limpiar ? undefined : prev.data,
         claveData: limpiar ? null : prev.claveData,
+        claveResuelta: prev.claveResuelta,
+        depsResueltas: prev.depsResueltas,
         cargando: true,
         error: null,
         errorStatus: null,
@@ -90,6 +107,8 @@ export function useApiQuery<TResponse, TData = TResponse>(
           errorStatus: null,
           cargando: false,
           claveData: clave,
+          claveResuelta: clave,
+          depsResueltas: deps,
         }),
       )
       .catch((error: unknown) => {
@@ -100,6 +119,8 @@ export function useApiQuery<TResponse, TData = TResponse>(
           error: mensajeDeError(error),
           errorStatus,
           cargando: false,
+          claveResuelta: clave,
+          depsResueltas: deps,
         }))
       })
 
@@ -118,10 +139,13 @@ export function useApiQuery<TResponse, TData = TResponse>(
     }
   }
 
+  const pendientePorCambio =
+    enabled && (state.claveResuelta !== clave || !mismasDeps(state.depsResueltas, deps))
+
   return {
     data: state.data,
     error: state.error,
     errorStatus: state.errorStatus,
-    cargando: state.cargando,
+    cargando: enabled && (state.cargando || pendientePorCambio),
   }
 }

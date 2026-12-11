@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
   ArrowLeftIcon,
-  BedDoubleIcon,
+  BedSingleIcon,
   ClipboardListIcon,
   PencilIcon,
   PhoneIcon,
@@ -262,7 +262,7 @@ export function DetallePacientePage() {
                   className="h-10 w-full px-4 font-semibold"
                   onClick={() => navigate(`/internaciones/${internacionActiva.id}`)}
                 >
-                  <BedDoubleIcon className="size-4" />
+                  <BedSingleIcon className="size-4" />
                   <span>Ver internación actual</span>
                 </Button>
               }

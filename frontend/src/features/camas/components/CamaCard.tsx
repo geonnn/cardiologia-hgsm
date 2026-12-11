@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BedDoubleIcon } from 'lucide-react'
+import { BedSingleIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ESTADO_CONFIG } from '../constants'
 import type { AccionCama, Cama } from '../types'
@@ -115,7 +115,7 @@ export function CamaCard({ cama, onAbrirFicha, onIniciarInternacion, onAccion }:
               </strong>
             </p>
             <p className="inline-flex w-fit items-center gap-1.5 rounded bg-estado-aislamiento/70 px-2 py-0.5 font-bold whitespace-nowrap">
-              <BedDoubleIcon className="size-4 shrink-0" aria-hidden="true" />
+              <BedSingleIcon className="size-4 shrink-0" aria-hidden="true" />
               <span>
                 {cama.bloqueadaPor.sectorCamaOrigen} #
                 {cama.bloqueadaPor.numeroCamaOrigen}
