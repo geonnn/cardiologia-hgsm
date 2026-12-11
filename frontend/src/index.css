@@ -136,7 +136,7 @@
 }
 
 .animate-pendiente-destacado {
-  animation: pendiente-destacado 2.8s ease-in-out forwards;
+  animation: pendiente-destacado 4.8s ease-in-out forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

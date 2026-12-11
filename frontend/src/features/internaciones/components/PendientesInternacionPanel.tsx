@@ -39,7 +39,7 @@ import {
 } from '../hooks/usePendientesInternacion'
 import { NuevoPendienteDialog } from './NuevoPendienteDialog'
 
-const DURACION_DESTACADO_MS = 2900
+const DURACION_DESTACADO_MS = 5000
 const MAX_PAGINAS_BUSQUEDA = 5
 
 interface PendientesInternacionPanelProps {
