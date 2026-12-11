@@ -100,7 +100,7 @@ export function PendientesListadoDialog({
                   className={cn(
                     'px-2 py-0 text-xs font-bold tabular-nums',
                     totalCount > 0
-                      ? 'bg-amber-100 text-amber-900'
+                      ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200'
                       : 'bg-muted text-muted-foreground',
                   )}
                 >
@@ -175,7 +175,7 @@ export function PendientesListadoDialog({
             </div>
           ) : pendientes.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-1.5 py-10 text-center text-muted-foreground">
-              <CheckCircle2Icon className="size-6 text-emerald-600/80" />
+              <CheckCircle2Icon className="size-6 text-emerald-600/80 dark:text-emerald-400/80" />
               <p className="text-sm font-medium text-foreground/80">
                 {sector === 'todos'
                   ? 'No hay pendientes sin resolver'

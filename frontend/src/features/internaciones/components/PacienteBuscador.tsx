@@ -201,7 +201,7 @@ export function PacienteBuscador({
                             {yaInternado && (
                               <Badge
                                 variant="secondary"
-                                className="shrink-0 bg-amber-100 px-1.5 py-0 text-[11px] font-semibold text-amber-900"
+                                className="shrink-0 bg-amber-100 px-1.5 py-0 text-[11px] font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-200"
                               >
                                 Ya internado
                               </Badge>

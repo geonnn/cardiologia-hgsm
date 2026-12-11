@@ -20,7 +20,7 @@ const badgeVariants = cva(
           "border-primary/20 bg-primary/10 font-semibold text-primary [a]:hover:bg-primary/15",
         // Variante de advertencia / aislamiento (tokens del SRS)
         warning:
-          "border-amber-300 bg-estado-aislamiento font-semibold text-estado-aislamiento-ink",
+          "border-amber-300 bg-estado-aislamiento font-semibold text-estado-aislamiento-ink dark:border-estado-aislamiento-ink/25",
         // Variante de estado activo / en curso
         success: "bg-emerald-600 font-semibold text-white",
         secondary:

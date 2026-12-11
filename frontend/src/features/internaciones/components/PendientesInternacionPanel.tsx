@@ -357,7 +357,7 @@ export function PendientesInternacionPanel({
                       'gap-0 border-l-4 py-0 transition-colors',
                       item.estaRealizado
                         ? 'border-l-emerald-500/70 bg-muted/20'
-                        : 'border-amber-200/80 border-l-amber-500 bg-card shadow-xs',
+                        : 'border-amber-200/80 border-l-amber-500 bg-card shadow-xs dark:border-amber-500/35 dark:border-l-amber-400',
                       destacado && 'animate-pendiente-destacado',
                     )}
                   >
@@ -367,7 +367,7 @@ export function PendientesInternacionPanel({
                           {item.estaRealizado ? (
                             <Badge
                               variant="secondary"
-                              className="inline-flex shrink-0 items-center gap-1 bg-emerald-100 font-semibold text-emerald-800"
+                              className="inline-flex shrink-0 items-center gap-1 bg-emerald-100 font-semibold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200"
                             >
                               <CheckCircle2Icon className="size-3.5" />
                               <span>Realizado</span>
@@ -375,7 +375,7 @@ export function PendientesInternacionPanel({
                           ) : (
                             <Badge
                               variant="secondary"
-                              className="inline-flex shrink-0 items-center gap-1 bg-amber-100 font-semibold text-amber-900"
+                              className="inline-flex shrink-0 items-center gap-1 bg-amber-100 font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-200"
                             >
                               <ClockIcon className="size-3.5" />
                               <span>No realizado</span>
@@ -443,7 +443,7 @@ export function PendientesInternacionPanel({
 
                         {item.estaRealizado && item.fechaResolucion && (
                           <span className="inline-flex items-center gap-1">
-                            <CheckCircle2Icon className="size-3.5 text-emerald-600" />
+                            <CheckCircle2Icon className="size-3.5 text-emerald-600 dark:text-emerald-400" />
                             <span>
                               Resuelto:{' '}
                               <strong className="text-foreground/85">

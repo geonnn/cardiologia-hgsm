@@ -62,7 +62,7 @@ export function DesbloquearCamaDialog({
                 activa:
               </p>
 
-              <div className="grid gap-2 rounded-lg border border-amber-300 bg-estado-aislamiento/50 px-3.5 py-2.5 text-center text-sm text-estado-aislamiento-ink">
+              <div className="grid gap-2 rounded-lg border border-amber-300 bg-estado-aislamiento/50 px-3.5 py-2.5 text-center text-sm text-estado-aislamiento-ink dark:border-estado-aislamiento-ink/25 dark:bg-estado-aislamiento/70">
                 <div className="flex items-center justify-center gap-2 font-semibold">
                   <UserIcon className="size-4 shrink-0" />
                   <span>{bloqueadaPor.nombreCompleto}</span>

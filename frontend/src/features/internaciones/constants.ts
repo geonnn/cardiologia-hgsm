@@ -21,22 +21,22 @@ export const CONDICIONES_ALTA: ReadonlyArray<CondicionAltaConfig> = [
   {
     value: 'AltaHospitalaria',
     label: 'Alta hospitalaria',
-    badgeClass: 'bg-emerald-100 text-emerald-800',
+    badgeClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200',
   },
   {
     value: 'Traslado',
     label: 'Traslado',
-    badgeClass: 'bg-sky-100 text-sky-800',
+    badgeClass: 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-200',
   },
   {
     value: 'RetiroVoluntario',
     label: 'Retiro voluntario',
-    badgeClass: 'bg-amber-100 text-amber-800',
+    badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200',
   },
   {
     value: 'Obito',
     label: 'Óbito',
-    badgeClass: 'bg-zinc-200 text-zinc-800',
+    badgeClass: 'bg-zinc-200 text-zinc-800 dark:bg-zinc-700/70 dark:text-zinc-200',
   },
 ]
 

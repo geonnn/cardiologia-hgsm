@@ -41,7 +41,10 @@ export function CamaAccionesMenu({ cama, open, onOpenChange, onAccion, triggerCl
           variant="ghost"
           size="icon-lg"
           aria-label={`Acciones de la cama ${cama.numero} de ${cama.sector}`}
-          className={cn('size-11 rounded-full text-inherit hover:bg-black/10 hover:text-inherit', triggerClassName)}
+          className={cn(
+            'size-11 rounded-full text-inherit hover:bg-black/10 hover:text-inherit dark:hover:bg-white/10',
+            triggerClassName,
+          )}
         >
           <EllipsisVerticalIcon className="size-[22px]" />
         </Button>

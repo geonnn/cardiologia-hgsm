@@ -40,7 +40,7 @@ export function CamaCard({ cama, onAbrirFicha, onIniciarInternacion, onAccion }:
   return (
     <article
       className={cn(
-        "relative isolate flex min-h-60 flex-col gap-2.5 rounded-2xl p-3.5 ring-1 ring-black/10 transition-[transform,box-shadow] duration-150 hover:shadow-[0_8px_20px_-8px_rgba(23,22,21,0.22)] motion-safe:hover:-translate-y-0.5 has-[>[data-card-trigger]:focus-visible]:ring-3 has-[>[data-card-trigger]:focus-visible]:ring-ring/50",
+        "relative isolate flex min-h-60 flex-col gap-2.5 rounded-2xl p-3.5 ring-1 ring-black/10 transition-[transform,box-shadow] duration-150 hover:shadow-[0_8px_20px_-8px_rgba(23,22,21,0.22)] motion-safe:hover:-translate-y-0.5 has-[>[data-card-trigger]:focus-visible]:ring-3 has-[>[data-card-trigger]:focus-visible]:ring-ring/50 dark:ring-white/10 dark:hover:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.65)]",
         config.cardClass,
       )}
       aria-label={
@@ -100,7 +100,7 @@ export function CamaCard({ cama, onAbrirFicha, onIniciarInternacion, onAccion }:
       {paciente ? (
         <PacienteResumen paciente={paciente} sectorCama={sector} />
       ) : estado === "aislamiento" && cama.bloqueadaPor ? (
-        <div className="mt-auto flex flex-col gap-2 rounded-xl bg-white/70 p-3 text-estado-aislamiento-ink shadow-[inset_0_0_0_1px_rgba(100,67,0,0.12)]">
+        <div className="mt-auto flex flex-col gap-2 rounded-xl bg-white/70 p-3 text-estado-aislamiento-ink shadow-[inset_0_0_0_1px_rgba(100,67,0,0.12)] dark:bg-black/25 dark:shadow-[inset_0_0_0_1px_rgba(217,191,130,0.15)]">
           <p className="text-sm leading-snug">
             <span className="font-semibold opacity-80">Aislamiento: </span>
             <strong className="font-bold">
@@ -114,7 +114,7 @@ export function CamaCard({ cama, onAbrirFicha, onIniciarInternacion, onAccion }:
                 {cama.bloqueadaPor.nombreCompleto}
               </strong>
             </p>
-            <p className="inline-flex w-fit items-center gap-1.5 rounded bg-estado-aislamiento/70 px-2 py-0.5 font-bold whitespace-nowrap">
+            <p className="inline-flex w-fit items-center gap-1.5 rounded bg-estado-aislamiento/70 px-2 py-0.5 font-bold whitespace-nowrap dark:bg-estado-aislamiento">
               <BedSingleIcon className="size-4 shrink-0" aria-hidden="true" />
               <span>
                 {cama.bloqueadaPor.sectorCamaOrigen} #
@@ -124,11 +124,11 @@ export function CamaCard({ cama, onAbrirFicha, onIniciarInternacion, onAccion }:
           </div>
         </div>
       ) : esDisponible ? (
-        <div className="mt-auto flex items-center justify-between gap-2 rounded-xl bg-white/60 px-3 py-2.5 text-sm font-semibold text-estado-disponible-ink shadow-[inset_0_0_0_1px_rgba(18,74,36,0.12)]">
+        <div className="mt-auto flex items-center justify-between gap-2 rounded-xl bg-white/60 px-3 py-2.5 text-sm font-semibold text-estado-disponible-ink shadow-[inset_0_0_0_1px_rgba(18,74,36,0.12)] dark:bg-black/25 dark:shadow-[inset_0_0_0_1px_rgba(159,199,174,0.15)]">
           <span>{config.nota}</span>
         </div>
       ) : (
-        <div className="mt-auto rounded-xl bg-white/50 px-3 py-2.5 text-sm font-semibold text-estado-deshabilitada-ink shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)]">
+        <div className="mt-auto rounded-xl bg-white/50 px-3 py-2.5 text-sm font-semibold text-estado-deshabilitada-ink shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)] dark:bg-black/25 dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]">
           {config.nota}
         </div>
       )}

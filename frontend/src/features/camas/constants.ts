@@ -24,7 +24,7 @@ export const ESTADO_CONFIG: Record<EstadoCama, EstadoConfig> = {
     plural: 'ocupadas',
     icon: UserIcon,
     cardClass: 'bg-estado-ocupada text-estado-ocupada-ink',
-    dotClass: 'bg-estado-ocupada',
+    dotClass: 'bg-estado-ocupada dark:bg-estado-ocupada-ink',
     nota: 'Ocupada',
   },
   disponible: {
@@ -32,7 +32,7 @@ export const ESTADO_CONFIG: Record<EstadoCama, EstadoConfig> = {
     plural: 'disponibles',
     icon: CheckIcon,
     cardClass: 'bg-estado-disponible text-estado-disponible-ink',
-    dotClass: 'bg-estado-disponible',
+    dotClass: 'bg-estado-disponible dark:bg-estado-disponible-ink',
     nota: 'Lista para una nueva internación',
   },
   aislamiento: {
@@ -40,7 +40,7 @@ export const ESTADO_CONFIG: Record<EstadoCama, EstadoConfig> = {
     plural: 'en aislamiento',
     icon: ShieldAlertIcon,
     cardClass: 'bg-estado-aislamiento text-estado-aislamiento-ink',
-    dotClass: 'bg-estado-aislamiento',
+    dotClass: 'bg-estado-aislamiento dark:bg-estado-aislamiento-ink',
     nota: 'Bloqueada por aislamiento',
   },
   deshabilitada: {
@@ -48,7 +48,7 @@ export const ESTADO_CONFIG: Record<EstadoCama, EstadoConfig> = {
     plural: 'deshabilitadas',
     icon: BanIcon,
     cardClass: 'bg-estado-deshabilitada text-estado-deshabilitada-ink',
-    dotClass: 'bg-estado-deshabilitada',
+    dotClass: 'bg-estado-deshabilitada dark:bg-estado-deshabilitada-ink',
     nota: 'Fuera de servicio',
   },
 }

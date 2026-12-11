@@ -369,20 +369,20 @@ function SectorResumenCard({ resumen, titulo }: { resumen: ResumenSector; titulo
 
       <div className="grid grid-cols-1 gap-x-3 gap-y-1 text-sm @[260px]:grid-cols-[minmax(0,1fr)_auto]">
         <span className="flex items-center gap-1.5 whitespace-nowrap text-muted-foreground">
-          <span className="size-2 shrink-0 rounded-full bg-estado-ocupada ring-1 ring-black/15" />
+          <span className="size-2 shrink-0 rounded-full bg-estado-ocupada ring-1 ring-black/15 dark:bg-estado-ocupada-ink dark:ring-white/20" />
           Ocupadas: <strong className="text-foreground tabular-nums">{resumen.ocupadas}</strong>
         </span>
         <span className="flex items-center gap-1.5 whitespace-nowrap text-muted-foreground">
-          <span className="size-2 shrink-0 rounded-full bg-estado-disponible ring-1 ring-black/15" />
+          <span className="size-2 shrink-0 rounded-full bg-estado-disponible ring-1 ring-black/15 dark:bg-estado-disponible-ink dark:ring-white/20" />
           Disponibles: <strong className="text-foreground tabular-nums">{resumen.disponibles}</strong>
         </span>
         <span className="flex items-center gap-1.5 whitespace-nowrap text-muted-foreground">
-          <span className="size-2 shrink-0 rounded-full bg-estado-aislamiento ring-1 ring-black/15" />
+          <span className="size-2 shrink-0 rounded-full bg-estado-aislamiento ring-1 ring-black/15 dark:bg-estado-aislamiento-ink dark:ring-white/20" />
           Aislamiento:{' '}
           <strong className="text-foreground tabular-nums">{resumen.aislamiento}</strong>
         </span>
         <span className="flex items-center gap-1.5 whitespace-nowrap text-muted-foreground">
-          <span className="size-2 shrink-0 rounded-full bg-estado-deshabilitada ring-1 ring-black/15" />
+          <span className="size-2 shrink-0 rounded-full bg-estado-deshabilitada ring-1 ring-black/15 dark:bg-estado-deshabilitada-ink dark:ring-white/20" />
           Deshabilitadas:{' '}
           <strong className="text-foreground tabular-nums">{resumen.deshabilitadas}</strong>
         </span>

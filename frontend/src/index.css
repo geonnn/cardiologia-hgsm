@@ -30,6 +30,8 @@
   /* Colores propios del proyecto (SRS · paleta del logo) */
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
 
   /* Estados de cama: bg-estado-* / text-estado-*-ink */
   --color-estado-disponible: var(--estado-disponible);
@@ -81,6 +83,9 @@
   --brand: #c0392b;
   --brand-foreground: #ffffff;
 
+  --sidebar: #34485d;
+  --sidebar-foreground: #faf8f2;
+
   --estado-disponible: #cfebd5;
   --estado-disponible-ink: #124a24;
   --estado-ocupada: #f7cfcb;
@@ -89,6 +94,52 @@
   --estado-aislamiento-ink: #644300;
   --estado-deshabilitada: #dcdcda;
   --estado-deshabilitada-ink: #3a3c3f;
+
+  --pendiente-highlight-bg: rgb(254 243 199 / 0.9);
+  --pendiente-highlight-bg-soft: rgb(254 243 199 / 0.15);
+  --pendiente-highlight-bg-static: rgb(254 243 199 / 0.75);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #11151b;
+  --foreground: #eef1f5;
+  --card: #191f28;
+  --card-foreground: #eef1f5;
+  --popover: #1e2530;
+  --popover-foreground: #eef1f5;
+  --primary: #8fb3d9;
+  --primary-foreground: #0f1722;
+  --secondary: #232b36;
+  --secondary-foreground: #e4e9f0;
+  --muted: #222a35;
+  --muted-foreground: #9aa5b4;
+  --accent: #26303d;
+  --accent-foreground: #eef1f5;
+  --destructive: #e5534b;
+  --border: #2b3442;
+  --input: #313b4b;
+  --ring: #8fb3d9;
+
+  --brand: #d44638;
+  --brand-foreground: #ffffff;
+
+  --sidebar: #151b23;
+  --sidebar-foreground: #eef1f5;
+
+  --estado-disponible: #1b2c23;
+  --estado-disponible-ink: #9fc7ae;
+  --estado-ocupada: #2f1f21;
+  --estado-ocupada-ink: #dfa3a0;
+  --estado-aislamiento: #2e271a;
+  --estado-aislamiento-ink: #d9bf82;
+  --estado-deshabilitada: #22272f;
+  --estado-deshabilitada-ink: #aeb6c2;
+
+  --pendiente-highlight-bg: rgb(245 158 11 / 0.22);
+  --pendiente-highlight-bg-soft: rgb(245 158 11 / 0.08);
+  --pendiente-highlight-bg-static: rgb(245 158 11 / 0.2);
 }
 
 @layer base {
@@ -117,18 +168,18 @@
   }
   18%,
   32% {
-    background-color: rgb(254 243 199 / 0.9);
+    background-color: var(--pendiente-highlight-bg);
     box-shadow:
       0 0 0 2px #f59e0b,
       0 6px 16px -4px rgb(245 158 11 / 0.32);
   }
   46% {
-    background-color: rgb(254 243 199 / 0.15);
+    background-color: var(--pendiente-highlight-bg-soft);
     box-shadow: 0 0 0 1px rgb(245 158 11 / 0.35);
   }
   60%,
   74% {
-    background-color: rgb(254 243 199 / 0.9);
+    background-color: var(--pendiente-highlight-bg);
     box-shadow:
       0 0 0 2px #f59e0b,
       0 6px 16px -4px rgb(245 158 11 / 0.32);
@@ -142,7 +193,7 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-pendiente-destacado {
     animation: none;
-    background-color: rgb(254 243 199 / 0.75);
+    background-color: var(--pendiente-highlight-bg-static);
     box-shadow: 0 0 0 2px #f59e0b;
   }
 }

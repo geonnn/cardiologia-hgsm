@@ -8,7 +8,7 @@ export function EstadoBadge({ estado, className }: { estado: EstadoCama; classNa
   return (
     <Badge
       className={cn(
-        'h-auto gap-1.5 bg-white/65 px-2.5 py-1 text-sm font-semibold text-inherit [&>svg]:size-4!',
+        'h-auto gap-1.5 bg-white/65 px-2.5 py-1 text-sm font-semibold text-inherit dark:bg-black/30 [&>svg]:size-4!',
         className,
       )}
     >
