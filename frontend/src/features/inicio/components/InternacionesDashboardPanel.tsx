@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ChevronRightIcon, ClockIcon, LogOutIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { Badge } from '@/components/ui/badge'
@@ -56,6 +56,9 @@ interface InternacionesDashboardPanelProps {
   onReintentarCamas: () => void
   /** Contador externo (botón "Actualizar" del encabezado) para refrescar las altas. */
   refreshVersion: number
+  /** true cuando todo el tablero está atenuado por una recarga global (evita doble opacidad). */
+  actualizandoGlobal?: boolean
+  onVersionCargada?: (version: number, error: string | null) => void
   className?: string
 }
 
@@ -71,6 +74,8 @@ export function InternacionesDashboardPanel({
   errorCamas,
   onReintentarCamas,
   refreshVersion,
+  actualizandoGlobal = false,
+  onVersionCargada,
   className,
 }: InternacionesDashboardPanelProps) {
   const [tab, setTab] = useState<TabInternaciones>('estadia')
@@ -89,6 +94,11 @@ export function InternacionesDashboardPanel({
     }),
     { deps: [refreshVersion, reintentoAltas] },
   )
+
+  useEffect(() => {
+    if (altasQuery.cargando) return
+    onVersionCargada?.(refreshVersion, altasQuery.error)
+  }, [altasQuery.cargando, altasQuery.error, refreshVersion, onVersionCargada])
 
   const altas = altasQuery.data?.items ?? []
   const totalAltas = altasQuery.data?.totalCount ?? 0
@@ -123,12 +133,14 @@ export function InternacionesDashboardPanel({
 
   const panelId = 'inicio-internaciones-tabpanel'
 
+  const atenuarLocal = !actualizandoGlobal && actualizando
+
   return (
     <Card
-      aria-busy={actualizando}
+      aria-busy={actualizandoGlobal || actualizando}
       className={cn(
         'flex min-h-0 flex-1 flex-col gap-2 overflow-hidden py-3 transition-opacity',
-        actualizando && 'opacity-70',
+        atenuarLocal && 'pointer-events-none opacity-50 select-none',
         className,
       )}
     >

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CheckCircle2Icon, ChevronRightIcon, ClipboardListIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { Badge } from '@/components/ui/badge'
@@ -32,6 +32,9 @@ const LIMITE_CONSULTA = 30
 interface PendientesDashboardPanelProps {
   /** Contador externo (botón "Actualizar" del encabezado) para refrescar el listado. */
   refreshVersion: number
+  /** true cuando todo el tablero está atenuado por una recarga global (evita doble opacidad). */
+  actualizandoGlobal?: boolean
+  onVersionCargada?: (version: number, error: string | null) => void
   className?: string
 }
 
@@ -41,6 +44,8 @@ interface PendientesDashboardPanelProps {
  */
 export function PendientesDashboardPanel({
   refreshVersion,
+  actualizandoGlobal = false,
+  onVersionCargada,
   className,
 }: PendientesDashboardPanelProps) {
   const [sector, setSector] = useState<FiltroSector>('todos')
@@ -59,6 +64,11 @@ export function PendientesDashboardPanel({
     { deps: [refreshVersion, reintento] },
   )
 
+  useEffect(() => {
+    if (query.cargando) return
+    onVersionCargada?.(refreshVersion, query.error)
+  }, [query.cargando, query.error, refreshVersion, onVersionCargada])
+
   const pendientes = query.data?.items ?? []
   const totalCount = query.data?.totalCount ?? 0
   const cargandoInicial = query.cargando && query.data === undefined
@@ -75,12 +85,14 @@ export function PendientesDashboardPanel({
   const visibles = pendientes.slice(0, cantidadVisible)
   const restantes = Math.max(0, totalCount - visibles.length)
 
+  const atenuarLocal = !actualizandoGlobal && actualizando
+
   return (
     <Card
-      aria-busy={actualizando}
+      aria-busy={actualizandoGlobal || actualizando}
       className={cn(
         'flex min-h-0 flex-1 flex-col gap-2 overflow-hidden py-3 transition-opacity',
-        actualizando && 'opacity-70',
+        atenuarLocal && 'pointer-events-none opacity-50 select-none',
         className,
       )}
     >
