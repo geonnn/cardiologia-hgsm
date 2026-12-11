@@ -134,7 +134,11 @@ function NuevaInternacionForm() {
     (pacienteIdInicial ? pacientePrefijadoQuery.error : null)
 
   const volver = () => {
-    if (desde === 'pacientes') {
+    if (desde === 'inicio') {
+      navigate('/')
+    } else if (desde === 'camas') {
+      navigate('/camas')
+    } else if (desde === 'pacientes') {
       navigate('/pacientes')
     } else if (pacienteIdInicial) {
       navigate(`/pacientes/${pacienteIdInicial}`)
@@ -180,7 +184,11 @@ function NuevaInternacionForm() {
       })
 
       toast.success('Internación registrada correctamente')
-      navigate(`/internaciones/${nuevaId}`, { replace: true })
+      const destinoDetalle =
+        desde === 'inicio' || desde === 'pacientes'
+          ? `/internaciones/${nuevaId}?desde=${desde}`
+          : `/internaciones/${nuevaId}`
+      navigate(destinoDetalle, { replace: true })
     } catch (err: unknown) {
       setErrorServidor(mensajeDeError(err))
     } finally {
@@ -195,11 +203,15 @@ function NuevaInternacionForm() {
           <Button type="button" variant="outline" size="sm" onClick={volver}>
             <ArrowLeftIcon className="size-4" />
             <span>
-              {desde === 'pacientes'
-                ? 'Volver a pacientes'
-                : pacienteIdInicial
-                  ? 'Volver a la ficha del paciente'
-                  : 'Volver a camas'}
+              {desde === 'inicio'
+                ? 'Volver al inicio'
+                : desde === 'camas'
+                  ? 'Volver a camas'
+                  : desde === 'pacientes'
+                    ? 'Volver a pacientes'
+                    : pacienteIdInicial
+                      ? 'Volver a la ficha del paciente'
+                      : 'Volver a camas'}
             </span>
           </Button>
         </div>

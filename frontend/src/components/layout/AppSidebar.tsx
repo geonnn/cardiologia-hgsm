@@ -1,21 +1,22 @@
 import { useState } from 'react'
 import {
-  BedDoubleIcon,
+  BedSingleIcon,
   Building2Icon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ClipboardListIcon,
+  ClipboardPlusIcon,
   HeartPulseIcon,
   HomeIcon,
   LogOutIcon,
-  PlusIcon,
   StethoscopeIcon,
   UserCogIcon,
   UserIcon,
+  UserPlusIcon,
   UsersIcon,
   type LucideIcon,
 } from 'lucide-react'
-import { NavLink } from 'react-router'
+import { NavLink, useLocation } from 'react-router'
 import logoImg from '@/assets/logo-icono.webp'
 import {
   AlertDialog,
@@ -38,13 +39,20 @@ interface AppSidebarProps {
   onNavigate?: () => void
 }
 
-type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean }
+type NavItem = {
+  to: string
+  label: string
+  icon: LucideIcon
+  end?: boolean
+  /** Rutas hijas con acceso propio en la sidebar que no deben marcar este ítem como activo. */
+  exclude?: ReadonlyArray<string>
+}
 
 /** Vistas principales del servicio: arriba y destacadas. */
 const NAV_PRINCIPAL: ReadonlyArray<NavItem> = [
   { to: '/', label: 'Inicio', icon: HomeIcon, end: true },
-  { to: '/camas', label: 'Mapa de camas', icon: BedDoubleIcon },
-  { to: '/pacientes', label: 'Pacientes', icon: UsersIcon },
+  { to: '/camas', label: 'Mapa de camas', icon: BedSingleIcon },
+  { to: '/pacientes', label: 'Pacientes', icon: UsersIcon, exclude: ['/pacientes/nuevo'] },
 ]
 
 /** Catálogos (datos de referencia): abajo y más discretos. */
@@ -62,9 +70,27 @@ const NAV_ADMINISTRADOR: ReadonlyArray<NavItem> = [
 
 /** Barra lateral de navegación principal (colapsable a riel de íconos en desktop y drawer en mobile). */
 export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
+  const { pathname, search } = useLocation()
   const usuario = useSesion()?.usuario
   // El administrador sólo ve la gestión de usuarios; el resto del personal, las funciones asistenciales
   const admin = esAdministrador(usuario)
+  const desdeEnRutaActual =
+    pathname === '/internaciones/nueva' || pathname === '/pacientes/nuevo'
+      ? new URLSearchParams(search).get('desde')
+      : null
+  const nuevaInternacionTo =
+    pathname === '/' || (pathname === '/internaciones/nueva' && desdeEnRutaActual === 'inicio')
+      ? '/internaciones/nueva?desde=inicio'
+      : pathname === '/pacientes' ||
+          (pathname === '/internaciones/nueva' && desdeEnRutaActual === 'pacientes')
+        ? '/internaciones/nueva?desde=pacientes'
+        : '/internaciones/nueva'
+  const nuevoPacienteTo =
+    pathname === '/' || (pathname === '/pacientes/nuevo' && desdeEnRutaActual === 'inicio')
+      ? '/pacientes/nuevo?desde=inicio'
+      : pathname === '/camas' || (pathname === '/pacientes/nuevo' && desdeEnRutaActual === 'camas')
+        ? '/pacientes/nuevo?desde=camas'
+        : '/pacientes/nuevo'
   const [confirmarSalidaAbierto, setConfirmarSalidaAbierto] = useState(false)
   const {
     ejecutando: cerrandoSesion,
@@ -130,11 +156,11 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
         </button>
       </div>
 
-      {/* Acción principal global: Nueva internación */}
+      {/* Acciones rápidas globales */}
       {!admin && (
-        <div className={cn('px-3 pt-4 pb-1', !open && 'md:px-2')}>
+        <div className={cn('flex flex-col gap-2 px-3 pt-4', !open && 'md:px-2')}>
           <NavLink
-            to="/internaciones/nueva"
+            to={nuevaInternacionTo}
             onClick={onNavigate}
             title={!open ? 'Nueva internación' : undefined}
             aria-label="Nueva internación"
@@ -146,9 +172,30 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
               )
             }
           >
-            <PlusIcon className="size-4 shrink-0" strokeWidth={2.75} />
+            <ClipboardPlusIcon className="size-5 shrink-0" />
             <span className={cn('truncate', !open && 'md:hidden')}>Nueva internación</span>
           </NavLink>
+
+          <NavLink
+            to={nuevoPacienteTo}
+            onClick={onNavigate}
+            title={!open ? 'Nuevo paciente' : undefined}
+            aria-label="Nuevo paciente"
+            className={({ isActive }) =>
+              cn(
+                'flex h-9 items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/15 focus-visible:ring-3 focus-visible:ring-white/60 focus-visible:outline-none',
+                !open && 'md:mx-auto md:size-10 md:px-0',
+                isActive &&
+                  'border-white/50 bg-white/20 ring-2 ring-white/40 ring-offset-2 ring-offset-primary',
+              )
+            }
+          >
+            <UserPlusIcon className="size-5 shrink-0" />
+            <span className={cn('truncate', !open && 'md:hidden')}>Nuevo paciente</span>
+          </NavLink>
+
+          {/* Línea divisoria entre las acciones rápidas y la navegación principal */}
+          <div aria-hidden="true" className="mx-2 mt-1.5 border-t border-white/15" />
         </div>
       )}
 
@@ -271,7 +318,14 @@ interface SidebarLinkProps {
   secundario?: boolean
 }
 
-function SidebarLink({ item: { to, label, icon: Icon, end }, open, onNavigate, secundario = false }: SidebarLinkProps) {
+function SidebarLink({
+  item: { to, label, icon: Icon, end, exclude },
+  open,
+  onNavigate,
+  secundario = false,
+}: SidebarLinkProps) {
+  const { pathname } = useLocation()
+
   return (
     <NavLink
       to={to}
@@ -279,16 +333,17 @@ function SidebarLink({ item: { to, label, icon: Icon, end }, open, onNavigate, s
       onClick={onNavigate}
       title={!open ? label : undefined}
       aria-label={label}
-      className={({ isActive }) =>
-        cn(
+      className={({ isActive }) => {
+        const activo = isActive && !exclude?.includes(pathname)
+        return cn(
           'flex items-center gap-3 rounded-lg px-3.5 transition-colors',
           secundario ? 'h-9 text-[13px] font-normal' : 'h-10 text-sm font-medium',
           !open && 'md:justify-center md:gap-0 md:px-0',
-          isActive
+          activo
             ? 'bg-brand font-semibold text-brand-foreground shadow-xs'
             : 'text-primary-foreground/90 hover:bg-white/10 hover:text-white',
         )
-      }
+      }}
     >
       <Icon className={cn('shrink-0', secundario ? 'size-4' : 'size-5')} />
       <span className={cn('truncate', !open && 'md:hidden')}>{label}</span>
