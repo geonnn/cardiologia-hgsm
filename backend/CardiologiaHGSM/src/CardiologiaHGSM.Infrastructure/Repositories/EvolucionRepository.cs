@@ -10,6 +10,23 @@ namespace CardiologiaHGSM.Infrastructure.Repositories;
 public class EvolucionRepository(CardiologiaDbContext context)
     : RepositoryBase<Evolucion, Guid>(context), IEvolucionRepository
 {
+    public Task<Evolucion?> ObtenerPorIdEnInternacionAsync(
+        Guid internacionId,
+        Guid evolucionId,
+        CancellationToken ct = default)
+        => _dbSet.FirstOrDefaultAsync(
+            e => e.Id == evolucionId && e.InternacionId == internacionId,
+            ct);
+
+    public Task<Guid?> ObtenerUltimoIdAsync(Guid internacionId, CancellationToken ct = default)
+        => _dbSet
+            .AsNoTracking()
+            .Where(e => e.InternacionId == internacionId)
+            .OrderByDescending(e => e.Fecha)
+            .ThenByDescending(e => e.Id)
+            .Select(e => (Guid?)e.Id)
+            .FirstOrDefaultAsync(ct);
+
     public async Task<PaginatedList<Evolucion>> ListarPorInternacionAsync(
         Guid internacionId,
         int page = 1,

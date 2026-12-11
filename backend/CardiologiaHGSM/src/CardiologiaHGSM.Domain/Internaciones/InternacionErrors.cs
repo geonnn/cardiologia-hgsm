@@ -78,6 +78,14 @@ public static class InternacionErrors
         code: "Internacion.MotivoDuplicado",
         description: "El motivo de internación ya está asociado a esta internación.");
 
+    public static readonly Error EvolucionNoEncontrada = Error.NotFound(
+        code: "Internacion.EvolucionNoEncontrada",
+        description: "No se encontró la evolución especificada en la internación.");
+
+    public static readonly Error SoloUltimaEvolucionModificable = Error.Conflict(
+        code: "Internacion.SoloUltimaEvolucionModificable",
+        description: "Solo se permite modificar la última evolución registrada.");
+
     public static readonly Error EvolucionDetalleRequerido = Error.Validation(
         code: "Evolucion.DetalleRequerido",
         description: "El detalle de la evolución es obligatorio.");

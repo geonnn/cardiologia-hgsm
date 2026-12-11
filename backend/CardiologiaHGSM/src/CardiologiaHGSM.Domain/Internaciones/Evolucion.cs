@@ -32,9 +32,28 @@ public class Evolucion
         };
     }
 
+    public ErrorOr<Success> Modificar(
+        string detalle,
+        DateTimeOffset? fecha = null,
+        DateTimeOffset? ahora = null,
+        DateTimeOffset? fechaIngreso = null)
+    {
+        var referencia = (ahora ?? DateTimeOffset.UtcNow).ToUniversalTime();
+        var fechaUtc = fecha?.ToUniversalTime();
+        var errores = ValidarDatos(detalle, fechaUtc, referencia, fechaIngreso?.ToUniversalTime());
+        if (errores.Count > 0)
+            return errores;
+
+        Detalle = detalle.Trim();
+        if (fechaUtc.HasValue)
+            Fecha = fechaUtc.Value;
+
+        return Result.Success;
+    }
+
     private static List<Error> ValidarDatos(
         string detalle,
-        DateTimeOffset fecha,
+        DateTimeOffset? fecha,
         DateTimeOffset ahora,
         DateTimeOffset? fechaIngreso)
     {
@@ -43,7 +62,7 @@ public class Evolucion
         if (ValidarDetalle(detalle) is { } errorDetalle)
             errores.Add(errorDetalle);
 
-        if (ValidarFecha(fecha, ahora, fechaIngreso) is { } errorFecha)
+        if (fecha.HasValue && ValidarFecha(fecha.Value, ahora, fechaIngreso) is { } errorFecha)
             errores.Add(errorFecha);
 
         return errores;
