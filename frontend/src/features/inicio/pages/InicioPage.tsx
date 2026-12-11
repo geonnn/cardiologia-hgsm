@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import {
   ActivityIcon,
-  ArrowLeftRightIcon,
   ArrowRightIcon,
   BedDoubleIcon,
   CalendarPlusIcon,
   CheckCircle2Icon,
   RefreshCwIcon,
+  ShieldAlertIcon,
   UserPlusIcon,
 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
@@ -40,10 +40,8 @@ export function InicioPage() {
     camasHabilitadas,
     camasOcupadas,
     camasDisponibles,
+    camasAislamiento,
     porcentajeOcupacion,
-    ucoEnSala,
-    salaEnUco,
-    manejoCruzado,
     ingresosHoyUco,
     ingresosHoySala,
     ingresosHoy,
@@ -205,42 +203,20 @@ export function InicioPage() {
             <CardContent className="flex flex-1 flex-col justify-between gap-1.5">
               <div className="flex min-h-10 items-start justify-between gap-2 @[960px]/main:min-h-7 @[960px]/main:items-center">
                 <span className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
-                  Pacientes con Manejo distinto al sector
+                  Camas en aislamiento
                 </span>
-                <span
-                  className={cn(
-                    "grid size-7 shrink-0 place-items-center rounded-lg",
-                    manejoCruzado > 0
-                      ? "bg-estado-aislamiento text-estado-aislamiento-ink"
-                      : "bg-muted text-muted-foreground",
-                  )}
-                >
-                  <ArrowLeftRightIcon className="size-3.5" />
+                <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-estado-aislamiento text-estado-aislamiento-ink">
+                  <ShieldAlertIcon className="size-3.5" />
                 </span>
               </div>
               <span className="flex h-7 items-center text-2xl leading-none font-extrabold tracking-tight text-foreground tabular-nums">
-                {manejoCruzado}
+                {camasAislamiento}
               </span>
               <p className="text-sm text-muted-foreground tabular-nums">
-                {manejoCruzado === 0 ? (
-                  "Todos los pacientes en su sector"
-                ) : (
-                  <>
-                    {ucoEnSala > 0 && (
-                      <>
-                        <strong className="text-foreground">{ucoEnSala}</strong>{" "}
-                        UCO en Sala
-                      </>
-                    )}
-                    {ucoEnSala > 0 && salaEnUco > 0 && " · "}
-                    {salaEnUco > 0 && (
-                      <>
-                        <strong className="text-foreground">{salaEnUco}</strong>{" "}
-                        Sala en UCO
-                      </>
-                    )}
-                  </>
-                )}
+                <strong className="text-foreground">{uco.aislamiento}</strong>{" "}
+                en UCO ·{" "}
+                <strong className="text-foreground">{sala.aislamiento}</strong>{" "}
+                en Sala
               </p>
             </CardContent>
           </Card>

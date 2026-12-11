@@ -68,27 +68,22 @@ export function useDashboard() {
   const camasHabilitadas = uco.habilitadas + sala.habilitadas
   const camasOcupadas = uco.ocupadas + sala.ocupadas
   const camasDisponibles = uco.disponibles + sala.disponibles
+  const camasAislamiento = uco.aislamiento + sala.aislamiento
   const camasDeshabilitadas = uco.deshabilitadas + sala.deshabilitadas
   const porcentajeOcupacion =
     camasHabilitadas > 0 ? Math.round((camasOcupadas / camasHabilitadas) * 100) : 0
 
-  let ucoEnSala = 0
-  let salaEnUco = 0
   let ingresosHoyUco = 0
   let ingresosHoySala = 0
 
   for (const cama of camas) {
     if (!cama.paciente) continue
-    if (cama.sector === 'Sala' && cama.paciente.manejo === 'UCO') ucoEnSala += 1
-    else if (cama.sector === 'UCO' && cama.paciente.manejo === 'Sala') salaEnUco += 1
-
     if (cama.paciente.diasInternado === 0) {
       if (cama.sector === 'UCO') ingresosHoyUco += 1
       else ingresosHoySala += 1
     }
   }
 
-  const manejoCruzado = ucoEnSala + salaEnUco
   const ingresosHoy = ingresosHoyUco + ingresosHoySala
 
   const internacionesMayorEstadia: InternacionActivaResumen[] = camas
@@ -120,11 +115,9 @@ export function useDashboard() {
     camasHabilitadas,
     camasOcupadas,
     camasDisponibles,
+    camasAislamiento,
     camasDeshabilitadas,
     porcentajeOcupacion,
-    ucoEnSala,
-    salaEnUco,
-    manejoCruzado,
     ingresosHoyUco,
     ingresosHoySala,
     ingresosHoy,
