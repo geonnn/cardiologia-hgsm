@@ -7,8 +7,9 @@ import type { PacienteInternado, Sector } from '../types'
 import { resumirMotivos, textoDiasInternacion } from '../utils'
 
 const CHIP_MOTIVO_CLASS =
-  'inline-flex items-center rounded border border-estado-ocupada-ink/15 bg-estado-ocupada/55 px-1.5 py-0.5 text-sm font-semibold text-estado-ocupada-ink'
-const CHIP_MAS_CLASS = 'inline-flex shrink-0 items-center rounded bg-estado-ocupada-ink px-1.5 py-0.5 text-sm font-bold text-white'
+  'inline-flex items-center rounded border border-estado-ocupada-ink/15 bg-estado-ocupada/55 px-1.5 py-0.5 text-sm font-semibold text-estado-ocupada-ink dark:bg-estado-ocupada/85'
+const CHIP_MAS_CLASS =
+  'inline-flex shrink-0 items-center rounded bg-estado-ocupada-ink px-1.5 py-0.5 text-sm font-bold text-white dark:text-background'
 const MARGEN_SEGURIDAD_PX = 4
 
 interface MotivosResumenProps {
@@ -88,7 +89,7 @@ function MotivosResumen({ motivos }: MotivosResumenProps) {
   const variosVisibles = visibles.length >= 2
 
   return (
-    <div ref={contenedorRef} className="relative border-t border-black/10 pt-2">
+    <div ref={contenedorRef} className="relative border-t border-black/10 pt-2 dark:border-white/10">
       {totalMotivos >= 2 && (
         <div
           aria-hidden="true"
@@ -168,17 +169,17 @@ export function PacienteResumen({ paciente, sectorCama }: PacienteResumenProps) 
   const difiereManejo = manejo !== sectorCama
 
   return (
-    <div className="mt-auto flex flex-col gap-2.5 rounded-xl bg-white/80 p-3 text-foreground shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]">
+    <div className="mt-auto flex flex-col gap-2.5 rounded-xl bg-white/80 p-3 text-foreground shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] dark:bg-card/90 dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
       {difiereManejo && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded bg-primary px-2.5 py-1.5 text-sm font-bold text-primary-foreground">
           <span className="inline-flex items-center gap-1.5">
             <TriangleAlertIcon
-              className="size-4 shrink-0 text-estado-aislamiento"
+              className="size-4 shrink-0 text-estado-aislamiento dark:text-primary-foreground"
               aria-hidden="true"
             />
             Manejo {manejo}
           </span>
-          <span className="rounded bg-white/15 px-2 py-0.5 text-sm font-semibold">
+          <span className="rounded bg-white/15 px-2 py-0.5 text-sm font-semibold dark:bg-black/15">
             en {sectorCama}
           </span>
         </div>
@@ -189,15 +190,15 @@ export function PacienteResumen({ paciente, sectorCama }: PacienteResumenProps) 
           {nombreCompleto}
         </p>
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex items-center rounded border border-primary/20 bg-primary/5 px-1.5 py-0.5 text-sm font-semibold tabular-nums text-primary">
+          <span className="inline-flex items-center rounded border border-primary/20 bg-primary/5 px-1.5 py-0.5 text-sm font-semibold tabular-nums text-primary dark:bg-primary/15">
             {edad} años
           </span>
           <span
             className={cn(
               "inline-flex items-center rounded border px-1.5 py-0.5 text-sm font-semibold",
               sexo === "Femenino"
-                ? "border-rose-200/80 bg-rose-100/80 text-rose-800"
-                : "border-sky-200/80 bg-sky-100/80 text-sky-800",
+                ? "border-rose-200/80 bg-rose-100/80 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/20 dark:text-rose-200"
+                : "border-sky-200/80 bg-sky-100/80 text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/20 dark:text-sky-200",
             )}
           >
             {sexo.charAt(0)}
@@ -206,7 +207,7 @@ export function PacienteResumen({ paciente, sectorCama }: PacienteResumenProps) 
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
-        <span className="inline-flex items-center gap-1 rounded border border-estado-ocupada-ink/15 bg-estado-ocupada/55 px-1.5 py-0.5 text-sm font-bold text-estado-ocupada-ink">
+        <span className="inline-flex items-center gap-1 rounded border border-estado-ocupada-ink/15 bg-estado-ocupada/55 px-1.5 py-0.5 text-sm font-bold text-estado-ocupada-ink dark:bg-estado-ocupada/85">
           {textoDiasInternacion(diasInternado)}
         </span>
         <span className="inline-flex items-center gap-1.5 font-medium">

@@ -363,8 +363,8 @@ function EditarInternacionForm({
           </div>
 
           {camaDestinoSwap && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-950">
-              <ArrowLeftRightIcon className="mt-0.5 size-4 shrink-0 text-amber-700" />
+            <div className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-950 dark:border-amber-500/40 dark:bg-amber-950/45 dark:text-amber-100">
+              <ArrowLeftRightIcon className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-400" />
               <span>
                 <strong>Intercambio automático (swap):</strong> al guardar,{' '}
                 <strong>

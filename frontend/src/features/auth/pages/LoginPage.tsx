@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import logoImg from '@/assets/logo-icono.webp'
+import { ThemeToggle } from '@/components/layout'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   inicioSegunRol,
@@ -40,13 +41,17 @@ export function LoginPage() {
   }
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-background p-4">
+    <main className="relative grid min-h-dvh place-items-center bg-background px-4 py-14 sm:py-4">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>
+
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center justify-center gap-3">
           <img
             src={logoImg}
             alt=""
-            className="size-14 rounded-2xl bg-white object-cover shadow-sm ring-1 ring-black/5"
+            className="size-14 rounded-2xl bg-white object-cover shadow-sm ring-1 ring-black/5 dark:ring-white/10"
           />
           <div className="leading-tight">
             <p className="text-xl font-extrabold tracking-tight text-primary">Cardiología</p>

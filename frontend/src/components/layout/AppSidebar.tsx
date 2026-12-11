@@ -32,6 +32,7 @@ import { cerrarSesion } from '@/features/auth/api/authApi'
 import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { esAdministrador, useSesion } from '@/lib/sesion'
 import { cn } from '@/lib/utils'
+import { ThemeToggle } from './ThemeToggle'
 
 interface AppSidebarProps {
   open: boolean
@@ -115,7 +116,7 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
       <aside
       aria-label="Navegación principal"
       className={cn(
-        'fixed inset-y-0 left-0 z-40 flex h-full w-64 shrink-0 flex-col bg-primary text-primary-foreground shadow-md select-none transition-[transform,width,opacity] duration-200 ease-out md:static md:translate-x-0 md:opacity-100',
+        'fixed inset-y-0 left-0 z-40 flex h-full w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground shadow-md select-none transition-[transform,width,opacity] duration-200 ease-out md:static md:translate-x-0 md:opacity-100 dark:border-r dark:border-border',
         open
           ? 'translate-x-0 opacity-100 md:w-64'
           : 'pointer-events-none invisible -translate-x-full opacity-0 md:pointer-events-auto md:visible md:w-16',
@@ -138,7 +139,7 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
         />
         <div className={cn('min-w-0 flex-1', !open && 'md:hidden')}>
           <p className="truncate text-base font-extrabold tracking-tight text-white">Cardiología</p>
-          <p className="truncate text-xs text-primary-foreground/75">Hosp. Gral. San Martín</p>
+          <p className="truncate text-xs text-sidebar-foreground/75">Hosp. Gral. San Martín</p>
         </div>
         <button
           type="button"
@@ -146,7 +147,7 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
           title={open ? 'Ocultar panel lateral' : 'Mostrar panel lateral'}
           aria-label={open ? 'Ocultar panel lateral' : 'Mostrar panel lateral'}
           aria-expanded={open}
-          className="grid size-8 shrink-0 place-items-center rounded-md border border-white/20 text-primary-foreground/85 transition-colors hover:bg-white/15 hover:text-white"
+          className="grid size-8 shrink-0 place-items-center rounded-md border border-white/20 text-sidebar-foreground/85 transition-colors hover:bg-white/15 hover:text-white"
         >
           {open ? (
             <ChevronLeftIcon className="size-4" />
@@ -170,7 +171,7 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
                 !open && 'md:mx-auto md:size-10 md:px-0',
                 isActive
                   ? 'bg-brand text-brand-foreground'
-                  : 'bg-white text-primary hover:bg-white/90',
+                  : 'bg-white text-sidebar hover:bg-white/90 dark:border dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/15',
               )
             }
           >
@@ -189,7 +190,7 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
                 !open && 'md:mx-auto md:size-10 md:px-0',
                 isActive
                   ? 'bg-brand text-brand-foreground'
-                  : 'bg-white text-primary hover:bg-white/90',
+                  : 'bg-white text-sidebar hover:bg-white/90 dark:border dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/15',
               )
             }
           >
@@ -231,6 +232,11 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
         )}
       </nav>
 
+      {/* Selector de tema */}
+      <div className={cn('shrink-0 border-t border-white/15 px-3 py-2', !open && 'md:px-2')}>
+        <ThemeToggle variant="sidebar" open={open} />
+      </div>
+
       {/* Pie del Sidebar */}
       <div
         className={cn(
@@ -249,7 +255,7 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
               !open && 'md:grid md:size-9 md:flex-none md:place-items-center md:p-0',
               isActive
                 ? 'bg-brand text-brand-foreground shadow-xs'
-                : 'text-primary-foreground/85 hover:bg-white/10 hover:text-white',
+                : 'text-sidebar-foreground/85 hover:bg-white/10 hover:text-white',
             )
           }
         >
@@ -258,7 +264,7 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
             <p className="truncate text-sm font-semibold text-white">
               {usuario ? `${usuario.nombre} ${usuario.apellido}` : 'Personal de Guardia'}
             </p>
-            <p className="truncate text-sm text-primary-foreground/75 group-aria-[current=page]:text-brand-foreground/90">
+            <p className="truncate text-sm text-sidebar-foreground/75 group-aria-[current=page]:text-brand-foreground/90">
               {usuario?.email ?? 'Servicio Cardiología'}
             </p>
           </div>
@@ -268,7 +274,7 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
           title="Cerrar sesión"
           aria-label="Cerrar sesión"
           onClick={() => setConfirmarSalidaAbierto(true)}
-          className="grid size-9 shrink-0 place-items-center rounded-md border border-white/15 text-primary-foreground/85 transition-colors hover:border-transparent hover:bg-brand hover:text-brand-foreground"
+          className="grid size-9 shrink-0 place-items-center rounded-md border border-white/15 text-sidebar-foreground/85 transition-colors hover:border-transparent hover:bg-brand hover:text-brand-foreground"
         >
           <LogOutIcon className="size-4" />
         </button>
@@ -344,7 +350,7 @@ function SidebarLink({
           !open && 'md:justify-center md:gap-0 md:px-0',
           activo
             ? 'bg-brand font-semibold text-brand-foreground shadow-xs'
-            : 'text-primary-foreground/90 hover:bg-white/10 hover:text-white',
+            : 'text-sidebar-foreground/90 hover:bg-white/10 hover:text-white',
         )
       }}
     >

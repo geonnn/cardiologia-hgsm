@@ -87,8 +87,8 @@ export function PacientesTabla({
                     className={cn(
                       'text-sm font-semibold',
                       p.sexo === 'Femenino'
-                        ? 'bg-rose-100 text-rose-800'
-                        : 'bg-sky-100 text-sky-800',
+                        ? 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-200'
+                        : 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-200',
                     )}
                   >
                     {p.sexo}

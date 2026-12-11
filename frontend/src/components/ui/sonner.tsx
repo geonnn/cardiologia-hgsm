@@ -1,11 +1,14 @@
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
+import { useTema } from "@/lib/tema"
 
-// La app es solo tema claro: se quitó next-themes del componente original de shadcn.
 const Toaster = ({ ...props }: ToasterProps) => {
+  const { temaEfectivo } = useTema()
+  const esOscuro = temaEfectivo === "oscuro"
+
   return (
     <Sonner
-      theme="light"
+      theme={esOscuro ? "dark" : "light"}
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4" />,
@@ -16,9 +19,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }}
       style={
         {
-          "--normal-bg": "var(--foreground)",
-          "--normal-text": "var(--background)",
-          "--normal-border": "var(--foreground)",
+          "--normal-bg": esOscuro ? "var(--popover)" : "var(--foreground)",
+          "--normal-text": esOscuro ? "var(--popover-foreground)" : "var(--background)",
+          "--normal-border": esOscuro ? "var(--border)" : "var(--foreground)",
           "--border-radius": "var(--radius)",
         } as React.CSSProperties
       }
