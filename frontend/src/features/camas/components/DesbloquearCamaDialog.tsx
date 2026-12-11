@@ -1,4 +1,4 @@
-import { BedDoubleIcon, ExternalLinkIcon, ShieldAlertIcon, UserIcon } from 'lucide-react'
+import { BedSingleIcon, ExternalLinkIcon, ShieldAlertIcon, UserIcon } from 'lucide-react'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -71,7 +71,7 @@ export function DesbloquearCamaDialog({
                     </div>
                     <div className="flex items-center justify-center gap-2 font-semibold">
                       <span className="inline-flex items-center gap-1">
-                        <BedDoubleIcon className="size-3.5 shrink-0" />
+                        <BedSingleIcon className="size-3.5 shrink-0" />
                         <span>
                           Internado en{" "}
                           <strong>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BedDoubleIcon, ClipboardListIcon, EyeIcon, PlusIcon } from 'lucide-react'
+import { BedSingleIcon, ClipboardListIcon, EyeIcon, PlusIcon } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { Paginacion } from '@/components/layout'
 import { Badge } from '@/components/ui/badge'
@@ -237,7 +237,7 @@ export function HistorialInternacionesPanel({
                             )
                           )}
                           <span className="inline-flex items-center gap-1.5 text-base font-bold text-primary">
-                            <BedDoubleIcon className="size-4 shrink-0" />
+                            <BedSingleIcon className="size-4 shrink-0" />
                             <span>
                               Cama {item.cama.sector} #{item.cama.numeroCama}
                             </span>
