@@ -102,8 +102,10 @@ export function useCamas() {
     visibles,
     conteos,
     totalPorSector,
-    /** true sólo en la primera carga (todavía no hay datos para mostrar). */
-    cargandoInicial: visiblesQuery.cargando && visiblesQuery.data === undefined,
+    /** true sólo en la primera carga (todavía no hay datos completos para mostrar). */
+    cargandoInicial:
+      (visiblesQuery.cargando && visiblesQuery.data === undefined) ||
+      (todasQuery.cargando && todasQuery.data === undefined),
     /** true mientras se vuelve a consultar con datos ya en pantalla. */
     actualizando: visiblesQuery.cargando && visiblesQuery.data !== undefined,
     error: visiblesQuery.error ?? todasQuery.error,

@@ -46,3 +46,20 @@ export function OcupacionResumen({
     </Card>
   )
 }
+
+/** Relleno del resumen de ocupación mientras se cargan los conteos iniciales. */
+export function OcupacionResumenSkeleton() {
+  return (
+    <Card size="sm" className="ring-border" aria-hidden="true">
+      <CardContent className="flex flex-col gap-1 text-sm">
+        <div className="flex h-5 items-center justify-between gap-2">
+          <div className="h-4 w-28 animate-pulse rounded bg-muted" />
+          <div className="h-4 w-9 animate-pulse rounded bg-muted" />
+        </div>
+        <div className="flex h-5 items-center">
+          <div className="h-4 w-36 animate-pulse rounded bg-muted" />
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
