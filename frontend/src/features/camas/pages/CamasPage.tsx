@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { RegistrarAltaDialog, registrarAlta, type RegistrarAltaPayload } from '@/features/internaciones'
 import { mensajeDeError } from '@/lib/api'
+import { BloquearCamaDialog } from '../components/BloquearCamaDialog'
 import { CamaGrid } from '../components/CamaGrid'
 import { CamaGridSkeleton } from '../components/CamaGridSkeleton'
 import { DesbloquearCamaDialog } from '../components/DesbloquearCamaDialog'
@@ -17,6 +18,7 @@ import { OcupacionResumen, OcupacionResumenSkeleton } from '../components/Ocupac
 import { SectorSelector, SectorSelectorSkeleton } from '../components/SectorSelector'
 import { ESTADO_CONFIG } from '../constants'
 import { useCamas } from '../hooks/useCamas'
+import type { BloquearCamaRequest } from '../api/camasApi'
 import type { AccionCama, Cama, NuevaCama } from '../types'
 
 export function CamasPage() {
@@ -35,12 +37,15 @@ export function CamasPage() {
     cambiarSector,
     setFiltro,
     crearCama,
+    bloquearCama,
     cambiarEstado,
     eliminarCama,
   } = useCamas()
   const [creandoCama, setCreandoCama] = useState(false)
   const [altaAbierta, setAltaAbierta] = useState(false)
   const [camaParaAlta, setCamaParaAlta] = useState<Cama>()
+  const [bloquearAbierto, setBloquearAbierto] = useState(false)
+  const [camaParaBloquear, setCamaParaBloquear] = useState<Cama>()
   const [desbloquearAbierto, setDesbloquearAbierto] = useState(false)
   const [camaParaDesbloquear, setCamaParaDesbloquear] = useState<Cama>()
   const [eliminarAbierto, setEliminarAbierto] = useState(false)
@@ -70,6 +75,11 @@ export function CamasPage() {
         : `Egreso registrado. La cama ${descripcionCama} quedó disponible`,
     )
     recargar()
+  }
+
+  const confirmarBloqueo = async (cama: Cama, payload: BloquearCamaRequest) => {
+    await bloquearCama(cama, payload)
+    toast.success(`Cama ${cama.numero} de ${cama.sector} bloqueada por aislamiento`)
   }
 
   const confirmarDesbloqueo = async (cama: Cama) => {
@@ -121,6 +131,11 @@ export function CamasPage() {
     if (accion.id === 'fin-internacion' && cama.paciente) {
       setCamaParaAlta(cama)
       setAltaAbierta(true)
+      return
+    }
+    if (accion.id === 'bloquear') {
+      setCamaParaBloquear(cama)
+      setBloquearAbierto(true)
       return
     }
     if (accion.id === 'desbloquear') {
@@ -285,6 +300,13 @@ export function CamasPage() {
           onConfirmar={confirmarAlta}
         />
       )}
+
+      <BloquearCamaDialog
+        open={bloquearAbierto}
+        cama={camaParaBloquear}
+        onOpenChange={setBloquearAbierto}
+        onConfirmar={confirmarBloqueo}
+      />
 
       <DesbloquearCamaDialog
         open={desbloquearAbierto}

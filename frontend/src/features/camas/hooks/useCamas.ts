@@ -3,11 +3,13 @@ import { useApiQuery } from '@/hooks/useApiQuery'
 import { useFiltrosPersistidos } from '@/hooks/useFiltrosPersistidos'
 import {
   aCamas,
+  bloquearCama as bloquearCamaApi,
   cambiarEstadoCama,
   crearCama as crearCamaApi,
   eliminarCama as eliminarCamaApi,
   listarCamasRequest,
   type AccionEstadoApi,
+  type BloquearCamaRequest,
   type CamaDto,
 } from '../api/camasApi'
 import { ESTADOS, SECTORES } from '../constants'
@@ -83,7 +85,13 @@ export function useCamas() {
     return id
   }
 
-  /** RF-27 a RF-30. Si la API devuelve error (ej. 409), se propaga. */
+  /** RF-27. Si la API devuelve error (ej. 409), se propaga para que el diálogo lo muestre. */
+  const bloquearCama = async (cama: Cama, payload: BloquearCamaRequest) => {
+    await bloquearCamaApi(cama.id, payload)
+    recargar()
+  }
+
+  /** RF-28 a RF-30. Si la API devuelve error (ej. 409), se propaga. */
   const cambiarEstado = async (cama: Cama, accion: AccionEstadoApi) => {
     await cambiarEstadoCama(cama.id, accion)
     recargar()
@@ -113,6 +121,7 @@ export function useCamas() {
     cambiarSector,
     setFiltro,
     crearCama,
+    bloquearCama,
     cambiarEstado,
     eliminarCama,
   }
