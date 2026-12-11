@@ -276,19 +276,6 @@ export function TratamientosInternacionPanel({
                   <CardContent className="flex flex-col gap-2.5 px-5 py-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex flex-wrap items-center gap-2">
-                        {item.esUltimo && (
-                          <Badge
-                            className={cn(
-                              'font-semibold',
-                              estaActiva
-                                ? 'bg-emerald-600 text-white'
-                                : 'bg-primary text-primary-foreground',
-                            )}
-                          >
-                            {estaActiva ? 'Tratamiento vigente' : 'Último tratamiento'}
-                          </Badge>
-                        )}
-
                         <Badge
                           variant="secondary"
                           className="inline-flex items-center gap-1.5 bg-primary/10 px-2.5 py-1 text-sm font-semibold text-primary tabular-nums"
@@ -296,6 +283,19 @@ export function TratamientosInternacionPanel({
                           <CalendarIcon className="size-3.5" />
                           <span>{formatearFechaHora(item.fecha)}</span>
                         </Badge>
+
+                          {item.esUltimo && (
+                            <Badge
+                              className={cn(
+                                'font-semibold',
+                                estaActiva
+                                  ? 'bg-emerald-600 text-white'
+                                  : 'bg-primary text-primary-foreground',
+                              )}
+                            >
+                              {estaActiva ? 'Tratamiento vigente' : 'Último tratamiento'}
+                            </Badge>
+                          )}
                       </div>
 
                       {estaActiva && (
