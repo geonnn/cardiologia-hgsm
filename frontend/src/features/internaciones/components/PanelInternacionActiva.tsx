@@ -54,10 +54,9 @@ export function PanelInternacionActiva({
         <Badge
           variant="warning"
           size="sm"
-          title={textoAislamiento}
-          className="h-auto w-full justify-start gap-1.5 px-2.5 py-1"
+          className="h-auto w-full justify-start gap-1.5 rounded-xl px-2.5 py-1.5 text-left leading-snug whitespace-normal"
         >
-          <span className="truncate">{textoAislamiento}</span>
+          <span className="break-words">{textoAislamiento}</span>
         </Badge>
       )}
 

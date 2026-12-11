@@ -157,7 +157,13 @@ export interface paths {
                 };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BloquearCamaRequest"];
+                    "text/json": components["schemas"]["BloquearCamaRequest"];
+                    "application/*+json": components["schemas"]["BloquearCamaRequest"];
+                };
+            };
             responses: {
                 /** @description No Content */
                 204: {
@@ -165,6 +171,17 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
                 };
                 /** @description Not Found */
                 404: {
@@ -3141,6 +3158,11 @@ export interface components {
             titulo: string;
             descripcion: string;
         };
+        BloquearCamaRequest: {
+            /** Format: uuid */
+            internacionId: null | string;
+            aislamiento?: null | string;
+        };
         BloqueoAislamientoCamaDto: {
             /** Format: uuid */
             internacionId: string;
@@ -3408,6 +3430,9 @@ export interface components {
             diasInternado: number;
             /** Format: date-time */
             fechaInternacion: string;
+            aislamiento: null | string;
+            /** Format: uuid */
+            camaAislamientoId: null | string;
         };
         PacienteDetalleDto: {
             /** Format: uuid */

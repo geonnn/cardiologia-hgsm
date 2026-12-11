@@ -123,10 +123,6 @@ export function CamaCard({ cama, onAbrirFicha, onIniciarInternacion, onAccion }:
             </p>
           </div>
         </div>
-      ) : estado === "aislamiento" ? (
-        <div className="mt-auto rounded-xl bg-white/70 px-3 py-2.5 text-sm font-semibold text-estado-aislamiento-ink shadow-[inset_0_0_0_1px_rgba(100,67,0,0.12)]">
-          {config.nota}
-        </div>
       ) : esDisponible ? (
         <div className="mt-auto flex items-center justify-between gap-2 rounded-xl bg-white/60 px-3 py-2.5 text-sm font-semibold text-estado-disponible-ink shadow-[inset_0_0_0_1px_rgba(18,74,36,0.12)]">
           <span>{config.nota}</span>

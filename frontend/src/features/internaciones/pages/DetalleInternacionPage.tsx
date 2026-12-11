@@ -351,9 +351,9 @@ export function DetalleInternacionPage() {
                 <Badge
                   variant="surface"
                   size="sm"
-                  className="h-auto w-full justify-start gap-1.5 px-2.5 py-1.5 text-muted-foreground"
+                  className="h-auto w-full justify-start gap-1.5 rounded-xl px-2.5 py-1.5 text-left leading-snug whitespace-normal text-muted-foreground"
                 >
-                  <span className="truncate">{textoAislamiento}</span>
+                  <span className="break-words">{textoAislamiento}</span>
                 </Badge>
               )}
             </div>
@@ -491,16 +491,16 @@ export function DetalleInternacionPage() {
                   </span>
                 </div>
 
-                <div className="flex flex-col gap-1.5">
+                <div className="flex min-w-0 flex-col gap-1.5">
                   <span className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                     Aislamiento
                   </span>
                   {!internacion.aislamiento && !camaAislamientoDescripcion ? (
                     <span className="text-sm font-normal text-muted-foreground">Sin aislamiento</span>
                   ) : (
-                    <div className="flex flex-col items-start gap-1.5">
+                    <div className="flex min-w-0 flex-col items-start gap-1.5">
                       {internacion.aislamiento && (
-                        <span className="text-sm font-medium text-foreground">
+                        <span className="text-sm font-medium break-words text-foreground">
                           {internacion.aislamiento}
                         </span>
                       )}
@@ -508,11 +508,11 @@ export function DetalleInternacionPage() {
                         <Badge
                           variant={internacion.estaActiva ? 'warning' : 'secondary'}
                           className={cn(
-                            'gap-1.5',
+                            'h-auto max-w-full gap-1.5 rounded-xl px-2.5 py-1 text-left leading-snug whitespace-normal',
                             !internacion.estaActiva && 'font-semibold text-muted-foreground',
                           )}
                         >
-                          <span>
+                          <span className="break-words">
                             {internacion.estaActiva
                               ? `Bloquea cama ${camaAislamientoDescripcion} por aislamiento`
                               : `Cama bloqueada durante la internación: ${camaAislamientoDescripcion}`}

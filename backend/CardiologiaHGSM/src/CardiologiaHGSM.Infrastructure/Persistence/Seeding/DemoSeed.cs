@@ -1,6 +1,7 @@
 using CardiologiaHGSM.Domain.Camas;
 using CardiologiaHGSM.Domain.Camas.EstadoCama;
 using CardiologiaHGSM.Domain.Enums;
+using CardiologiaHGSM.Domain.Internaciones;
 using CardiologiaHGSM.Domain.Pacientes;
 using ErrorOr;
 using Microsoft.EntityFrameworkCore;
@@ -39,6 +40,7 @@ internal sealed class DemoSeed(CardiologiaDbContext dbContext, ILogger<DemoSeed>
             .ToHashSetAsync(ct);
 
         var episodiosCreados = 0;
+        var activasPorCama = new Dictionary<(Manejo Sector, int Numero), Internacion>();
         foreach (var episodio in episodios)
         {
             ct.ThrowIfCancellationRequested();
@@ -61,6 +63,10 @@ internal sealed class DemoSeed(CardiologiaDbContext dbContext, ILogger<DemoSeed>
                 Validar(internacion.DarAlta(DatosDemo.CondicionDeAlta(episodio), fechaFin, plan.Ahora));
                 Validar(cama.Liberar());
             }
+            else
+            {
+                activasPorCama[(episodio.Sector, episodio.NumeroCama)] = internacion;
+            }
 
             ocupaciones.Add(new Ocupacion(paciente.Id, cama.Id, ingreso, egreso));
             episodiosCreados++;
@@ -70,8 +76,13 @@ internal sealed class DemoSeed(CardiologiaDbContext dbContext, ILogger<DemoSeed>
         {
             switch (cama.Sector, cama.NumeroCama)
             {
-                case (Manejo.UCO, 5) or (Manejo.Sala, 14):
+                case (Manejo.UCO, 5) when activasPorCama.TryGetValue((Manejo.UCO, 4), out var internacionUco):
                     Validar(cama.BloquearPorAislamiento());
+                    Validar(internacionUco.AsociarCamaAislamiento(cama.Id));
+                    break;
+                case (Manejo.Sala, 14) when activasPorCama.TryGetValue((Manejo.Sala, 13), out var internacionSala):
+                    Validar(cama.BloquearPorAislamiento());
+                    Validar(internacionSala.AsociarCamaAislamiento(cama.Id));
                     break;
                 case (Manejo.UCO, 7) or (Manejo.Sala, 20):
                     Validar(cama.Deshabilitar());

@@ -57,7 +57,7 @@ export const ESTADO_CONFIG: Record<EstadoCama, EstadoConfig> = {
 export const ACCIONES_POR_ESTADO: Record<EstadoCama, ReadonlyArray<AccionCama>> = {
   disponible: [
     { id: 'nueva-internacion', label: 'Nueva internación' },
-    { id: 'bloquear', label: 'Bloquear por aislamiento', accionApi: 'bloquear', mensaje: 'bloqueada' }, // RF-27
+    { id: 'bloquear', label: 'Bloquear por aislamiento' }, // RF-27 (abre diálogo de selección)
     { id: 'deshabilitar', label: 'Deshabilitar cama', accionApi: 'deshabilitar', mensaje: 'deshabilitada' }, // RF-29
     { id: 'eliminar', label: 'Eliminar cama', tone: 'danger' },
   ],

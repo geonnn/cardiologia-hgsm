@@ -166,9 +166,11 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
             aria-label="Nueva internación"
             className={({ isActive }) =>
               cn(
-                'flex h-10 items-center justify-center gap-2 rounded-lg bg-white px-3.5 text-sm font-bold text-primary shadow-xs transition-colors hover:bg-white/90 focus-visible:ring-3 focus-visible:ring-white/60 focus-visible:outline-none',
+                'flex h-10 items-center justify-center gap-2 rounded-lg px-3.5 text-sm font-bold shadow-xs transition-colors focus-visible:ring-3 focus-visible:ring-white/60 focus-visible:outline-none',
                 !open && 'md:mx-auto md:size-10 md:px-0',
-                isActive && 'ring-2 ring-white/50 ring-offset-2 ring-offset-primary',
+                isActive
+                  ? 'bg-brand text-brand-foreground'
+                  : 'bg-white text-primary hover:bg-white/90',
               )
             }
           >
@@ -183,10 +185,11 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
             aria-label="Nuevo paciente"
             className={({ isActive }) =>
               cn(
-                'flex h-9 items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/15 focus-visible:ring-3 focus-visible:ring-white/60 focus-visible:outline-none',
+                'flex h-10 items-center justify-center gap-2 rounded-lg px-3.5 text-sm font-bold shadow-xs transition-colors focus-visible:ring-3 focus-visible:ring-white/60 focus-visible:outline-none',
                 !open && 'md:mx-auto md:size-10 md:px-0',
-                isActive &&
-                  'border-white/50 bg-white/20 ring-2 ring-white/40 ring-offset-2 ring-offset-primary',
+                isActive
+                  ? 'bg-brand text-brand-foreground'
+                  : 'bg-white text-primary hover:bg-white/90',
               )
             }
           >
@@ -242,10 +245,10 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
           aria-label="Mi cuenta"
           className={({ isActive }) =>
             cn(
-              'min-w-0 flex-1 rounded-lg px-2 py-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none',
+              'group min-w-0 flex-1 rounded-lg px-2 py-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none',
               !open && 'md:grid md:size-9 md:flex-none md:place-items-center md:p-0',
               isActive
-                ? 'bg-white/15 text-white ring-1 ring-white/25'
+                ? 'bg-brand text-brand-foreground shadow-xs'
                 : 'text-primary-foreground/85 hover:bg-white/10 hover:text-white',
             )
           }
@@ -255,7 +258,7 @@ export function AppSidebar({ open, onToggle, onNavigate }: AppSidebarProps) {
             <p className="truncate text-sm font-semibold text-white">
               {usuario ? `${usuario.nombre} ${usuario.apellido}` : 'Personal de Guardia'}
             </p>
-            <p className="truncate text-sm text-primary-foreground/75">
+            <p className="truncate text-sm text-primary-foreground/75 group-aria-[current=page]:text-brand-foreground/90">
               {usuario?.email ?? 'Servicio Cardiología'}
             </p>
           </div>

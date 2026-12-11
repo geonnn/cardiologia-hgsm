@@ -136,6 +136,29 @@ public class Internacion
         return Result.Success;
     }
 
+    public ErrorOr<Success> AsociarCamaAislamiento(Guid camaAislamientoId, string? aislamiento = null)
+    {
+        if (!this.EstaActiva)
+            return InternacionErrors.YaFinalizada;
+
+        if (this.CamaAislamientoId is not null)
+            return InternacionErrors.YaTieneCamaAislamiento;
+
+        if (camaAislamientoId == this.CamaId)
+            return InternacionErrors.CamaAislamientoIgualACamaAsignada;
+
+        if (aislamiento is not null)
+        {
+            if (ValidarAislamiento(aislamiento) is { } errorAislamiento)
+                return errorAislamiento;
+
+            this.Aislamiento = NormalizarOpcional(aislamiento);
+        }
+
+        this.CamaAislamientoId = camaAislamientoId;
+        return Result.Success;
+    }
+
     public ErrorOr<Success> LimpiarAislamiento()
     {
         if (!this.EstaActiva)

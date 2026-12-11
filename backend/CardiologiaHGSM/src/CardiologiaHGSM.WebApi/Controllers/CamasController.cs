@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using CardiologiaHGSM.Application.Camas.Commands.BloquearCama;
 using CardiologiaHGSM.Application.Camas.Commands.CambiarEstadoCama;
 using CardiologiaHGSM.Application.Camas.Commands.CrearCama;
 using CardiologiaHGSM.Application.Camas.Commands.EliminarCama;
@@ -63,16 +64,22 @@ public class CamasController : ApiControllerBase
         return result.Match(Ok, Problem);
     }
 
-    // RF-27
+    // RF-27: bloquear una cama disponible asociándola a una internación activa del mismo sector.
     [HttpPost("{id:guid}/bloquear")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
-    public Task<IActionResult> BloquearPorAislamiento(
+    public async Task<IActionResult> BloquearPorAislamiento(
         Guid id,
-        [FromServices] ICommandHandler<CambiarEstadoCamaCommand> handler,
+        [FromBody] BloquearCamaRequest request,
+        [FromServices] ICommandHandler<BloquearCamaCommand> handler,
         CancellationToken ct)
-        => CambiarEstado(id, AccionEstadoCama.BloquearPorAislamiento, handler, ct);
+    {
+        var command = new BloquearCamaCommand(id, request.InternacionId!.Value, request.Aislamiento);
+        var result = await handler.HandleAsync(command, ct);
+        return result.Match(_ => NoContent(), Problem);
+    }
 
     // RF-28
     [HttpPost("{id:guid}/desbloquear")]

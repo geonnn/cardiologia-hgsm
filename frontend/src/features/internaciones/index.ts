@@ -13,7 +13,7 @@ export {
   type PendienteActivo,
   type RegistrarAltaPayload,
 } from './api/internacionesApi'
-export { CONDICION_ALTA_POR_VALOR } from './constants'
+export { CONDICION_ALTA_POR_VALOR, MAX_LONGITUD_AISLAMIENTO } from './constants'
 export { HistorialInternacionesPanel } from './components/HistorialInternacionesPanel'
 export { PanelInternacionActiva } from './components/PanelInternacionActiva'
 export { RegistrarAltaDialog } from './components/RegistrarAltaDialog'

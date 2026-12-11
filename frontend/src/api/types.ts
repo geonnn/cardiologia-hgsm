@@ -47,6 +47,7 @@ export type CamaDto = Omit<Schemas['CamaDto'], 'sector' | 'ocupante' | 'bloquead
   ocupante: OcupanteCamaDto | null
   bloqueadaPor: BloqueoAislamientoCamaDto | null
 }
+export type BloquearCamaRequest = Schemas['BloquearCamaRequest']
 export type CrearCamaRequest = Schemas['CrearCamaRequest']
 
 // ---- Catálogos ----
