@@ -77,6 +77,7 @@ export type PaginatedListOfPendienteActivoDto = Omit<
 
 export type EvolucionDto = Schemas['EvolucionDto']
 export type CrearEvolucionRequest = Schemas['CrearEvolucionRequest']
+export type ModificarEvolucionRequest = Schemas['ModificarEvolucionRequest']
 export type PaginatedListOfEvolucionDto = Schemas['PaginatedListOfEvolucionDto']
 
 // ---- Tratamientos ----

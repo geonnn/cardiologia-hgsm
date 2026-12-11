@@ -1,7 +1,17 @@
 import { useState } from 'react'
-import { CalendarIcon, FileTextIcon, PlusIcon } from 'lucide-react'
+import { CalendarIcon, FileTextIcon, PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 import { Paginacion } from '@/components/layout'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -21,10 +31,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
+import { mensajeDeError } from '@/lib/api'
 import { formatearFechaHora } from '@/lib/fechas'
 import { cn } from '@/lib/utils'
+import type { Evolucion } from '../api/internacionesApi'
 import { useEvolucionesInternacion } from '../hooks/useEvolucionesInternacion'
-import { NuevaEvolucionDialog } from './NuevaEvolucionDialog'
+import { EvolucionDialog } from './EvolucionDialog'
 
 interface EvolucionesInternacionPanelProps {
   internacionId: string
@@ -33,7 +46,7 @@ interface EvolucionesInternacionPanelProps {
   onTotalCambio?: () => void
 }
 
-/** Listado cronológico, filtrado temporal y registro de notas de evolución clínica (HU-23, HU-24). */
+/** Listado cronológico, filtrado temporal, alta, edición de la última nota y eliminación de evoluciones clínicas (HU-23, HU-24). */
 export function EvolucionesInternacionPanel({
   internacionId,
   estaActiva,
@@ -41,6 +54,14 @@ export function EvolucionesInternacionPanel({
   onTotalCambio,
 }: EvolucionesInternacionPanelProps) {
   const [dialogoAbierto, setDialogoAbierto] = useState(false)
+  const [evolucionEnEdicion, setEvolucionEnEdicion] = useState<Evolucion | null>(null)
+  const [evolucionAEliminar, setEvolucionAEliminar] = useState<Evolucion | null>(null)
+  const modalEliminarAbierto = Boolean(evolucionAEliminar)
+  const {
+    ejecutando: eliminando,
+    bloqueado: bloqueoEliminacion,
+    ejecutar: ejecutarEliminacion,
+  } = useBloqueoAccion(modalEliminarAbierto)
 
   const {
     page,
@@ -55,6 +76,7 @@ export function EvolucionesInternacionPanel({
     tieneFiltrosActivos,
     rangoFechasInvalido,
     evoluciones,
+    ultimaEvolucion,
     totalCount,
     totalPages,
     cargandoInicial,
@@ -62,7 +84,33 @@ export function EvolucionesInternacionPanel({
     error,
     recargar,
     crear,
-  } = useEvolucionesInternacion(internacionId)
+    modificar,
+    eliminar,
+  } = useEvolucionesInternacion(internacionId, estaActiva)
+
+  const abrirNueva = () => {
+    setEvolucionEnEdicion(null)
+    setDialogoAbierto(true)
+  }
+
+  const abrirEditar = (item: Evolucion) => {
+    setEvolucionEnEdicion(item)
+    setDialogoAbierto(true)
+  }
+
+  const confirmarEliminacion = () => {
+    if (!evolucionAEliminar) return
+    return ejecutarEliminacion(async () => {
+      try {
+        await eliminar(evolucionAEliminar.id)
+        onTotalCambio?.()
+        toast.success('Evolución eliminada correctamente')
+        setEvolucionAEliminar(null)
+      } catch (err: unknown) {
+        toast.error(mensajeDeError(err))
+      }
+    })
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -130,7 +178,7 @@ export function EvolucionesInternacionPanel({
                 variant="brand"
                 size="sm"
                 className="font-semibold"
-                onClick={() => setDialogoAbierto(true)}
+                onClick={abrirNueva}
               >
                 <PlusIcon className="size-4" strokeWidth={2.5} />
                 <span>Nueva nota de evolución</span>
@@ -204,7 +252,7 @@ export function EvolucionesInternacionPanel({
                   variant="brand"
                   size="lg"
                   className="h-10 px-4 font-semibold"
-                  onClick={() => setDialogoAbierto(true)}
+                  onClick={abrirNueva}
                 >
                   <PlusIcon className="size-4" strokeWidth={2.5} />
                   <span>Nueva nota de evolución</span>
@@ -216,19 +264,74 @@ export function EvolucionesInternacionPanel({
           <>
             <div className="flex flex-col gap-3 [overflow-anchor:none]">
               {evoluciones.map((item) => (
-                <Card key={item.id} className="gap-0 border-l-4 border-l-primary/50 py-0">
+                <Card
+                  key={item.id}
+                  className={cn(
+                    'gap-0 border-l-4 py-0 transition-colors',
+                    item.esUltima
+                      ? 'border-l-primary bg-card shadow-xs ring-1 ring-primary/15'
+                      : 'border-l-muted-foreground/30 bg-muted/20',
+                  )}
+                >
                   <CardContent className="flex flex-col gap-2.5 px-5 py-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Badge
-                        variant="secondary"
-                        className="inline-flex items-center gap-1.5 bg-primary/10 px-2.5 py-1 text-sm font-semibold text-primary tabular-nums"
-                      >
-                        <CalendarIcon className="size-3.5" />
-                        <span>{formatearFechaHora(item.fecha)}</span>
-                      </Badge>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge
+                          variant="secondary"
+                          className="inline-flex items-center gap-1.5 bg-primary/10 px-2.5 py-1 text-sm font-semibold text-primary tabular-nums"
+                        >
+                          <CalendarIcon className="size-3.5" />
+                          <span>{formatearFechaHora(item.fecha)}</span>
+                        </Badge>
+
+                          {item.esUltima && (
+                            <Badge
+                              className={cn(
+                                'font-semibold',
+                                estaActiva
+                                  ? 'bg-emerald-600 text-white'
+                                  : 'bg-primary text-primary-foreground',
+                              )}
+                            >
+                              Última evolución
+                            </Badge>
+                          )}
+                      </div>
+
+                      {estaActiva && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          {item.esUltima && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => abrirEditar(item)}
+                            >
+                              <PencilIcon className="size-3.5" />
+                              <span>Editar</span>
+                            </Button>
+                          )}
+
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                            onClick={() => setEvolucionAEliminar(item)}
+                          >
+                            <Trash2Icon className="size-3.5" />
+                            <span>Eliminar</span>
+                          </Button>
+                        </div>
+                      )}
                     </div>
 
-                    <p className="min-w-0 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
+                    <p
+                      className={cn(
+                        'min-w-0 text-sm leading-relaxed break-words whitespace-pre-wrap [overflow-wrap:anywhere]',
+                        item.esUltima ? 'text-foreground' : 'text-foreground/85',
+                      )}
+                    >
                       {item.detalle}
                     </p>
                   </CardContent>
@@ -251,17 +354,73 @@ export function EvolucionesInternacionPanel({
         )}
       </div>
 
-      {/* Modal de creación */}
-      <NuevaEvolucionDialog
+      {/* Modal de creación / edición de la última evolución */}
+      <EvolucionDialog
         open={dialogoAbierto}
+        evolucion={evolucionEnEdicion}
+        ultimaEvolucionDetalle={ultimaEvolucion?.detalle ?? null}
         fechaIngresoIso={fechaIngresoIso}
-        onOpenChange={setDialogoAbierto}
+        onOpenChange={(next) => {
+          setDialogoAbierto(next)
+          if (!next) setEvolucionEnEdicion(null)
+        }}
         onGuardar={async (payload) => {
-          await crear(payload)
-          onTotalCambio?.()
-          toast.success('Evolución registrada correctamente')
+          if (evolucionEnEdicion) {
+            await modificar(evolucionEnEdicion.id, payload)
+            toast.success('Evolución actualizada correctamente')
+          } else {
+            await crear({ detalle: payload.detalle, fecha: payload.fecha })
+            onTotalCambio?.()
+            toast.success('Evolución registrada correctamente')
+          }
         }}
       />
+
+      {/* Confirmación de eliminación */}
+      <AlertDialog
+        open={Boolean(evolucionAEliminar)}
+        onOpenChange={(next) => {
+          if (!eliminando && !next) setEvolucionAEliminar(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-lg font-extrabold text-primary">
+              Eliminar evolución
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {evolucionAEliminar && (
+                <>
+                  ¿Seguro que querés eliminar la evolución del{' '}
+                  <strong className="text-foreground">
+                    {formatearFechaHora(evolucionAEliminar.fecha)}
+                  </strong>
+                  ? Esta acción no se puede deshacer.
+                  {evolucionAEliminar.esUltima &&
+                    ' Al ser la última evolución, el registro anterior (si existe) pasará a figurar como último.'}
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel size="lg" className="h-10 px-4" disabled={bloqueoEliminacion}>
+              Cancelar
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              size="lg"
+              className="h-10 px-4"
+              disabled={bloqueoEliminacion}
+              onClick={(e) => {
+                e.preventDefault()
+                void confirmarEliminacion()
+              }}
+            >
+              {eliminando ? 'Eliminando…' : 'Eliminar'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

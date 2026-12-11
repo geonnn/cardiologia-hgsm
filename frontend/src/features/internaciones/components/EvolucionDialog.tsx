@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { CopyIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -15,36 +16,47 @@ import { Textarea } from '@/components/ui/textarea'
 import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
 import { ahoraInputLocal, inputLocalAIsoUtc, isoAInputLocal } from '@/lib/fechas'
-import type { CrearEvolucionRequest } from '../api/internacionesApi'
-import { validarNuevaEvolucion, type ErroresNuevaEvolucion } from '../validaciones'
+import type { Evolucion } from '../api/internacionesApi'
+import { validarEvolucion, type ErroresEvolucion } from '../validaciones'
 
-interface NuevaEvolucionDialogProps {
+interface EvolucionDialogProps {
   open: boolean
+  evolucion?: Evolucion | null
+  ultimaEvolucionDetalle?: string | null
   fechaIngresoIso?: string
   onOpenChange: (open: boolean) => void
-  onGuardar: (payload: CrearEvolucionRequest) => Promise<unknown>
+  onGuardar: (payload: { detalle: string; fecha: string | null }) => Promise<unknown>
 }
 
-/** Modal de registro de nota de evolución clínica para una internación activa (HU-23 / RF-38). */
-export function NuevaEvolucionDialog({
+/** Modal de alta (HU-23 / RF-38) y edición de la última nota de evolución de una internación activa. */
+export function EvolucionDialog({
   open,
+  evolucion,
+  ultimaEvolucionDetalle,
   fechaIngresoIso,
   onOpenChange,
   onGuardar,
-}: NuevaEvolucionDialogProps) {
+}: EvolucionDialogProps) {
+  const esEdicion = Boolean(evolucion)
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="text-xl font-extrabold text-primary">
-            Nueva nota de evolución
+            {esEdicion ? 'Editar última evolución' : 'Nueva nota de evolución'}
           </DialogTitle>
           <DialogDescription>
-            Documentá la evolución de la internación.
+            {esEdicion
+              ? 'Modificá el detalle y/o la fecha de la última nota de evolución registrada.'
+              : 'Documentá la evolución de la internación.'}
           </DialogDescription>
         </DialogHeader>
 
-        <NuevaEvolucionForm
+        <EvolucionForm
+          key={evolucion?.id ?? 'nueva'}
+          evolucion={evolucion}
+          ultimaEvolucionDetalle={ultimaEvolucionDetalle}
           fechaIngresoIso={fechaIngresoIso}
           onSubmit={async (payload) => {
             await onGuardar(payload)
@@ -56,17 +68,25 @@ export function NuevaEvolucionDialog({
   )
 }
 
-function NuevaEvolucionForm({
+function EvolucionForm({
+  evolucion,
+  ultimaEvolucionDetalle,
   fechaIngresoIso,
   onSubmit,
 }: {
+  evolucion?: Evolucion | null
+  ultimaEvolucionDetalle?: string | null
   fechaIngresoIso?: string
-  onSubmit: (payload: CrearEvolucionRequest) => Promise<void>
+  onSubmit: (payload: { detalle: string; fecha: string | null }) => Promise<void>
 }) {
+  const esEdicion = Boolean(evolucion)
   const [ahoraStr] = useState(ahoraInputLocal)
-  const [fecha, setFecha] = useState(ahoraStr)
-  const [detalle, setDetalle] = useState('')
-  const [errores, setErrores] = useState<ErroresNuevaEvolucion>({})
+  const [fechaInicial] = useState(() =>
+    evolucion ? isoAInputLocal(evolucion.fecha) : ahoraStr,
+  )
+  const [fecha, setFecha] = useState(fechaInicial)
+  const [detalle, setDetalle] = useState(evolucion?.detalle ?? '')
+  const [errores, setErrores] = useState<ErroresEvolucion>({})
   const [errorServidor, setErrorServidor] = useState<string | null>(null)
   const { ejecutando: enviando, ejecutar } = useBloqueoAccion()
 
@@ -75,7 +95,13 @@ function NuevaEvolucionForm({
     if (enviando) return
     setErrorServidor(null)
 
-    const validacion = validarNuevaEvolucion({ fecha, detalle, fechaIngresoIso })
+    const fechaModificada = !esEdicion || fecha !== fechaInicial
+    const validacion = validarEvolucion({
+      fecha,
+      detalle,
+      validarFecha: fechaModificada,
+      fechaIngresoIso,
+    })
     setErrores(validacion)
     if (Object.keys(validacion).length > 0) return
 
@@ -83,8 +109,8 @@ function NuevaEvolucionForm({
       await ejecutar(
         () =>
           onSubmit({
-            fecha: inputLocalAIsoUtc(fecha),
             detalle: detalle.trim(),
+            fecha: fechaModificada && fecha ? inputLocalAIsoUtc(fecha) : null,
           }),
         'en-exito',
       )
@@ -123,9 +149,28 @@ function NuevaEvolucionForm({
         </Field>
 
         <Field data-invalid={errores.detalle ? true : undefined}>
-          <FieldLabel htmlFor="evolucion-detalle">
-            Detalle de la evolución <span className="text-destructive">*</span>
-          </FieldLabel>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <FieldLabel htmlFor="evolucion-detalle">
+              Detalle de la evolución <span className="text-destructive">*</span>
+            </FieldLabel>
+            {!esEdicion && ultimaEvolucionDetalle && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-7 gap-1.5 px-2 text-sm font-semibold text-primary hover:bg-primary/10 hover:text-primary"
+                onClick={() => {
+                  setDetalle(ultimaEvolucionDetalle)
+                  if (errores.detalle) {
+                    setErrores((prev) => ({ ...prev, detalle: undefined }))
+                  }
+                }}
+              >
+                <CopyIcon className="size-3.5" />
+                <span>Copiar última evolución</span>
+              </Button>
+            )}
+          </div>
           <Textarea
             id="evolucion-detalle"
             rows={7}
@@ -148,7 +193,11 @@ function NuevaEvolucionForm({
           </Button>
         </DialogClose>
         <Button type="submit" variant="brand" size="lg" className="h-10 px-4" disabled={enviando}>
-          {enviando ? 'Guardando…' : 'Registrar evolución'}
+          {enviando
+            ? 'Guardando…'
+            : esEdicion
+              ? 'Guardar cambios'
+              : 'Registrar evolución'}
         </Button>
       </DialogFooter>
     </form>
