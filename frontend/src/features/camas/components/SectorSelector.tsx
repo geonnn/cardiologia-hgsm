@@ -36,3 +36,20 @@ export function SectorSelector({ value, onChange, totalPorSector, ariaLabel = 'S
     </ToggleGroup>
   )
 }
+
+/** Relleno del selector de sector mientras se cargan los conteos iniciales. */
+export function SectorSelectorSkeleton({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        'grid w-full max-w-[420px] auto-cols-fr grid-flow-col gap-1 rounded-xl border bg-card p-1',
+        className,
+      )}
+    >
+      {SECTORES.map((s) => (
+        <div key={s} className="h-12 animate-pulse rounded-lg bg-muted" />
+      ))}
+    </div>
+  )
+}

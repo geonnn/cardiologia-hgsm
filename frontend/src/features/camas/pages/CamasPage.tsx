@@ -11,10 +11,10 @@ import { CamaGrid } from '../components/CamaGrid'
 import { CamaGridSkeleton } from '../components/CamaGridSkeleton'
 import { DesbloquearCamaDialog } from '../components/DesbloquearCamaDialog'
 import { EliminarCamaDialog } from '../components/EliminarCamaDialog'
-import { EstadoFilter } from '../components/EstadoFilter'
+import { EstadoFilter, EstadoFilterSkeleton } from '../components/EstadoFilter'
 import { NuevaCamaDialog } from '../components/NuevaCamaDialog'
-import { OcupacionResumen } from '../components/OcupacionResumen'
-import { SectorSelector } from '../components/SectorSelector'
+import { OcupacionResumen, OcupacionResumenSkeleton } from '../components/OcupacionResumen'
+import { SectorSelector, SectorSelectorSkeleton } from '../components/SectorSelector'
 import { ESTADO_CONFIG } from '../constants'
 import { useCamas } from '../hooks/useCamas'
 import type { AccionCama, Cama, NuevaCama } from '../types'
@@ -199,16 +199,24 @@ export function CamasPage() {
         sidebar={
           <>
             <SidebarSection title="Filtrar por estado">
-              <EstadoFilter variant="list" value={filtro} onChange={setFiltro} conteos={conteos} />
+              {cargandoInicial ? (
+                <EstadoFilterSkeleton variant="list" />
+              ) : (
+                <EstadoFilter variant="list" value={filtro} onChange={setFiltro} conteos={conteos} />
+              )}
             </SidebarSection>
             <SidebarSection>
-              <OcupacionResumen
-                sector={sector}
-                ocupadas={conteos.ocupada}
-                habilitadas={conteos.todos - conteos.deshabilitada}
-                deshabilitadas={conteos.deshabilitada}
-                total={conteos.todos}
-              />
+              {cargandoInicial ? (
+                <OcupacionResumenSkeleton />
+              ) : (
+                <OcupacionResumen
+                  sector={sector}
+                  ocupadas={conteos.ocupada}
+                  habilitadas={conteos.todos - conteos.deshabilitada}
+                  deshabilitadas={conteos.deshabilitada}
+                  total={conteos.todos}
+                />
+              )}
             </SidebarSection>
           </>
         }
@@ -216,12 +224,16 @@ export function CamasPage() {
         <PageTitle>Camas</PageTitle>
 
         <div className="flex items-center gap-3">
-          <SectorSelector
-            value={sector}
-            onChange={cambiarSector}
-            totalPorSector={totalPorSector}
-            className="min-w-0 flex-1"
-          />
+          {cargandoInicial ? (
+            <SectorSelectorSkeleton className="min-w-0 flex-1" />
+          ) : (
+            <SectorSelector
+              value={sector}
+              onChange={cambiarSector}
+              totalPorSector={totalPorSector}
+              className="min-w-0 flex-1"
+            />
+          )}
           <Button
             variant="brand"
             size="lg"
@@ -235,7 +247,11 @@ export function CamasPage() {
           </Button>
         </div>
 
-        <EstadoFilter className="@[860px]/main:hidden" value={filtro} onChange={setFiltro} conteos={conteos} />
+        {cargandoInicial ? (
+          <EstadoFilterSkeleton className="@[860px]/main:hidden" />
+        ) : (
+          <EstadoFilter className="@[860px]/main:hidden" value={filtro} onChange={setFiltro} conteos={conteos} />
+        )}
 
         <p className="sr-only" aria-live="polite">
           {cargandoInicial ? 'Cargando camas…' : `Mostrando ${visibles.length} camas de ${sector}`}

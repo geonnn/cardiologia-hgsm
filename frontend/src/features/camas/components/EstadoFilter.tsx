@@ -15,6 +15,14 @@ interface EstadoFilterProps {
 
 const OPCIONES: ReadonlyArray<FiltroEstado> = ['todos', ...ESTADOS]
 
+const ANCHOS_CHIPS: Record<FiltroEstado, string> = {
+  todos: 'w-20',
+  ocupada: 'w-28',
+  disponible: 'w-32',
+  aislamiento: 'w-36',
+  deshabilitada: 'w-36',
+}
+
 export function EstadoFilter({ value, onChange, conteos, variant = 'chips', className }: EstadoFilterProps) {
   const esLista = variant === 'list'
 
@@ -52,5 +60,37 @@ export function EstadoFilter({ value, onChange, conteos, variant = 'chips', clas
         </ToggleGroupItem>
       ))}
     </ToggleGroup>
+  )
+}
+
+/** Relleno de los filtros por estado mientras se cargan los conteos iniciales. */
+export function EstadoFilterSkeleton({
+  variant = 'chips',
+  className,
+}: {
+  variant?: 'chips' | 'list'
+  className?: string
+}) {
+  const esLista = variant === 'list'
+
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        'flex w-full gap-2',
+        esLista ? 'flex-col' : 'flex-wrap items-center justify-start pt-3 pb-1',
+        className,
+      )}
+    >
+      {OPCIONES.map((op) => (
+        <div
+          key={op}
+          className={cn(
+            'animate-pulse bg-muted',
+            esLista ? 'h-11 w-full rounded-xl' : cn('h-9 rounded-full', ANCHOS_CHIPS[op]),
+          )}
+        />
+      ))}
+    </div>
   )
 }
