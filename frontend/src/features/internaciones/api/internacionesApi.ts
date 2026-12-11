@@ -15,6 +15,7 @@ import type {
   InternacionPacienteDto,
   InternacionResumenDto,
   Manejo,
+  ModificarEvolucionRequest,
   ModificarInternacionRequest,
   ModificarTratamientoRequest,
   MotivoInternacionDto,
@@ -49,6 +50,7 @@ export type {
   InternacionPacienteDto,
   InternacionResumenDto,
   Manejo,
+  ModificarEvolucionRequest,
   ModificarTratamientoRequest,
   MotivoInternacionDto,
   ObraSocialDto,
@@ -386,6 +388,28 @@ export async function crearEvolucion(
     body,
   )
   return data.id
+}
+
+/** PUT api/internaciones/{internacionId}/evoluciones/{evolucionId} */
+export async function modificarEvolucion(
+  internacionId: string,
+  evolucionId: string,
+  payload: ModificarEvolucionRequest,
+): Promise<void> {
+  const body: ModificarEvolucionRequest = {
+    detalle: payload.detalle.trim(),
+    fecha: payload.fecha ?? null,
+  }
+
+  await api.put(`${BASE_PATH}/${internacionId}/evoluciones/${evolucionId}`, body)
+}
+
+/** DELETE api/internaciones/{internacionId}/evoluciones/{evolucionId} */
+export async function eliminarEvolucion(
+  internacionId: string,
+  evolucionId: string,
+): Promise<void> {
+  await api.delete(`${BASE_PATH}/${internacionId}/evoluciones/${evolucionId}`)
 }
 
 /** HU-25 / RF-40 — POST api/internaciones/{internacionId}/tratamientos */

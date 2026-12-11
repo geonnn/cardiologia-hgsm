@@ -35,7 +35,7 @@ export interface ErroresNuevoPendiente {
   descripcion?: string
 }
 
-export interface ErroresNuevaEvolucion {
+export interface ErroresEvolucion {
   fecha?: string
   detalle?: string
 }
@@ -178,21 +178,25 @@ export function validarNuevoPendiente(datos: {
   return errores
 }
 
-/** Validación cliente para alta de nota de evolución médica (HU-23 / RF-38). */
-export function validarNuevaEvolucion(datos: {
+/** Validación cliente para alta y modificación de notas de evolución médica (HU-23 / RF-38). */
+export function validarEvolucion(datos: {
   fecha: string
   detalle: string
+  validarFecha?: boolean
   fechaIngresoIso?: string
-}): ErroresNuevaEvolucion {
-  const errores: ErroresNuevaEvolucion = {}
-  const ahora = ahoraInputLocal()
+}): ErroresEvolucion {
+  const errores: ErroresEvolucion = {}
 
-  if (!datos.fecha) {
-    errores.fecha = 'La fecha y hora de evolución es obligatoria.'
-  } else if (datos.fecha > ahora) {
-    errores.fecha = 'La fecha de evolución no puede ser posterior a la fecha actual.'
-  } else if (datos.fechaIngresoIso && datos.fecha < isoAInputLocal(datos.fechaIngresoIso)) {
-    errores.fecha = 'La fecha de la evolución no puede ser anterior a la fecha de ingreso de la internación.'
+  if (datos.validarFecha !== false) {
+    const ahora = ahoraInputLocal()
+
+    if (!datos.fecha) {
+      errores.fecha = 'La fecha y hora de evolución es obligatoria.'
+    } else if (datos.fecha > ahora) {
+      errores.fecha = 'La fecha de evolución no puede ser posterior a la fecha actual.'
+    } else if (datos.fechaIngresoIso && datos.fecha < isoAInputLocal(datos.fechaIngresoIso)) {
+      errores.fecha = 'La fecha de la evolución no puede ser anterior a la fecha de ingreso de la internación.'
+    }
   }
 
   if (!datos.detalle.trim()) {

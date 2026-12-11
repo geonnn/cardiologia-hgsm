@@ -1,6 +1,8 @@
 using CardiologiaHGSM.Application.Common.Interfaces;
 using CardiologiaHGSM.Application.Common.Models;
 using CardiologiaHGSM.Application.Internaciones.Commands.CrearEvolucion;
+using CardiologiaHGSM.Application.Internaciones.Commands.EliminarEvolucion;
+using CardiologiaHGSM.Application.Internaciones.Commands.ModificarEvolucion;
 using CardiologiaHGSM.Application.Internaciones.Dtos;
 using CardiologiaHGSM.Application.Internaciones.Queries.ListarEvolucionesPorInternacion;
 using CardiologiaHGSM.Domain.Usuarios;
@@ -57,5 +59,45 @@ public class EvolucionesController : ApiControllerBase
         return result.Match(
             evolucionId => StatusCode(StatusCodes.Status201Created, new { id = evolucionId }),
             Problem);
+    }
+
+    // Modificar únicamente la última evolución registrada de una internación activa.
+    [HttpPut("{evolucionId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Modificar(
+        Guid internacionId,
+        Guid evolucionId,
+        [FromBody] ModificarEvolucionRequest request,
+        [FromServices] ICommandHandler<ModificarEvolucionCommand> handler,
+        CancellationToken ct)
+    {
+        var command = new ModificarEvolucionCommand(
+            internacionId,
+            evolucionId,
+            request.Detalle,
+            request.Fecha);
+
+        var result = await handler.HandleAsync(command, ct);
+        return result.Match(_ => NoContent(), Problem);
+    }
+
+    // Eliminar una evolución de una internación activa.
+    [HttpDelete("{evolucionId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Eliminar(
+        Guid internacionId,
+        Guid evolucionId,
+        [FromServices] ICommandHandler<EliminarEvolucionCommand> handler,
+        CancellationToken ct)
+    {
+        var command = new EliminarEvolucionCommand(internacionId, evolucionId);
+
+        var result = await handler.HandleAsync(command, ct);
+        return result.Match(_ => NoContent(), Problem);
     }
 }
