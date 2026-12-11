@@ -4,7 +4,6 @@ import { Link } from 'react-router'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import type { Sector } from '@/features/camas'
 import {
   listarPendientesActivosRequest,
   type PaginatedListOfPendienteActivoDto,
@@ -13,8 +12,12 @@ import { useApiQuery } from '@/hooks/useApiQuery'
 import { formatearFechaHora, formatearFechaHoraCorta } from '@/lib/fechas'
 import { cn } from '@/lib/utils'
 import { useFilasVisibles } from '../hooks/useFilasVisibles'
+import {
+  PendientesListadoDialog,
+  type FiltroSectorPendientes,
+} from './PendientesListadoDialog'
 
-type FiltroSector = 'todos' | Sector
+type FiltroSector = FiltroSectorPendientes
 
 const FILTROS_SECTOR: ReadonlyArray<{ valor: FiltroSector; label: string }> = [
   { valor: 'todos', label: 'Todos' },
@@ -41,6 +44,7 @@ export function PendientesDashboardPanel({
   className,
 }: PendientesDashboardPanelProps) {
   const [sector, setSector] = useState<FiltroSector>('todos')
+  const [modalAbierto, setModalAbierto] = useState(false)
   const [reintento, setReintento] = useState(0)
   const listaRef = useRef<HTMLDivElement>(null)
 
@@ -215,15 +219,32 @@ export function PendientesDashboardPanel({
               </ul>
 
               {restantes > 0 && (
-                <p className="flex h-6 shrink-0 items-end justify-center text-[11px] font-medium text-muted-foreground tabular-nums">
-                  +{restantes} {restantes === 1 ? 'pendiente más' : 'pendientes más'} sin resolver
-                  {sector === 'todos' ? '' : ` en ${sector}`}
-                </p>
+                <div className="flex h-6 shrink-0 items-end justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setModalAbierto(true)}
+                    className="inline-flex items-center gap-0.5 rounded px-2 py-0.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/10 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring tabular-nums"
+                  >
+                    <span>
+                      +{restantes} {restantes === 1 ? 'pendiente más' : 'pendientes más'} sin
+                      resolver{sector === 'todos' ? '' : ` en ${sector}`}
+                    </span>
+                    <ChevronRightIcon className="size-3" />
+                  </button>
+                </div>
               )}
             </>
           )}
         </div>
       </CardContent>
+
+      <PendientesListadoDialog
+        open={modalAbierto}
+        onOpenChange={setModalAbierto}
+        sector={sector}
+        onSectorChange={setSector}
+        refreshVersion={refreshVersion}
+      />
     </Card>
   )
 }
