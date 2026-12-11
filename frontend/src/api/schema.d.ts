@@ -3181,6 +3181,24 @@ export interface components {
             edad: number;
             sexo: components["schemas"]["Sexo"];
         };
+        InternacionAltaResumenDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            pacienteId: string;
+            pacienteNombre: string;
+            pacienteApellido: string;
+            /** Format: int32 */
+            numeroCama: number;
+            sector: components["schemas"]["Manejo"];
+            manejo: components["schemas"]["Manejo"];
+            /** Format: date-time */
+            fechaInternacion: string;
+            /** Format: date-time */
+            fechaFin: string;
+            condicionAlta: components["schemas"]["CondicionAlta"];
+            motivosInternacion: string[];
+        };
         InternacionResumenDto: {
             /** Format: uuid */
             id: string;
@@ -3319,6 +3337,19 @@ export interface components {
         };
         PaginatedListOfEvolucionDto: {
             items: components["schemas"]["EvolucionDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+            /** Format: int32 */
+            totalPages?: number;
+            hasPreviousPage?: boolean;
+            hasNextPage?: boolean;
+        };
+        PaginatedListOfInternacionAltaResumenDto: {
+            items: components["schemas"]["InternacionAltaResumenDto"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */

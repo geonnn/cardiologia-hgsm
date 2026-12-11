@@ -4,17 +4,20 @@ import { Link } from 'react-router'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import type { Sector } from '@/features/camas'
 import {
   listarPendientesActivosRequest,
   type PaginatedListOfPendienteActivoDto,
 } from '@/features/internaciones'
 import { useApiQuery } from '@/hooks/useApiQuery'
-import { diasDesde, formatearFechaHora } from '@/lib/fechas'
+import { formatearFechaHora, formatearFechaHoraCorta } from '@/lib/fechas'
 import { cn } from '@/lib/utils'
 import { useFilasVisibles } from '../hooks/useFilasVisibles'
+import {
+  PendientesListadoDialog,
+  type FiltroSectorPendientes,
+} from './PendientesListadoDialog'
 
-type FiltroSector = 'todos' | Sector
+type FiltroSector = FiltroSectorPendientes
 
 const FILTROS_SECTOR: ReadonlyArray<{ valor: FiltroSector; label: string }> = [
   { valor: 'todos', label: 'Todos' },
@@ -25,17 +28,6 @@ const FILTROS_SECTOR: ReadonlyArray<{ valor: FiltroSector; label: string }> = [
 const ALTURA_FILA_PX = 56
 const RESERVA_PIE_PX = 24
 const LIMITE_CONSULTA = 30
-
-const pad = (n: number) => String(n).padStart(2, '0')
-
-const formatearFechaCorta = (iso: string): string => {
-  const d = new Date(iso)
-  const hora = `${pad(d.getHours())}:${pad(d.getMinutes())}`
-  const dias = diasDesde(iso)
-  if (dias === 0) return `Hoy ${hora}`
-  if (dias === 1) return `Ayer ${hora}`
-  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${hora}`
-}
 
 interface PendientesDashboardPanelProps {
   /** Contador externo (botón "Actualizar" del encabezado) para refrescar el listado. */
@@ -52,6 +44,7 @@ export function PendientesDashboardPanel({
   className,
 }: PendientesDashboardPanelProps) {
   const [sector, setSector] = useState<FiltroSector>('todos')
+  const [modalAbierto, setModalAbierto] = useState(false)
   const [reintento, setReintento] = useState(0)
   const listaRef = useRef<HTMLDivElement>(null)
 
@@ -91,7 +84,7 @@ export function PendientesDashboardPanel({
         className,
       )}
     >
-      <CardHeader className="flex shrink-0 flex-row flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+      <CardHeader className="flex shrink-0 flex-row flex-wrap items-center justify-between gap-2 border-b [.border-b]:pb-2.5">
         <CardTitle className="flex items-center gap-2 text-sm font-bold text-primary">
           <ClipboardListIcon className="size-4 shrink-0" />
           <span>Pendientes</span>
@@ -113,7 +106,7 @@ export function PendientesDashboardPanel({
         <div
           role="group"
           aria-label="Filtrar pendientes por sector"
-          className="inline-flex shrink-0 items-center gap-0.5 rounded-md border bg-muted p-0.5 text-sm font-semibold"
+          className="-my-0.5 inline-flex h-6 shrink-0 items-center gap-0.5 rounded-md border bg-muted p-0.5 text-xs leading-none font-semibold"
         >
           {FILTROS_SECTOR.map((opcion) => {
             const activo = sector === opcion.valor
@@ -124,7 +117,7 @@ export function PendientesDashboardPanel({
                 aria-pressed={activo}
                 onClick={() => setSector(opcion.valor)}
                 className={cn(
-                  'rounded-sm px-2.5 py-1 transition-colors',
+                  'inline-flex h-full items-center rounded-sm px-2 transition-colors',
                   activo
                     ? 'bg-primary text-primary-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground',
@@ -183,7 +176,7 @@ export function PendientesDashboardPanel({
                     className="h-14 border-b border-border/70 last:border-b-0"
                   >
                     <Link
-                      to={`/internaciones/${item.internacionId}?tab=pendientes&desde=inicio`}
+                      to={`/internaciones/${item.internacionId}?tab=pendientes&pendienteId=${item.id}&desde=inicio`}
                       className="group flex h-full items-center gap-2.5 transition-colors hover:bg-muted/35 sm:-mx-2 sm:rounded-lg sm:px-2"
                     >
                       <span
@@ -216,7 +209,7 @@ export function PendientesDashboardPanel({
 
                       <div className="flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground tabular-nums">
                         <span title={formatearFechaHora(item.fechaCarga)}>
-                          {formatearFechaCorta(item.fechaCarga)}
+                          {formatearFechaHoraCorta(item.fechaCarga)}
                         </span>
                         <ChevronRightIcon className="size-3.5 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
                       </div>
@@ -226,15 +219,32 @@ export function PendientesDashboardPanel({
               </ul>
 
               {restantes > 0 && (
-                <p className="flex h-6 shrink-0 items-end justify-center text-[11px] font-medium text-muted-foreground tabular-nums">
-                  +{restantes} {restantes === 1 ? 'pendiente más' : 'pendientes más'} sin resolver
-                  {sector === 'todos' ? '' : ` en ${sector}`}
-                </p>
+                <div className="flex h-6 shrink-0 items-end justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setModalAbierto(true)}
+                    className="inline-flex items-center gap-0.5 rounded px-2 py-0.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/10 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring tabular-nums"
+                  >
+                    <span>
+                      +{restantes} {restantes === 1 ? 'pendiente más' : 'pendientes más'} sin
+                      resolver{sector === 'todos' ? '' : ` en ${sector}`}
+                    </span>
+                    <ChevronRightIcon className="size-3" />
+                  </button>
+                </div>
               )}
             </>
           )}
         </div>
       </CardContent>
+
+      <PendientesListadoDialog
+        open={modalAbierto}
+        onOpenChange={setModalAbierto}
+        sector={sector}
+        onSectorChange={setSector}
+        refreshVersion={refreshVersion}
+      />
     </Card>
   )
 }

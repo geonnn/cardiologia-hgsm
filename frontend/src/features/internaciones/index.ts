@@ -1,15 +1,19 @@
 export {
+  listarAltasInternacionesRequest,
   listarInternacionesPorPacienteRequest,
   listarPendientesActivosRequest,
   obtenerInternacionActivaRequest,
   registrarAlta,
+  type InternacionAltaResumen,
   type InternacionDetalle,
   type InternacionResumen,
+  type PaginatedListOfInternacionAltaResumenDto,
   type PaginatedListOfInternacionResumenDto,
   type PaginatedListOfPendienteActivoDto,
   type PendienteActivo,
   type RegistrarAltaPayload,
 } from './api/internacionesApi'
+export { CONDICION_ALTA_POR_VALOR } from './constants'
 export { HistorialInternacionesPanel } from './components/HistorialInternacionesPanel'
 export { PanelInternacionActiva } from './components/PanelInternacionActiva'
 export { RegistrarAltaDialog } from './components/RegistrarAltaDialog'

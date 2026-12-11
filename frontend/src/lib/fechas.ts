@@ -52,6 +52,16 @@ export const formatearFechaHora = (fecha: Date | string): string => {
   return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
+/** Formatea un instante ISO de forma compacta (`Hoy HH:mm`, `Ayer HH:mm` o `dd/mm HH:mm`). */
+export const formatearFechaHoraCorta = (iso: string): string => {
+  const d = new Date(iso)
+  const hora = `${pad(d.getHours())}:${pad(d.getMinutes())}`
+  const dias = diasDesde(iso)
+  if (dias === 0) return `Hoy ${hora}`
+  if (dias === 1) return `Ayer ${hora}`
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${hora}`
+}
+
 /** Fecha actual local en formato `YYYY-MM-DD`. */
 export const hoyIso = (): string => {
   const d = new Date()

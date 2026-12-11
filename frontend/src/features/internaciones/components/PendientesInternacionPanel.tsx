@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   CalendarIcon,
   CheckCircle2Icon,
@@ -39,9 +39,14 @@ import {
 } from '../hooks/usePendientesInternacion'
 import { NuevoPendienteDialog } from './NuevoPendienteDialog'
 
+const DURACION_DESTACADO_MS = 2900
+const MAX_PAGINAS_BUSQUEDA = 5
+
 interface PendientesInternacionPanelProps {
   internacionId: string
   estaActiva: boolean
+  pendienteDestacadoId?: string | null
+  onDestacadoConsumido?: () => void
   onTotalCambio?: () => void
 }
 
@@ -49,9 +54,25 @@ interface PendientesInternacionPanelProps {
 export function PendientesInternacionPanel({
   internacionId,
   estaActiva,
+  pendienteDestacadoId,
+  onDestacadoConsumido,
   onTotalCambio,
 }: PendientesInternacionPanelProps) {
   const [dialogoAbierto, setDialogoAbierto] = useState(false)
+  const [ultimoPropDestacado, setUltimoPropDestacado] = useState<string | null>(
+    pendienteDestacadoId ?? null,
+  )
+  const [objetivoId, setObjetivoId] = useState<string | null>(pendienteDestacadoId ?? null)
+  const onConsumidoRef = useRef(onDestacadoConsumido)
+
+  if ((pendienteDestacadoId ?? null) !== ultimoPropDestacado) {
+    setUltimoPropDestacado(pendienteDestacadoId ?? null)
+    if (pendienteDestacadoId) setObjetivoId(pendienteDestacadoId)
+  }
+
+  useEffect(() => {
+    onConsumidoRef.current = onDestacadoConsumido
+  }, [onDestacadoConsumido])
 
   const {
     page,
@@ -68,6 +89,7 @@ export function PendientesInternacionPanel({
     tieneFiltrosActivos,
     rangoFechasInvalido,
     pendientes,
+    paginaCargada,
     totalCount,
     totalPages,
     cargandoInicial,
@@ -79,6 +101,54 @@ export function PendientesInternacionPanel({
     desmarcarRealizado,
     estaProcesando,
   } = usePendientesInternacion(internacionId)
+
+  const datosSincronizadosConPagina = paginaCargada === page
+  const encontradoEnPagina = Boolean(
+    objetivoId &&
+      datosSincronizadosConPagina &&
+      pendientes.some((item) => item.id === objetivoId),
+  )
+  const destacadoId = encontradoEnPagina ? objetivoId : null
+
+  useEffect(() => {
+    if (!destacadoId) return
+    onConsumidoRef.current?.()
+    const frame = window.requestAnimationFrame(() => {
+      document
+        .getElementById(`pendiente-${destacadoId}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    })
+    const timer = window.setTimeout(() => setObjetivoId(null), DURACION_DESTACADO_MS)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.clearTimeout(timer)
+    }
+  }, [destacadoId])
+
+  useEffect(() => {
+    if (!objetivoId || encontradoEnPagina || cargandoInicial || actualizando) return
+    if (!error && !datosSincronizadosConPagina) return
+    const debeAvanzar = !error && page < Math.min(totalPages, MAX_PAGINAS_BUSQUEDA)
+    const timer = window.setTimeout(() => {
+      if (debeAvanzar) {
+        setPage(page + 1)
+      } else {
+        setObjetivoId(null)
+        onConsumidoRef.current?.()
+      }
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [
+    objetivoId,
+    encontradoEnPagina,
+    datosSincronizadosConPagina,
+    cargandoInicial,
+    actualizando,
+    error,
+    page,
+    totalPages,
+    setPage,
+  ])
 
   const handleDesmarcar = async (item: Pendiente) => {
     try {
@@ -277,14 +347,18 @@ export function PendientesInternacionPanel({
             <div className="flex flex-col gap-3 [overflow-anchor:none]">
               {pendientes.map((item) => {
                 const procesando = estaProcesando(item.id)
+                const destacado = item.id === destacadoId
                 return (
                   <Card
                     key={item.id}
+                    id={`pendiente-${item.id}`}
+                    data-destacado={destacado ? 'true' : undefined}
                     className={cn(
                       'gap-0 border-l-4 py-0 transition-colors',
                       item.estaRealizado
                         ? 'border-l-emerald-500/70 bg-muted/20'
                         : 'border-amber-200/80 border-l-amber-500 bg-card shadow-xs',
+                      destacado && 'animate-pendiente-destacado',
                     )}
                   >
                     <CardContent className="flex flex-col gap-2.5 px-5 py-4">

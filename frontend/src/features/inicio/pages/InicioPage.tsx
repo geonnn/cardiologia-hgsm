@@ -1,14 +1,13 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import {
   ActivityIcon,
   ArrowRightIcon,
   BedDoubleIcon,
+  CalendarPlusIcon,
   CheckCircle2Icon,
-  ClockIcon,
   RefreshCwIcon,
   ShieldAlertIcon,
   UserPlusIcon,
-  UsersIcon,
 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { PageTitle } from '@/components/layout'
@@ -16,12 +15,9 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
+import { InternacionesDashboardPanel } from '../components/InternacionesDashboardPanel'
 import { PendientesDashboardPanel } from '../components/PendientesDashboardPanel'
 import { useDashboard, type ResumenSector } from '../hooks/useDashboard'
-import { useFilasVisibles } from '../hooks/useFilasVisibles'
-
-const ALTURA_FILA_ESTADIA_PX = 56
-const RESERVA_PIE_ESTADIA_PX = 24
 
 const formatearFechaHoy = () => {
   const texto = new Intl.DateTimeFormat('es-AR', {
@@ -36,7 +32,6 @@ const formatearFechaHoy = () => {
 export function InicioPage() {
   const navigate = useNavigate()
   const [fechaHoy] = useState(formatearFechaHoy)
-  const estadiaListaRef = useRef<HTMLDivElement>(null)
 
   const {
     version,
@@ -47,30 +42,15 @@ export function InicioPage() {
     camasDisponibles,
     camasAislamiento,
     porcentajeOcupacion,
+    ingresosHoyUco,
+    ingresosHoySala,
+    ingresosHoy,
     internacionesMayorEstadia,
-    totalPacientes,
-    pacientesRecientes,
     cargandoInicial,
     actualizando,
     errorCamas,
-    errorPacientes,
     recargar,
   } = useDashboard()
-
-  const filasEstadiaVisibles = useFilasVisibles(estadiaListaRef, {
-    alturaFilaPx: ALTURA_FILA_ESTADIA_PX,
-    totalItems: internacionesMayorEstadia.length,
-    reservaPiePx: RESERVA_PIE_ESTADIA_PX,
-    minimo: 1,
-    fallback: 4,
-  })
-  const internacionesVisibles = internacionesMayorEstadia.slice(0, filasEstadiaVisibles)
-  const internacionesRestantes = Math.max(
-    0,
-    internacionesMayorEstadia.length - internacionesVisibles.length,
-  )
-
-  const hayError = Boolean(errorCamas || errorPacientes)
 
   return (
     <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3.5 [@media(min-height:740px)]:@[920px]/main:h-full">
@@ -89,7 +69,9 @@ export function InicioPage() {
             onClick={recargar}
             disabled={actualizando}
           >
-            <RefreshCwIcon className={cn('size-4', actualizando && 'animate-spin')} />
+            <RefreshCwIcon
+              className={cn("size-4", actualizando && "animate-spin")}
+            />
             <span>Actualizar</span>
           </Button>
           <Button
@@ -97,7 +79,7 @@ export function InicioPage() {
             variant="outline"
             size="sm"
             className="h-9 px-3"
-            onClick={() => navigate('/pacientes/nuevo')}
+            onClick={() => navigate("/pacientes/nuevo")}
           >
             <UserPlusIcon className="size-4" />
             <span>Nuevo paciente</span>
@@ -107,7 +89,7 @@ export function InicioPage() {
             variant="default"
             size="sm"
             className="h-9 px-3.5 font-semibold"
-            onClick={() => navigate('/camas')}
+            onClick={() => navigate("/camas")}
           >
             <BedDoubleIcon className="size-4" />
             <span>Ver mapa de camas</span>
@@ -115,11 +97,10 @@ export function InicioPage() {
         </div>
       </div>
 
-      {hayError && (
+      {errorCamas && (
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-sm text-destructive">
           <span>
-            No se pudieron actualizar algunos datos del tablero:{' '}
-            {errorCamas ?? errorPacientes}
+            No se pudieron actualizar algunos datos del tablero: {errorCamas}
           </span>
           <Button type="button" variant="outline" size="sm" onClick={recargar}>
             Reintentar
@@ -142,13 +123,13 @@ export function InicioPage() {
           aria-label="Indicadores principales del servicio"
           aria-busy={actualizando}
           className={cn(
-            'grid shrink-0 grid-cols-1 gap-3.5 transition-opacity @[480px]/main:grid-cols-2 @[920px]/main:grid-cols-4',
-            actualizando && 'opacity-70',
+            "grid shrink-0 grid-cols-1 gap-3.5 transition-opacity @[480px]/main:grid-cols-2 @[920px]/main:grid-cols-4",
+            actualizando && "opacity-70",
           )}
         >
           <Card className="h-full gap-2 py-3">
             <CardContent className="flex flex-1 flex-col justify-between gap-1.5">
-              <div className="flex min-h-10 items-start justify-between gap-2 @[1100px]/main:min-h-7 @[1100px]/main:items-center">
+              <div className="flex min-h-10 items-start justify-between gap-2 @[960px]/main:min-h-7 @[960px]/main:items-center">
                 <span className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
                   Camas ocupadas
                 </span>
@@ -158,7 +139,7 @@ export function InicioPage() {
               </div>
               <div className="flex h-7 items-center justify-between gap-2">
                 <span className="text-2xl leading-none font-extrabold tracking-tight text-foreground tabular-nums">
-                  {camasOcupadas}{' '}
+                  {camasOcupadas}{" "}
                   <span className="text-sm font-semibold text-muted-foreground">
                     / {camasHabilitadas}
                   </span>
@@ -166,10 +147,10 @@ export function InicioPage() {
                 <Badge
                   variant="secondary"
                   className={cn(
-                    'font-bold tabular-nums',
+                    "font-bold tabular-nums",
                     porcentajeOcupacion >= 85
-                      ? 'bg-estado-ocupada text-estado-ocupada-ink'
-                      : 'bg-primary/10 text-primary',
+                      ? "bg-estado-ocupada text-estado-ocupada-ink"
+                      : "bg-primary/10 text-primary",
                   )}
                 >
                   {porcentajeOcupacion}%
@@ -186,8 +167,8 @@ export function InicioPage() {
                 >
                   <div
                     className={cn(
-                      'h-full rounded-full transition-all',
-                      porcentajeOcupacion >= 85 ? 'bg-brand' : 'bg-primary',
+                      "h-full rounded-full transition-all",
+                      porcentajeOcupacion >= 85 ? "bg-brand" : "bg-primary",
                     )}
                     style={{ width: `${porcentajeOcupacion}%` }}
                   />
@@ -198,7 +179,7 @@ export function InicioPage() {
 
           <Card className="h-full gap-2 py-3">
             <CardContent className="flex flex-1 flex-col justify-between gap-1.5">
-              <div className="flex min-h-10 items-start justify-between gap-2 @[1100px]/main:min-h-7 @[1100px]/main:items-center">
+              <div className="flex min-h-10 items-start justify-between gap-2 @[960px]/main:min-h-7 @[960px]/main:items-center">
                 <span className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
                   Camas disponibles
                 </span>
@@ -210,15 +191,17 @@ export function InicioPage() {
                 {camasDisponibles}
               </span>
               <p className="text-sm text-muted-foreground">
-                <strong className="text-foreground">{uco.disponibles}</strong> en UCO ·{' '}
-                <strong className="text-foreground">{sala.disponibles}</strong> en Sala
+                <strong className="text-foreground">{uco.disponibles}</strong>{" "}
+                en UCO ·{" "}
+                <strong className="text-foreground">{sala.disponibles}</strong>{" "}
+                en Sala
               </p>
             </CardContent>
           </Card>
 
           <Card className="h-full gap-2 py-3">
             <CardContent className="flex flex-1 flex-col justify-between gap-1.5">
-              <div className="flex min-h-10 items-start justify-between gap-2 @[1100px]/main:min-h-7 @[1100px]/main:items-center">
+              <div className="flex min-h-10 items-start justify-between gap-2 @[960px]/main:min-h-7 @[960px]/main:items-center">
                 <span className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
                   Camas en aislamiento
                 </span>
@@ -229,44 +212,47 @@ export function InicioPage() {
               <span className="flex h-7 items-center text-2xl leading-none font-extrabold tracking-tight text-foreground tabular-nums">
                 {camasAislamiento}
               </span>
-              <p className="text-sm text-muted-foreground">
-                <strong className="text-foreground">{uco.aislamiento}</strong> en UCO ·{' '}
-                <strong className="text-foreground">{sala.aislamiento}</strong> en Sala
+              <p className="text-sm text-muted-foreground tabular-nums">
+                <strong className="text-foreground">{uco.aislamiento}</strong>{" "}
+                en UCO ·{" "}
+                <strong className="text-foreground">{sala.aislamiento}</strong>{" "}
+                en Sala
               </p>
             </CardContent>
           </Card>
 
           <Card className="h-full gap-2 py-3">
             <CardContent className="flex flex-1 flex-col justify-between gap-1.5">
-              <div className="flex min-h-10 items-start justify-between gap-2 @[1100px]/main:min-h-7 @[1100px]/main:items-center">
+              <div className="flex min-h-10 items-start justify-between gap-2 @[960px]/main:min-h-7 @[960px]/main:items-center">
                 <span className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
-                  Pacientes registrados
+                  Ingresos de hoy
                 </span>
                 <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-                  <UsersIcon className="size-3.5" />
+                  <CalendarPlusIcon className="size-3.5" />
                 </span>
               </div>
               <span className="flex h-7 items-center text-2xl leading-none font-extrabold tracking-tight text-foreground tabular-nums">
-                {totalPacientes}
+                {ingresosHoy}
               </span>
-              <p className="text-sm text-muted-foreground">
-                <strong className="text-foreground">{camasOcupadas}</strong> con internación activa
-                hoy
+              <p className="text-sm text-muted-foreground tabular-nums">
+                <strong className="text-foreground">{ingresosHoyUco}</strong> en
+                UCO ·{" "}
+                <strong className="text-foreground">{ingresosHoySala}</strong>{" "}
+                en Sala
               </p>
             </CardContent>
           </Card>
         </section>
       )}
 
-      {/* 2. Cuerpo del dashboard: estado por sector + paneles operativos y pendientes */}
+      {/* 2. Cuerpo del dashboard: columna izquierda (sectores + internaciones con tabs) y columna derecha (pendientes a altura completa) */}
       <div className="grid grid-cols-1 items-stretch gap-3.5 @[920px]/main:grid-cols-12 [@media(min-height:740px)]:@[920px]/main:min-h-0 [@media(min-height:740px)]:@[920px]/main:flex-1">
-        {/* Columna principal izquierda */}
+        {/* Columna izquierda (7/12): estado de camas por sector + internaciones por tabs */}
         <div className="flex min-h-0 min-w-0 flex-col gap-3.5 @[920px]/main:col-span-7">
-          {/* Ocupación por sector (UCO y Sala) */}
           <Card className="@container shrink-0 gap-2.5 py-3">
-            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+            <CardHeader className="flex shrink-0 flex-row flex-wrap items-center justify-between gap-2 border-b [.border-b]:pb-2.5">
               <CardTitle className="flex items-center gap-2 text-sm font-bold text-primary">
-                <BedDoubleIcon className="size-4" />
+                <BedDoubleIcon className="size-4 shrink-0" />
                 <span>Estado de camas por sector</span>
               </CardTitle>
               <Link
@@ -285,192 +271,38 @@ export function InicioPage() {
                 </>
               ) : (
                 <>
-                  <SectorResumenCard resumen={uco} titulo="Unidad coronaria (UCO)" />
+                  <SectorResumenCard
+                    resumen={uco}
+                    titulo="Unidad coronaria (UCO)"
+                  />
                   <SectorResumenCard resumen={sala} titulo="Sala" />
                 </>
               )}
             </CardContent>
           </Card>
 
-          {/* Internaciones activas con mayor estadía */}
-          <Card className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden py-3">
-            <CardHeader className="flex shrink-0 flex-row flex-wrap items-center justify-between gap-2 border-b pb-2.5">
-              <CardTitle className="flex items-center gap-2 text-sm font-bold text-primary">
-                <ClockIcon className="size-4" />
-                <span>Internaciones activas de mayor estadía</span>
-              </CardTitle>
-              <Link
-                to="/camas"
-                className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
-              >
-                <span>Ver todas</span>
-                <ArrowRightIcon className="size-3.5" />
-              </Link>
-            </CardHeader>
-            <CardContent className="flex min-h-0 flex-1 flex-col overflow-hidden">
-              <div ref={estadiaListaRef} className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                {cargandoInicial ? (
-                  <div className="flex flex-col" aria-hidden="true">
-                    {Array.from({ length: filasEstadiaVisibles }, (_, i) => (
-                      <div
-                        key={i}
-                        className="flex h-14 items-center border-b border-border/50 last:border-b-0"
-                      >
-                        <div className="h-9 w-full animate-pulse rounded-lg bg-muted/40" />
-                      </div>
-                    ))}
-                  </div>
-                ) : internacionesVisibles.length === 0 ? (
-                  <p className="flex flex-1 items-center justify-center py-4 text-center text-sm text-muted-foreground">
-                    No hay pacientes internados actualmente.
-                  </p>
-                ) : (
-                  <>
-                    <ul className="min-h-0 flex-1 overflow-hidden">
-                      {internacionesVisibles.map((item) => (
-                        <li
-                          key={item.internacionId}
-                          className="h-14 border-b border-border/70 last:border-b-0"
-                        >
-                          <Link
-                            to={`/internaciones/${item.internacionId}?desde=inicio`}
-                            className="flex h-full items-center justify-between gap-2 transition-colors hover:bg-muted/35 sm:-mx-2 sm:rounded-lg sm:px-2"
-                          >
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-2">
-                                <span className="truncate text-sm font-semibold text-foreground">
-                                  {item.nombreCompleto}
-                                </span>
-                                <Badge
-                                  variant="secondary"
-                                  className="shrink-0 bg-primary/10 px-1.5 py-0 text-[11px] font-semibold text-primary"
-                                >
-                                  {item.sector} #{item.numeroCama}
-                                </Badge>
-                              </div>
-                              {item.motivos.length > 0 && (
-                                <p className="truncate text-sm text-muted-foreground">
-                                  {item.motivos.join(' · ')}
-                                </p>
-                              )}
-                            </div>
-                            <Badge
-                              variant="secondary"
-                              className="shrink-0 font-semibold tabular-nums"
-                            >
-                              {item.diasInternado === 0
-                                ? 'Ingreso hoy'
-                                : item.diasInternado === 1
-                                  ? '1 día'
-                                  : `${item.diasInternado} días`}
-                            </Badge>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-
-                    {internacionesRestantes > 0 && (
-                      <p className="flex h-6 shrink-0 items-end justify-center text-[11px] font-medium text-muted-foreground tabular-nums">
-                        +{internacionesRestantes}{' '}
-                        {internacionesRestantes === 1
-                          ? 'internación activa más'
-                          : 'internaciones activas más'}
-                      </p>
-                    )}
-                  </>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+          <InternacionesDashboardPanel
+            internacionesMayorEstadia={internacionesMayorEstadia}
+            cargandoCamasInicial={cargandoInicial}
+            actualizandoCamas={actualizando}
+            errorCamas={errorCamas}
+            onReintentarCamas={recargar}
+            refreshVersion={version}
+          />
         </div>
 
-        {/* Columna derecha: últimos pacientes + pendientes sin resolver */}
-        <div className="flex min-h-0 min-w-0 flex-col gap-3.5 @[920px]/main:col-span-5">
-          {/* Últimos pacientes registrados */}
-          <Card className="shrink-0 gap-2 py-3">
-            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b pb-2.5">
-              <CardTitle className="flex items-center gap-2 text-sm font-bold text-primary">
-                <UsersIcon className="size-4" />
-                <span>Últimos pacientes registrados</span>
-              </CardTitle>
-              <Link
-                to="/pacientes"
-                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-primary hover:underline"
-              >
-                <span>Ver todos</span>
-                <ArrowRightIcon className="size-3.5" />
-              </Link>
-            </CardHeader>
-            <CardContent>
-              {cargandoInicial ? (
-                <div className="flex flex-col gap-1.5" aria-hidden="true">
-                  {Array.from({ length: 4 }, (_, i) => (
-                    <div key={i} className="h-9 animate-pulse rounded-lg bg-muted/40" />
-                  ))}
-                </div>
-              ) : pacientesRecientes.length === 0 ? (
-                <p className="py-4 text-center text-sm text-muted-foreground">
-                  Todavía no hay pacientes cargados en el sistema.
-                </p>
-              ) : (
-                <ul className="divide-y">
-                  {pacientesRecientes.map((p) => (
-                    <li
-                      key={p.id}
-                      className="flex items-center justify-between gap-2 py-1.5"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <Link
-                          to={`/pacientes/${p.id}`}
-                          className="block truncate text-sm font-semibold text-foreground hover:text-primary hover:underline"
-                        >
-                          {p.apellido}, {p.nombre}
-                        </Link>
-                        <p className="truncate text-sm text-muted-foreground tabular-nums">
-                          DNI {p.dni} · {p.edad} años
-                        </p>
-                      </div>
-                      {p.internacionActivaId ? (
-                        <Button
-                          type="button"
-                          variant="default"
-                          size="xs"
-                          className="shrink-0 font-semibold"
-                          onClick={() =>
-                            navigate(`/internaciones/${p.internacionActivaId}?desde=inicio`)
-                          }
-                        >
-                          Ver internación
-                        </Button>
-                      ) : (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="xs"
-                          className="shrink-0"
-                          onClick={() => navigate(`/pacientes/${p.id}`)}
-                        >
-                          Ver ficha
-                        </Button>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Últimos pendientes sin resolver de internaciones activas */}
+        {/* Columna derecha (5/12): pendientes sin resolver ocupando todo el alto */}
+        <div className="flex min-h-0 min-w-0 flex-col @[920px]/main:col-span-5">
           <PendientesDashboardPanel refreshVersion={version} />
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 function SectorResumenCard({ resumen, titulo }: { resumen: ResumenSector; titulo: string }) {
   return (
-    <div className="@container flex flex-col gap-2 rounded-xl border bg-muted/20 p-3">
+    <div className="@container flex h-full flex-col justify-between gap-2 rounded-xl border bg-muted/20 p-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="truncate text-sm font-bold text-foreground">{titulo}</h3>
@@ -507,7 +339,7 @@ function SectorResumenCard({ resumen, titulo }: { resumen: ResumenSector; titulo
         </span>
         <span className="flex items-center gap-1.5 whitespace-nowrap text-muted-foreground">
           <span className="size-2 shrink-0 rounded-full bg-estado-disponible ring-1 ring-black/15" />
-          Libres: <strong className="text-foreground tabular-nums">{resumen.disponibles}</strong>
+          Disponibles: <strong className="text-foreground tabular-nums">{resumen.disponibles}</strong>
         </span>
         <span className="flex items-center gap-1.5 whitespace-nowrap text-muted-foreground">
           <span className="size-2 shrink-0 rounded-full bg-estado-aislamiento ring-1 ring-black/15" />

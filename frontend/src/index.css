@@ -108,3 +108,41 @@
     cursor: pointer;
   }
 }
+
+@keyframes pendiente-destacado {
+  0%,
+  100% {
+    background-color: var(--card);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  18%,
+  32% {
+    background-color: rgb(254 243 199 / 0.9);
+    box-shadow:
+      0 0 0 2px #f59e0b,
+      0 6px 16px -4px rgb(245 158 11 / 0.32);
+  }
+  46% {
+    background-color: rgb(254 243 199 / 0.15);
+    box-shadow: 0 0 0 1px rgb(245 158 11 / 0.35);
+  }
+  60%,
+  74% {
+    background-color: rgb(254 243 199 / 0.9);
+    box-shadow:
+      0 0 0 2px #f59e0b,
+      0 6px 16px -4px rgb(245 158 11 / 0.32);
+  }
+}
+
+.animate-pendiente-destacado {
+  animation: pendiente-destacado 2.8s ease-in-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pendiente-destacado {
+    animation: none;
+    background-color: rgb(254 243 199 / 0.75);
+    box-shadow: 0 0 0 2px #f59e0b;
+  }
+}

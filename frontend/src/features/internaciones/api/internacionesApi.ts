@@ -9,6 +9,7 @@ import type {
   CrearTratamientoRequest,
   EstadoCamaTipo,
   EvolucionDto,
+  InternacionAltaResumenDto,
   InternacionCamaDto,
   InternacionDetalleDto,
   InternacionPacienteDto,
@@ -21,6 +22,7 @@ import type {
   PacienteDetalleDto,
   PacienteResumenDto,
   PaginatedListOfEvolucionDto,
+  PaginatedListOfInternacionAltaResumenDto,
   PaginatedListOfInternacionResumenDto,
   PaginatedListOfPacienteResumenDto,
   PaginatedListOfPendienteActivoDto,
@@ -41,6 +43,7 @@ export type {
   CrearTratamientoRequest,
   EstadoCamaTipo,
   EvolucionDto,
+  InternacionAltaResumenDto,
   InternacionCamaDto,
   InternacionDetalleDto,
   InternacionPacienteDto,
@@ -52,6 +55,7 @@ export type {
   PacienteDetalleDto,
   PacienteResumenDto,
   PaginatedListOfEvolucionDto,
+  PaginatedListOfInternacionAltaResumenDto,
   PaginatedListOfInternacionResumenDto,
   PaginatedListOfPacienteResumenDto,
   PaginatedListOfPendienteActivoDto,
@@ -62,6 +66,7 @@ export type {
   TratamientoDto,
 }
 
+export type InternacionAltaResumen = InternacionAltaResumenDto
 export type InternacionResumen = InternacionResumenDto
 export type InternacionDetalle = InternacionDetalleDto
 export type Evolucion = EvolucionDto
@@ -104,6 +109,16 @@ export interface FiltrosPendientesInternacion {
 
 export interface FiltrosPendientesActivos extends FiltrosPendientesInternacion {
   sector?: Manejo
+}
+
+export interface FiltrosAltasInternaciones {
+  page?: number
+  pageSize?: number
+  sector?: Manejo
+  condicionAlta?: CondicionAlta
+  fechaDesde?: string
+  fechaHasta?: string
+  ascendente?: boolean
 }
 
 export interface CrearInternacionPayload {
@@ -216,6 +231,23 @@ export const listarPendientesRequest = (
     page: params.page,
     pageSize: params.pageSize,
     realizado: params.realizado,
+    fechaDesde: params.fechaDesde || undefined,
+    fechaHasta: params.fechaHasta || undefined,
+    ascendente: params.ascendente,
+  },
+})
+
+/** Listado global de internaciones finalizadas — GET api/internaciones/altas */
+export const listarAltasInternacionesRequest = (
+  params: FiltrosAltasInternaciones = {},
+): AxiosRequestConfig => ({
+  method: 'get',
+  url: `${BASE_PATH}/altas`,
+  params: {
+    page: params.page,
+    pageSize: params.pageSize,
+    sector: params.sector,
+    condicionAlta: params.condicionAlta,
     fechaDesde: params.fechaDesde || undefined,
     fechaHasta: params.fechaHasta || undefined,
     ascendente: params.ascendente,
