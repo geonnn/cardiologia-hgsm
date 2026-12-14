@@ -6,7 +6,7 @@ import { cerrarSesionLocal, obtenerSesion } from './sesion'
  * (ver `server.proxy` en vite.config.ts). Se puede sobrescribir con VITE_API_URL.
  */
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? '/api',
+  baseURL: import.meta.env.VITE_API_URL || '/api',
 })
 
 // Todos los endpoints (salvo el login) exigen el JWT de la sesión
