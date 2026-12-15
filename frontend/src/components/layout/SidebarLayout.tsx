@@ -12,7 +12,7 @@ export function SidebarLayout({ sidebar, sidebarLabel, children }: SidebarLayout
   return (
     <div className="mx-auto grid w-full max-w-[1400px] grid-cols-1 gap-6 @[860px]/main:grid-cols-[250px_minmax(0,1fr)]">
       <aside aria-label={sidebarLabel} className="hidden border-r pr-6 @[860px]/main:block">
-        <div className="sticky top-3 -m-1 max-h-[calc(100dvh-1.5rem)] space-y-5 overflow-y-auto overscroll-contain p-1 md:top-6 md:max-h-[calc(100dvh-3rem)]">
+        <div className="sticky top-0 -mx-1 max-h-[calc(100dvh-2rem)] space-y-5 overflow-y-auto overscroll-contain px-1 pb-1 md:max-h-[calc(100dvh-3.5rem)]">
           {sidebar}
         </div>
       </aside>

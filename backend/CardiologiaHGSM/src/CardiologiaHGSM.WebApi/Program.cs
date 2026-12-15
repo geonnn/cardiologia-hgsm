@@ -6,6 +6,7 @@ using CardiologiaHGSM.WebApi.Common;
 using CardiologiaHGSM.WebApi.Cli;
 using CardiologiaHGSM.WebApi.Health;
 using CardiologiaHGSM.WebApi.Middleware;
+using Microsoft.AspNetCore.HttpOverrides;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(CliCommands.StripFromArgs(args));
@@ -36,6 +37,13 @@ builder.Services.AddApiHealthChecks();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ConcurrencyExceptionHandler>();
 builder.Services.AddExceptionHandler<UniqueConstraintExceptionHandler>();
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    // Permite respetar encabezados reenviados cuando la API corre detrás de cualquier proxy inverso.
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
@@ -48,6 +56,7 @@ if (await app.TryRunCliCommandsAsync(args))
 // roles del sistema + administrador inicial (Seed:Admin)
 await app.Services.SeedIdentidadAsync();
 
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
@@ -57,8 +66,7 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference().AllowAnonymous();
 }
 
-app.UseHttpsRedirection();
-
+// La terminación TLS y la redirección HTTP -> HTTPS quedan a cargo del proxy inverso en producción.
 app.UseCors();
 
 app.UseAuthentication();
