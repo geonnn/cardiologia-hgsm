@@ -495,12 +495,12 @@ export function NuevoPacientePage() {
             </div>
           </CardContent>
 
-          <CardFooter className="flex flex-wrap justify-end gap-3 border-t bg-muted/30 px-6 py-3.5">
+          <CardFooter className="flex flex-col-reverse gap-2.5 border-t bg-muted/30 px-5 py-3.5 sm:flex-row sm:flex-wrap sm:justify-end sm:gap-3 sm:px-6">
             <Button
               type="button"
               variant="outline"
               size="lg"
-              className="h-10 px-5"
+              className="h-10 w-full px-5 sm:w-auto"
               onClick={() => navigate(rutaVolver)}
               disabled={enviando}
             >
@@ -510,7 +510,7 @@ export function NuevoPacientePage() {
               type="button"
               variant="default"
               size="lg"
-              className="h-10 px-5 font-semibold"
+              className="h-10 w-full px-5 font-semibold sm:w-auto"
               onClick={() => void guardar('internar')}
               disabled={enviando}
             >
@@ -525,7 +525,7 @@ export function NuevoPacientePage() {
               type="submit"
               variant="brand"
               size="lg"
-              className="h-10 px-5 font-semibold"
+              className="h-10 w-full px-5 font-semibold sm:w-auto"
               disabled={enviando}
             >
               {enviando && destinoEnvio === 'listado'

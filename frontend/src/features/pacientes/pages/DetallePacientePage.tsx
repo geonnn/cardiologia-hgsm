@@ -214,7 +214,7 @@ export function DetallePacientePage() {
           <div className="@container flex min-w-0 flex-1 flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-                <h2 className="truncate text-xl font-extrabold tracking-tight text-primary sm:text-2xl">
+                <h2 className="text-xl font-extrabold tracking-tight break-words text-primary sm:text-2xl">
                   {paciente.apellido}, {paciente.nombre}
                 </h2>
                 <Badge variant="subtle" size="md" className="rounded-[7px] tabular-nums">
@@ -294,7 +294,7 @@ export function DetallePacientePage() {
       <div
         role="tablist"
         aria-label="Secciones de la ficha del paciente"
-        className="flex flex-nowrap gap-1 overflow-x-auto overflow-y-hidden border-b border-border sm:flex-wrap"
+        className="flex flex-wrap gap-1.5 rounded-xl border border-border bg-muted/35 p-1.5 sm:gap-1 sm:rounded-none sm:border-0 sm:border-b sm:bg-transparent sm:p-0"
       >
         <button
           type="button"
@@ -302,13 +302,13 @@ export function DetallePacientePage() {
           aria-selected={activeTab === 'datos'}
           onClick={() => setActiveTab('datos')}
           className={cn(
-            'inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors sm:px-4 sm:py-2.5',
+            'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors sm:rounded-none sm:border-b-2 sm:px-4 sm:py-2.5 sm:whitespace-nowrap',
             activeTab === 'datos'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-muted-foreground hover:text-foreground',
+              ? 'bg-primary text-primary-foreground shadow-xs sm:border-primary sm:bg-transparent sm:text-primary sm:shadow-none'
+              : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground sm:border-transparent sm:hover:bg-transparent',
           )}
         >
-          <UserIcon className="size-4" />
+          <UserIcon className="size-4 shrink-0" />
           <span>Datos personales y contactos</span>
         </button>
 
@@ -318,16 +318,23 @@ export function DetallePacientePage() {
           aria-selected={activeTab === 'estudios'}
           onClick={() => setActiveTab('estudios')}
           className={cn(
-            'inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors sm:px-4 sm:py-2.5',
+            'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors sm:rounded-none sm:border-b-2 sm:px-4 sm:py-2.5 sm:whitespace-nowrap',
             activeTab === 'estudios'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-muted-foreground hover:text-foreground',
+              ? 'bg-primary text-primary-foreground shadow-xs sm:border-primary sm:bg-transparent sm:text-primary sm:shadow-none'
+              : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground sm:border-transparent sm:hover:bg-transparent',
           )}
         >
-          <StethoscopeIcon className="size-4" />
+          <StethoscopeIcon className="size-4 shrink-0" />
           <span>Estudios médicos</span>
           {totalEstudios !== undefined && (
-            <Badge variant="secondary" className="h-5 px-1.5 text-sm tabular-nums">
+            <Badge
+              variant="secondary"
+              className={cn(
+                'h-5 shrink-0 px-1.5 text-xs tabular-nums sm:text-sm',
+                activeTab === 'estudios' &&
+                  'bg-primary-foreground/20 text-primary-foreground sm:bg-secondary sm:text-secondary-foreground',
+              )}
+            >
               {totalEstudios}
             </Badge>
           )}
@@ -339,16 +346,23 @@ export function DetallePacientePage() {
           aria-selected={activeTab === 'internaciones'}
           onClick={() => setActiveTab('internaciones')}
           className={cn(
-            'inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors sm:px-4 sm:py-2.5',
+            'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors sm:rounded-none sm:border-b-2 sm:px-4 sm:py-2.5 sm:whitespace-nowrap',
             activeTab === 'internaciones'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-muted-foreground hover:text-foreground',
+              ? 'bg-primary text-primary-foreground shadow-xs sm:border-primary sm:bg-transparent sm:text-primary sm:shadow-none'
+              : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground sm:border-transparent sm:hover:bg-transparent',
           )}
         >
-          <ClipboardListIcon className="size-4" />
+          <ClipboardListIcon className="size-4 shrink-0" />
           <span>Historial de internaciones</span>
           {totalInternaciones !== undefined && (
-            <Badge variant="secondary" className="h-5 px-1.5 text-sm tabular-nums">
+            <Badge
+              variant="secondary"
+              className={cn(
+                'h-5 shrink-0 px-1.5 text-xs tabular-nums sm:text-sm',
+                activeTab === 'internaciones' &&
+                  'bg-primary-foreground/20 text-primary-foreground sm:bg-secondary sm:text-secondary-foreground',
+              )}
+            >
               {totalInternaciones}
             </Badge>
           )}
@@ -411,12 +425,12 @@ export function DetallePacientePage() {
           </Card>
 
           <Card className="gap-3.5 py-4 @[860px]/main:col-span-5">
-            <CardHeader className="flex flex-row items-center justify-between gap-2 border-b pb-3">
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b pb-3">
               <CardTitle className="text-base font-bold text-primary">
                 Contactos familiares
               </CardTitle>
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">
+              <div className="flex shrink-0 items-center gap-2">
+                <span className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
                   {paciente.contactos.length} de {MAX_CONTACTOS}
                 </span>
                 {paciente.contactos.length < MAX_CONTACTOS && (

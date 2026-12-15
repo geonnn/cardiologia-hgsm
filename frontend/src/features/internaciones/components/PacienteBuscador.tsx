@@ -135,7 +135,7 @@ export function PacienteBuscador({
             autoCorrect="off"
             autoCapitalize="none"
             spellCheck={false}
-            placeholder="Buscar paciente por DNI, apellido o nombre…"
+            placeholder="Buscar por DNI, apellido o nombre…"
             value={busqueda}
             onFocus={() => setAbierto(true)}
             onChange={(e) => {
@@ -143,7 +143,7 @@ export function PacienteBuscador({
               setAbierto(true)
             }}
             aria-invalid={error ? true : undefined}
-            className="h-10 bg-card pl-9"
+            className="h-10 bg-card pl-9 text-ellipsis"
           />
 
           {abierto && (
@@ -180,7 +180,7 @@ export function PacienteBuscador({
                               ? 'Este paciente ya tiene una internación activa'
                               : undefined
                           }
-                          className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm transition-colors hover:bg-muted hover:text-primary disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent disabled:hover:text-inherit"
+                          className="flex w-full flex-col items-start gap-0.5 px-3 py-2 text-left text-sm transition-colors hover:bg-muted hover:text-primary disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent disabled:hover:text-inherit sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                           onClick={() => {
                             if (yaInternado) return
                             onSeleccionar({
@@ -194,7 +194,7 @@ export function PacienteBuscador({
                             setAbierto(false)
                           }}
                         >
-                          <span className="flex min-w-0 items-center gap-2">
+                          <span className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
                             <span className="truncate font-semibold">
                               {p.apellido}, {p.nombre}
                             </span>
@@ -207,7 +207,7 @@ export function PacienteBuscador({
                               </Badge>
                             )}
                           </span>
-                          <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+                          <span className="shrink-0 text-xs text-muted-foreground tabular-nums sm:text-sm">
                             DNI {p.dni} • {p.edad} años
                           </span>
                         </button>

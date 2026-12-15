@@ -90,24 +90,24 @@ export function InternacionesListadoDialog({
   return (
     <Dialog open={abierto} onOpenChange={manejarCambioApertura}>
       <DialogContent className="flex max-h-[85dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
-        <DialogHeader className="shrink-0 gap-1 border-b px-5 py-4 pr-12">
-          <DialogTitle className="flex items-center gap-2 text-base font-bold text-primary">
+        <DialogHeader className="shrink-0 gap-1 border-b px-4 py-4 pr-12 sm:px-5">
+          <DialogTitle className="flex items-start gap-2 text-base leading-snug font-bold text-primary">
             {esAltas ? (
-              <LogOutIcon className="size-4 shrink-0" />
+              <LogOutIcon className="mt-0.5 size-4 shrink-0" />
             ) : (
-              <ClockIcon className="size-4 shrink-0" />
+              <ClockIcon className="mt-0.5 size-4 shrink-0" />
             )}
-            <span>
+            <span className="min-w-0">
               {esAltas ? `Altas de los últimos ${diasAltas} días` : 'Internaciones activas'}
+              {!cargandoAltasInicial && (
+                <Badge
+                  variant="secondary"
+                  className="ml-2 inline-flex bg-primary/10 px-2 py-0 align-middle text-xs font-bold text-primary tabular-nums"
+                >
+                  {totalMostrado}
+                </Badge>
+              )}
             </span>
-            {!cargandoAltasInicial && (
-              <Badge
-                variant="secondary"
-                className="bg-primary/10 px-2 py-0 text-xs font-bold text-primary tabular-nums"
-              >
-                {totalMostrado}
-              </Badge>
-            )}
           </DialogTitle>
           <DialogDescription>
             {esAltas
@@ -120,7 +120,7 @@ export function InternacionesListadoDialog({
           ref={scrollRef}
           aria-busy={actualizandoAltas}
           className={cn(
-            'min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-2 transition-opacity',
+            'min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-2 transition-opacity sm:px-5',
             actualizandoAltas && 'opacity-70',
           )}
         >
@@ -164,41 +164,42 @@ export function InternacionesListadoDialog({
                         onClick={() => manejarCambioApertura(false)}
                         className="group -mx-2 flex min-h-14 items-center gap-2 rounded-lg px-2 py-2 transition-colors hover:bg-muted/40"
                       >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex min-w-0 items-center gap-1.5">
-                              <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
-                                {item.pacienteNombre} {item.pacienteApellido}
-                              </span>
-                              <Badge
-                                variant="secondary"
-                                className="shrink-0 bg-primary/10 px-1.5 py-0 text-[11px] font-semibold text-primary"
-                              >
-                                {item.sector} #{item.numeroCama}
-                              </Badge>
-                            </div>
+                        <div className="grid min-w-0 flex-1 grid-cols-1 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-x-3 sm:gap-y-0.5">
+                          <div className="flex min-w-0 items-center gap-1.5 sm:col-start-1 sm:row-start-1">
+                            <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
+                              {item.pacienteNombre} {item.pacienteApellido}
+                            </span>
+                            <Badge
+                              variant="secondary"
+                              className="shrink-0 bg-primary/10 px-1.5 py-0 text-[11px] font-semibold text-primary"
+                            >
+                              {item.sector} #{item.numeroCama}
+                            </Badge>
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 sm:contents">
                             <Badge
                               variant="secondary"
                               className={cn(
-                                'shrink-0 px-1.5 py-0 text-[11px] font-semibold',
+                                'shrink-0 px-1.5 py-0 text-[11px] font-semibold sm:col-start-2 sm:row-start-1 sm:justify-self-end',
                                 condicion.badgeClass,
                               )}
                             >
                               {condicion.label}
                             </Badge>
-                          </div>
-
-                          <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
-                            <span className="min-w-0 flex-1 truncate">
-                              {item.motivosInternacion.join(' · ')}
-                            </span>
                             <span
-                              className="shrink-0 whitespace-nowrap tabular-nums"
+                              className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums sm:col-start-2 sm:row-start-2 sm:justify-self-end sm:text-sm"
                               title={formatearFechaHora(item.fechaFin)}
                             >
                               {formatearFechaHoraCorta(item.fechaFin)} · {textoEstadia}
                             </span>
                           </div>
+
+                          {item.motivosInternacion.length > 0 && (
+                            <span className="min-w-0 truncate text-sm text-muted-foreground sm:col-start-1 sm:row-start-2">
+                              {item.motivosInternacion.join(' · ')}
+                            </span>
+                          )}
                         </div>
 
                         <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />

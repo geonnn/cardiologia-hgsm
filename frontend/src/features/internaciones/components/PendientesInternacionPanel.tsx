@@ -179,9 +179,9 @@ export function PendientesInternacionPanel({
     <div className="flex flex-col gap-4">
       {/* Barra de filtros y acción principal (RF-44, RF-45.1, RF-45.2) */}
       <Card className="gap-0 py-0">
-        <CardContent className="flex flex-wrap items-end justify-between gap-3 p-4">
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="flex flex-col gap-1">
+        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-end">
+            <div className="col-span-2 flex flex-col gap-1 sm:col-span-1">
               <label htmlFor="pend-estado" className="text-sm font-semibold text-primary">
                 Estado
               </label>
@@ -189,7 +189,7 @@ export function PendientesInternacionPanel({
                 value={estado}
                 onValueChange={(v) => setEstado(v as FiltroEstadoPendiente)}
               >
-                <SelectTrigger id="pend-estado" size="sm" className="w-40">
+                <SelectTrigger id="pend-estado" size="sm" className="w-full sm:w-40">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -200,7 +200,7 @@ export function PendientesInternacionPanel({
               </Select>
             </div>
 
-            <div className="flex flex-col gap-1">
+            <div className="flex min-w-0 flex-col gap-1">
               <label htmlFor="pend-desde" className="text-sm font-semibold text-primary">
                 Carga desde
               </label>
@@ -210,11 +210,12 @@ export function PendientesInternacionPanel({
                 value={fechaDesde}
                 onChange={setFechaDesde}
                 aria-invalid={rangoFechasInvalido ? true : undefined}
-                className="h-9 w-40 bg-card"
+                className="h-9 w-full bg-card sm:w-40"
+                align="start"
               />
             </div>
 
-            <div className="flex flex-col gap-1">
+            <div className="flex min-w-0 flex-col gap-1">
               <label htmlFor="pend-hasta" className="text-sm font-semibold text-primary">
                 Carga hasta
               </label>
@@ -224,11 +225,12 @@ export function PendientesInternacionPanel({
                 value={fechaHasta}
                 onChange={setFechaHasta}
                 aria-invalid={rangoFechasInvalido ? true : undefined}
-                className="h-9 w-40 bg-card"
+                className="h-9 w-full bg-card sm:w-40"
+                align="end"
               />
             </div>
 
-            <div className="flex flex-col gap-1">
+            <div className="col-span-2 flex flex-col gap-1 sm:col-span-1">
               <label htmlFor="pend-orden" className="text-sm font-semibold text-primary">
                 Orden
               </label>
@@ -236,7 +238,7 @@ export function PendientesInternacionPanel({
                 value={ascendente ? 'asc' : 'desc'}
                 onValueChange={(v) => setAscendente(v === 'asc')}
               >
-                <SelectTrigger id="pend-orden" size="sm" className="w-48">
+                <SelectTrigger id="pend-orden" size="sm" className="w-full sm:w-48">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -247,9 +249,15 @@ export function PendientesInternacionPanel({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             {tieneFiltrosActivos && (
-              <Button type="button" variant="outline" size="sm" onClick={limpiarFiltros}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="flex-1 sm:flex-none"
+                onClick={limpiarFiltros}
+              >
                 Limpiar
               </Button>
             )}
@@ -259,7 +267,7 @@ export function PendientesInternacionPanel({
                 type="button"
                 variant="brand"
                 size="sm"
-                className="font-semibold"
+                className="flex-1 font-semibold sm:flex-none"
                 onClick={() => setDialogoAbierto(true)}
               >
                 <PlusIcon className="size-4" strokeWidth={2.5} />
@@ -354,16 +362,16 @@ export function PendientesInternacionPanel({
                     id={`pendiente-${item.id}`}
                     data-destacado={destacado ? 'true' : undefined}
                     className={cn(
-                      'gap-0 border-l-4 py-0 transition-colors',
+                      '@container gap-0 border-l-4 py-0 transition-colors',
                       item.estaRealizado
                         ? 'border-l-emerald-500/70 bg-muted/20'
                         : 'border-amber-200/80 border-l-amber-500 bg-card shadow-xs dark:border-amber-500/35 dark:border-l-amber-400',
                       destacado && 'animate-pendiente-destacado',
                     )}
                   >
-                    <CardContent className="flex flex-col gap-2.5 px-5 py-4">
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                    <CardContent className="flex flex-col gap-2.5 px-4 py-4 sm:px-5">
+                      <div className="flex flex-col gap-2.5 @[520px]:flex-row @[520px]:items-start @[520px]:justify-between @[520px]:gap-3">
+                        <div className="flex min-w-0 flex-wrap items-center gap-2 @[520px]:flex-1">
                           {item.estaRealizado ? (
                             <Badge
                               variant="secondary"
@@ -398,7 +406,7 @@ export function PendientesInternacionPanel({
                               type="button"
                               variant="outline"
                               size="sm"
-                              className="shrink-0 text-muted-foreground hover:text-foreground"
+                              className="w-fit shrink-0 text-muted-foreground hover:text-foreground"
                               disabled={procesando}
                               onClick={() => void handleDesmarcar(item)}
                             >
@@ -410,7 +418,7 @@ export function PendientesInternacionPanel({
                               type="button"
                               variant="brand"
                               size="sm"
-                              className="shrink-0 font-semibold"
+                              className="w-fit shrink-0 font-semibold"
                               disabled={procesando}
                               onClick={() => void handleMarcarRealizado(item)}
                             >

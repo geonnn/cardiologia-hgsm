@@ -23,7 +23,7 @@ export function BuscadorCatalogo({ value, onChange, placeholder, label, classNam
         aria-label={label}
         placeholder={placeholder}
         autoComplete="off"
-        className="text-base [&::-webkit-search-cancel-button]:hidden"
+        className="text-base text-ellipsis [&::-webkit-search-cancel-button]:hidden"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
