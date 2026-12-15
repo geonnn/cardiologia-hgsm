@@ -27,6 +27,14 @@ public class TratamientoRepository(CardiologiaDbContext context)
             .Select(t => (Guid?)t.Id)
             .FirstOrDefaultAsync(ct);
 
+    public Task<DateTimeOffset?> ObtenerFechaMasAntiguaAsync(Guid internacionId, CancellationToken ct = default)
+        => _dbSet
+            .AsNoTracking()
+            .Where(t => t.InternacionId == internacionId)
+            .OrderBy(t => t.Fecha)
+            .Select(t => (DateTimeOffset?)t.Fecha)
+            .FirstOrDefaultAsync(ct);
+
     public async Task<PaginatedList<Tratamiento>> ListarPorInternacionAsync(
         Guid internacionId,
         int page = 1,

@@ -58,6 +58,14 @@ public static class InternacionErrors
         code: "Internacion.FechaIngresoAnteriorANacimiento",
         description: "La fecha de ingreso no puede ser anterior a la fecha de nacimiento del paciente.");
 
+    public static readonly Error FechaIngresoPosteriorAEvolucion = Error.Validation(
+        code: "Internacion.FechaIngresoPosteriorAEvolucion",
+        description: "La fecha de ingreso no puede ser posterior a la fecha de una evolución ya registrada.");
+
+    public static readonly Error FechaIngresoPosteriorATratamiento = Error.Validation(
+        code: "Internacion.FechaIngresoPosteriorATratamiento",
+        description: "La fecha de ingreso no puede ser posterior a la fecha de un tratamiento ya registrado.");
+
     public static readonly Error FechaFinFutura = Error.Validation(
         code: "Internacion.FechaFinFutura",
         description: "La fecha de egreso no puede ser posterior a la fecha actual.");
