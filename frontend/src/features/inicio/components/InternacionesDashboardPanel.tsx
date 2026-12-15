@@ -157,7 +157,7 @@ export function InternacionesDashboardPanel({
         <div
           role="tablist"
           aria-label="Vistas de internaciones"
-          className="-my-0.5 inline-flex h-6 shrink-0 items-center gap-0.5 rounded-md border bg-muted p-0.5 text-xs leading-none font-semibold"
+          className="-my-0.5 inline-flex h-7 shrink-0 items-center gap-0.5 rounded-md border bg-muted p-0.5 text-xs leading-none font-semibold sm:h-6"
         >
           {TABS.map((opcion) => {
             const activo = tab === opcion.valor
@@ -292,47 +292,48 @@ export function InternacionesDashboardPanel({
                   return (
                     <li
                       key={item.id}
-                      className="h-14 border-b border-border/70 last:border-b-0"
+                      className="min-h-14 border-b border-border/70 py-2 last:border-b-0 @[920px]/main:h-14 @[920px]/main:py-0"
                     >
                       <Link
                         to={`/internaciones/${item.id}?desde=inicio`}
-                        className="group flex h-full items-center gap-2 transition-colors hover:bg-muted/35 sm:-mx-2 sm:rounded-lg sm:px-2"
+                        className="group flex min-h-10 items-center gap-2 transition-colors hover:bg-muted/35 sm:-mx-2 sm:rounded-lg sm:px-2 @[920px]/main:h-full"
                       >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex min-w-0 items-center gap-1.5">
-                              <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
-                                {item.pacienteNombre} {item.pacienteApellido}
-                              </span>
-                              <Badge
-                                variant="secondary"
-                                className="shrink-0 bg-primary/10 px-1.5 py-0 text-[11px] font-semibold text-primary"
-                              >
-                                {item.sector} #{item.numeroCama}
-                              </Badge>
-                            </div>
+                        <div className="grid min-w-0 flex-1 grid-cols-1 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-x-3 sm:gap-y-0.5">
+                          <div className="flex min-w-0 items-center gap-1.5 sm:col-start-1 sm:row-start-1">
+                            <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
+                              {item.pacienteNombre} {item.pacienteApellido}
+                            </span>
+                            <Badge
+                              variant="secondary"
+                              className="shrink-0 bg-primary/10 px-1.5 py-0 text-[11px] font-semibold text-primary"
+                            >
+                              {item.sector} #{item.numeroCama}
+                            </Badge>
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 sm:contents">
                             <Badge
                               variant="secondary"
                               className={cn(
-                                'shrink-0 px-1.5 py-0 text-[11px] font-semibold',
+                                'shrink-0 px-1.5 py-0 text-[11px] font-semibold sm:col-start-2 sm:row-start-1 sm:justify-self-end',
                                 condicion.badgeClass,
                               )}
                             >
                               {condicion.label}
                             </Badge>
-                          </div>
-
-                          <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
-                            <span className="min-w-0 truncate">
-                              {item.motivosInternacion.join(' · ')}
-                            </span>
                             <span
-                              className="shrink-0 whitespace-nowrap tabular-nums"
+                              className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums sm:col-start-2 sm:row-start-2 sm:justify-self-end sm:text-sm"
                               title={formatearFechaHora(item.fechaFin)}
                             >
                               {formatearFechaHoraCorta(item.fechaFin)} · {textoEstadia}
                             </span>
                           </div>
+
+                          {item.motivosInternacion.length > 0 && (
+                            <span className="min-w-0 truncate text-sm text-muted-foreground sm:col-start-1 sm:row-start-2">
+                              {item.motivosInternacion.join(' · ')}
+                            </span>
+                          )}
                         </div>
 
                         <ChevronRightIcon className="size-3.5 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />

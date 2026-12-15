@@ -118,7 +118,7 @@ export function PendientesDashboardPanel({
         <div
           role="group"
           aria-label="Filtrar pendientes por sector"
-          className="-my-0.5 inline-flex h-6 shrink-0 items-center gap-0.5 rounded-md border bg-muted p-0.5 text-xs leading-none font-semibold"
+          className="-my-0.5 inline-flex h-7 shrink-0 items-center gap-0.5 rounded-md border bg-muted p-0.5 text-xs leading-none font-semibold sm:h-6"
         >
           {FILTROS_SECTOR.map((opcion) => {
             const activo = sector === opcion.valor
@@ -185,46 +185,78 @@ export function PendientesDashboardPanel({
                 {visibles.map((item) => (
                   <li
                     key={item.id}
-                    className="h-14 border-b border-border/70 last:border-b-0"
+                    className="min-h-14 border-b border-border/70 py-2 last:border-b-0 @[920px]/main:h-14 @[920px]/main:py-0"
                   >
                     <Link
                       to={`/internaciones/${item.internacionId}?tab=pendientes&pendienteId=${item.id}&desde=inicio`}
-                      className="group flex h-full items-center gap-2.5 transition-colors hover:bg-muted/35 sm:-mx-2 sm:rounded-lg sm:px-2"
+                      className="group flex min-h-10 items-center gap-2.5 transition-colors hover:bg-muted/35 sm:-mx-2 sm:rounded-lg sm:px-2 @[920px]/main:h-full"
                     >
                       <span
                         aria-hidden="true"
-                        className="h-8 w-1 shrink-0 rounded-full bg-amber-500"
+                        className="min-h-8 w-1 shrink-0 self-stretch rounded-full bg-amber-500"
                       />
 
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
-                            {item.titulo}
-                          </span>
-                          <Badge
-                            variant="secondary"
-                            className="shrink-0 bg-primary/10 px-1.5 py-0 text-[11px] font-semibold text-primary"
+                      <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:hidden">
+                        <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
+                          {item.titulo}
+                        </span>
+                        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                          <div className="flex min-w-0 items-center gap-1.5">
+                            <Badge
+                              variant="secondary"
+                              className="shrink-0 bg-primary/10 px-1.5 py-0 text-[11px] font-semibold text-primary"
+                            >
+                              {item.sector} #{item.numeroCama}
+                            </Badge>
+                            <span className="min-w-0 truncate font-medium text-foreground/80">
+                              {item.pacienteApellido}, {item.pacienteNombre}
+                            </span>
+                          </div>
+                          <span
+                            className="shrink-0 whitespace-nowrap tabular-nums"
+                            title={formatearFechaHora(item.fechaCarga)}
                           >
-                            {item.sector} #{item.numeroCama}
-                          </Badge>
-                        </div>
-                        <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                          <span className="shrink-0 font-medium text-foreground/80">
-                            {item.pacienteApellido}, {item.pacienteNombre}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span className="min-w-0 flex-1 truncate" title={item.descripcion}>
-                            {item.descripcion}
+                            {formatearFechaHoraCorta(item.fechaCarga)}
                           </span>
                         </div>
+                        <p className="truncate text-sm text-muted-foreground" title={item.descripcion}>
+                          {item.descripcion}
+                        </p>
                       </div>
 
-                      <div className="flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground tabular-nums">
-                        <span title={formatearFechaHora(item.fechaCarga)}>
+                      <div className="hidden min-w-0 flex-1 items-center gap-2.5 sm:flex">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
+                              {item.titulo}
+                            </span>
+                            <Badge
+                              variant="secondary"
+                              className="shrink-0 bg-primary/10 px-1.5 py-0 text-[11px] font-semibold text-primary"
+                            >
+                              {item.sector} #{item.numeroCama}
+                            </Badge>
+                          </div>
+                          <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                            <span className="shrink-0 font-medium text-foreground/80">
+                              {item.pacienteApellido}, {item.pacienteNombre}
+                            </span>
+                            <span aria-hidden="true">·</span>
+                            <span className="min-w-0 flex-1 truncate" title={item.descripcion}>
+                              {item.descripcion}
+                            </span>
+                          </div>
+                        </div>
+
+                        <span
+                          className="shrink-0 text-[11px] text-muted-foreground tabular-nums"
+                          title={formatearFechaHora(item.fechaCarga)}
+                        >
                           {formatearFechaHoraCorta(item.fechaCarga)}
                         </span>
-                        <ChevronRightIcon className="size-3.5 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
                       </div>
+
+                      <ChevronRightIcon className="size-3.5 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
                     </Link>
                   </li>
                 ))}

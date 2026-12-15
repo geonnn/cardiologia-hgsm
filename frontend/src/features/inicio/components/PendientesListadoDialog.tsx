@@ -89,30 +89,32 @@ export function PendientesListadoDialog({
   return (
     <Dialog open={open} onOpenChange={manejarCambioApertura}>
       <DialogContent className="flex max-h-[85dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
-        <DialogHeader className="shrink-0 gap-1.5 border-b px-5 py-4 pr-12">
+        <DialogHeader className="shrink-0 gap-1.5 border-b px-4 py-4 pr-12 sm:px-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <DialogTitle className="flex items-center gap-2 text-base font-bold text-primary">
-              <ClipboardListIcon className="size-4 shrink-0" />
-              <span>Pendientes sin resolver</span>
-              {!cargandoInicial && (
-                <Badge
-                  variant="secondary"
-                  className={cn(
-                    'px-2 py-0 text-xs font-bold tabular-nums',
-                    totalCount > 0
-                      ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200'
-                      : 'bg-muted text-muted-foreground',
-                  )}
-                >
-                  {totalCount}
-                </Badge>
-              )}
+            <DialogTitle className="flex items-start gap-2 text-base leading-snug font-bold text-primary">
+              <ClipboardListIcon className="mt-0.5 size-4 shrink-0" />
+              <span className="min-w-0">
+                Pendientes sin resolver
+                {!cargandoInicial && (
+                  <Badge
+                    variant="secondary"
+                    className={cn(
+                      'ml-2 inline-flex px-2 py-0 align-middle text-xs font-bold tabular-nums',
+                      totalCount > 0
+                        ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200'
+                        : 'bg-muted text-muted-foreground',
+                    )}
+                  >
+                    {totalCount}
+                  </Badge>
+                )}
+              </span>
             </DialogTitle>
 
             <div
               role="group"
               aria-label="Filtrar pendientes del listado por sector"
-              className="inline-flex h-6 shrink-0 items-center gap-0.5 rounded-md border bg-muted p-0.5 text-xs leading-none font-semibold"
+              className="inline-flex h-7 shrink-0 items-center gap-0.5 rounded-md border bg-muted p-0.5 text-xs leading-none font-semibold sm:h-6"
             >
               {FILTROS_SECTOR.map((opcion) => {
                 const activo = sector === opcion.valor
@@ -146,7 +148,7 @@ export function PendientesListadoDialog({
           ref={scrollRef}
           aria-busy={actualizando}
           className={cn(
-            'min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-2 transition-opacity',
+            'min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-2 transition-opacity sm:px-5',
             actualizando && 'opacity-70',
           )}
         >
@@ -196,38 +198,67 @@ export function PendientesListadoDialog({
                   >
                     <span
                       aria-hidden="true"
-                      className="h-9 w-1 shrink-0 self-stretch rounded-full bg-amber-500"
+                      className="min-h-9 w-1 shrink-0 self-stretch rounded-full bg-amber-500"
                     />
 
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
-                          {item.titulo}
-                        </span>
-                        <Badge
-                          variant="secondary"
-                          className="shrink-0 bg-primary/10 px-1.5 py-0 text-[11px] font-semibold text-primary"
+                    <div className="flex min-w-0 flex-1 flex-col gap-1 sm:hidden">
+                      <span className="text-sm font-semibold break-words text-foreground group-hover:text-primary">
+                        {item.titulo}
+                      </span>
+                      <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                        <div className="flex min-w-0 items-center gap-1.5">
+                          <Badge
+                            variant="secondary"
+                            className="shrink-0 bg-primary/10 px-1.5 py-0 text-[11px] font-semibold text-primary"
+                          >
+                            {item.sector} #{item.numeroCama}
+                          </Badge>
+                          <span className="min-w-0 truncate font-medium text-foreground/80">
+                            {item.pacienteApellido}, {item.pacienteNombre}
+                          </span>
+                        </div>
+                        <span
+                          className="shrink-0 whitespace-nowrap tabular-nums"
+                          title={formatearFechaHora(item.fechaCarga)}
                         >
-                          {item.sector} #{item.numeroCama}
-                        </Badge>
+                          {formatearFechaHoraCorta(item.fechaCarga)}
+                        </span>
                       </div>
-                      <p className="mt-0.5 text-sm text-muted-foreground">
-                        <span className="font-medium text-foreground/80">
-                          {item.pacienteApellido}, {item.pacienteNombre}
-                        </span>{' '}
-                        <span aria-hidden="true">·</span> {item.descripcion}
+                      <p className="text-sm break-words text-muted-foreground">
+                        {item.descripcion}
                       </p>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+                    <div className="hidden min-w-0 flex-1 items-center gap-2.5 sm:flex">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
+                            {item.titulo}
+                          </span>
+                          <Badge
+                            variant="secondary"
+                            className="shrink-0 bg-primary/10 px-1.5 py-0 text-[11px] font-semibold text-primary"
+                          >
+                            {item.sector} #{item.numeroCama}
+                          </Badge>
+                        </div>
+                        <p className="mt-0.5 text-sm text-muted-foreground">
+                          <span className="font-medium text-foreground/80">
+                            {item.pacienteApellido}, {item.pacienteNombre}
+                          </span>{' '}
+                          <span aria-hidden="true">·</span> {item.descripcion}
+                        </p>
+                      </div>
+
                       <span
-                        className="whitespace-nowrap"
+                        className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums"
                         title={formatearFechaHora(item.fechaCarga)}
                       >
                         {formatearFechaHoraCorta(item.fechaCarga)}
                       </span>
-                      <ChevronRightIcon className="size-4 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
                     </div>
+
+                    <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
                   </Link>
                 </li>
               ))}
