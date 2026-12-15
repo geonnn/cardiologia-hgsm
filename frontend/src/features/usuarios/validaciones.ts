@@ -110,7 +110,7 @@ export function validarCambioMiPassword({
   confirmacion,
 }: DatosCambioMiPassword): ErroresCambioMiPassword {
   const errores: ErroresCambioMiPassword = validarCambioPassword({ nueva, confirmacion })
-  if (!actual) errores.actual = 'Ingresá tu contraseña actual.'
+  if (!actual.trim()) errores.actual = 'Ingresá tu contraseña actual.'
   return errores
 }
 
