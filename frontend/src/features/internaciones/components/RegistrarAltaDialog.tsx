@@ -85,9 +85,9 @@ function RegistrarAltaForm({
   fechaIngresoIso?: string
   onSubmit: (payload: RegistrarAltaPayload) => Promise<void>
 }) {
-  const [ahoraStr] = useState(ahoraInputLocal)
   const [condicionAlta, setCondicionAlta] = useState<CondicionAlta>('AltaHospitalaria')
-  const [fechaFin, setFechaFin] = useState(ahoraStr)
+  const [fechaFin, setFechaFin] = useState(ahoraInputLocal)
+  const [fechaInvalida, setFechaInvalida] = useState(false)
   const [errores, setErrores] = useState<ErroresRegistrarAlta>({})
   const [errorServidor, setErrorServidor] = useState<string | null>(null)
   const { ejecutando: enviando, ejecutar } = useBloqueoAccion()
@@ -102,8 +102,14 @@ function RegistrarAltaForm({
       fechaFin,
       fechaIngresoIso,
     })
+    if (fechaInvalida) delete validacion.fechaFin
     setErrores(validacion)
-    if (Object.keys(validacion).length > 0) return
+    if (Object.keys(validacion).length > 0 || fechaInvalida) {
+      if (fechaInvalida && !validacion.condicionAlta) {
+        document.getElementById('alta-fecha')?.focus()
+      }
+      return
+    }
 
     try {
       await ejecutar(
@@ -153,7 +159,7 @@ function RegistrarAltaForm({
           {errores.condicionAlta && <FieldError>{errores.condicionAlta}</FieldError>}
         </Field>
 
-        <Field data-invalid={errores.fechaFin ? true : undefined}>
+        <Field data-invalid={errores.fechaFin || fechaInvalida ? true : undefined}>
           <FieldLabel htmlFor="alta-fecha">
             Fecha y hora de egreso <span className="text-destructive">*</span>
           </FieldLabel>
@@ -161,11 +167,15 @@ function RegistrarAltaForm({
             id="alta-fecha"
             required
             min={fechaIngresoIso ? isoAInputLocal(fechaIngresoIso) : undefined}
-            max={ahoraStr}
+            maxAhora
             className="h-10"
             value={fechaFin}
-            onChange={setFechaFin}
-            aria-invalid={errores.fechaFin ? true : undefined}
+            onChange={(val) => {
+              setFechaFin(val)
+              if (errores.fechaFin) setErrores((prev) => ({ ...prev, fechaFin: undefined }))
+            }}
+            onInvalidoChange={setFechaInvalida}
+            aria-invalid={errores.fechaFin || fechaInvalida ? true : undefined}
           />
           {errores.fechaFin && <FieldError>{errores.fechaFin}</FieldError>}
         </Field>
