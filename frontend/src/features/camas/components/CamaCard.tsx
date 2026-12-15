@@ -40,7 +40,7 @@ export function CamaCard({ cama, onAbrirFicha, onIniciarInternacion, onAccion }:
   return (
     <article
       className={cn(
-        "relative isolate flex min-h-60 flex-col gap-2.5 rounded-2xl p-3.5 ring-1 ring-black/10 transition-[transform,box-shadow] duration-150 hover:shadow-[0_8px_20px_-8px_rgba(23,22,21,0.22)] motion-safe:hover:-translate-y-0.5 has-[>[data-card-trigger]:focus-visible]:ring-3 has-[>[data-card-trigger]:focus-visible]:ring-ring/50 dark:ring-white/10 dark:hover:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.65)]",
+        "relative isolate flex min-h-0 flex-col gap-2.5 rounded-2xl p-3.5 ring-1 ring-black/10 transition-[transform,box-shadow] duration-150 hover:shadow-[0_8px_20px_-8px_rgba(23,22,21,0.22)] motion-safe:hover:-translate-y-0.5 has-[>[data-card-trigger]:focus-visible]:ring-3 has-[>[data-card-trigger]:focus-visible]:ring-ring/50 sm:min-h-60 dark:ring-white/10 dark:hover:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.65)]",
         config.cardClass,
       )}
       aria-label={
