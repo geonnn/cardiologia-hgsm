@@ -261,7 +261,7 @@ export function DetalleInternacionPage() {
           <div className="@container flex min-w-0 flex-1 flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-                <h2 className="truncate text-xl font-extrabold tracking-tight text-primary sm:text-2xl">
+                <h2 className="text-xl font-extrabold tracking-tight break-words text-primary sm:text-2xl">
                   {pacienteNombre}
                 </h2>
                 <Badge variant="subtle" size="md" className="rounded-[7px] tabular-nums">
@@ -365,7 +365,7 @@ export function DetalleInternacionPage() {
       <div
         role="tablist"
         aria-label="Secciones de la internación"
-        className="flex flex-nowrap gap-1 overflow-x-auto overflow-y-hidden border-b border-border sm:flex-wrap"
+        className="grid grid-cols-2 gap-1.5 rounded-xl border border-border bg-muted/35 p-1.5 sm:flex sm:flex-wrap sm:gap-1 sm:rounded-none sm:border-0 sm:border-b sm:bg-transparent sm:p-0"
       >
         <button
           type="button"
@@ -373,14 +373,14 @@ export function DetalleInternacionPage() {
           aria-selected={activeTab === 'resumen'}
           onClick={() => setActiveTab('resumen')}
           className={cn(
-            'inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors sm:px-4 sm:py-2.5',
+            'inline-flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors sm:justify-start sm:gap-2 sm:rounded-none sm:border-b-2 sm:px-4 sm:py-2.5 sm:whitespace-nowrap',
             activeTab === 'resumen'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-muted-foreground hover:text-foreground',
+              ? 'bg-primary text-primary-foreground shadow-xs sm:border-primary sm:bg-transparent sm:text-primary sm:shadow-none'
+              : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground sm:border-transparent sm:hover:bg-transparent',
           )}
         >
-          <ClipboardListIcon className="size-4" />
-          <span>Resumen clínico</span>
+          <ClipboardListIcon className="size-4 shrink-0" />
+          <span className="truncate">Resumen clínico</span>
         </button>
 
         <button
@@ -389,16 +389,23 @@ export function DetalleInternacionPage() {
           aria-selected={activeTab === 'evoluciones'}
           onClick={() => setActiveTab('evoluciones')}
           className={cn(
-            'inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors sm:px-4 sm:py-2.5',
+            'inline-flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors sm:justify-start sm:gap-2 sm:rounded-none sm:border-b-2 sm:px-4 sm:py-2.5 sm:whitespace-nowrap',
             activeTab === 'evoluciones'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-muted-foreground hover:text-foreground',
+              ? 'bg-primary text-primary-foreground shadow-xs sm:border-primary sm:bg-transparent sm:text-primary sm:shadow-none'
+              : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground sm:border-transparent sm:hover:bg-transparent',
           )}
         >
-          <FileTextIcon className="size-4" />
-          <span>Evolución</span>
+          <FileTextIcon className="size-4 shrink-0" />
+          <span className="truncate">Evolución</span>
           {totalEvoluciones !== undefined && (
-            <Badge variant="secondary" className="h-5 px-1.5 text-sm tabular-nums">
+            <Badge
+              variant="secondary"
+              className={cn(
+                'h-5 shrink-0 px-1.5 text-xs tabular-nums sm:text-sm',
+                activeTab === 'evoluciones' &&
+                  'bg-primary-foreground/20 text-primary-foreground sm:bg-secondary sm:text-secondary-foreground',
+              )}
+            >
               {totalEvoluciones}
             </Badge>
           )}
@@ -410,16 +417,23 @@ export function DetalleInternacionPage() {
           aria-selected={activeTab === 'tratamientos'}
           onClick={() => setActiveTab('tratamientos')}
           className={cn(
-            'inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors sm:px-4 sm:py-2.5',
+            'inline-flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors sm:justify-start sm:gap-2 sm:rounded-none sm:border-b-2 sm:px-4 sm:py-2.5 sm:whitespace-nowrap',
             activeTab === 'tratamientos'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-muted-foreground hover:text-foreground',
+              ? 'bg-primary text-primary-foreground shadow-xs sm:border-primary sm:bg-transparent sm:text-primary sm:shadow-none'
+              : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground sm:border-transparent sm:hover:bg-transparent',
           )}
         >
-          <PillIcon className="size-4" />
-          <span>Tratamientos</span>
+          <PillIcon className="size-4 shrink-0" />
+          <span className="truncate">Tratamientos</span>
           {totalTratamientos !== undefined && (
-            <Badge variant="secondary" className="h-5 px-1.5 text-sm tabular-nums">
+            <Badge
+              variant="secondary"
+              className={cn(
+                'h-5 shrink-0 px-1.5 text-xs tabular-nums sm:text-sm',
+                activeTab === 'tratamientos' &&
+                  'bg-primary-foreground/20 text-primary-foreground sm:bg-secondary sm:text-secondary-foreground',
+              )}
+            >
               {totalTratamientos}
             </Badge>
           )}
@@ -431,16 +445,23 @@ export function DetalleInternacionPage() {
           aria-selected={activeTab === 'pendientes'}
           onClick={() => setActiveTab('pendientes')}
           className={cn(
-            'inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors sm:px-4 sm:py-2.5',
+            'inline-flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors sm:justify-start sm:gap-2 sm:rounded-none sm:border-b-2 sm:px-4 sm:py-2.5 sm:whitespace-nowrap',
             activeTab === 'pendientes'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-muted-foreground hover:text-foreground',
+              ? 'bg-primary text-primary-foreground shadow-xs sm:border-primary sm:bg-transparent sm:text-primary sm:shadow-none'
+              : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground sm:border-transparent sm:hover:bg-transparent',
           )}
         >
-          <CheckSquareIcon className="size-4" />
-          <span>Pendientes</span>
+          <CheckSquareIcon className="size-4 shrink-0" />
+          <span className="truncate">Pendientes</span>
           {totalPendientes !== undefined && (
-            <Badge variant="secondary" className="h-5 px-1.5 text-sm tabular-nums">
+            <Badge
+              variant="secondary"
+              className={cn(
+                'h-5 shrink-0 px-1.5 text-xs tabular-nums sm:text-sm',
+                activeTab === 'pendientes' &&
+                  'bg-primary-foreground/20 text-primary-foreground sm:bg-secondary sm:text-secondary-foreground',
+              )}
+            >
               {totalPendientes}
             </Badge>
           )}

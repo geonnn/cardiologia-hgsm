@@ -93,9 +93,9 @@ export function EstudiosPacientePanel({
     <div className="flex flex-col gap-4">
       {/* Barra de filtros y alta */}
       <Card className="gap-0 py-0">
-        <CardContent className="flex flex-wrap items-end justify-between gap-3 p-4">
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="flex flex-col gap-1">
+        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-end">
+            <div className="col-span-2 flex flex-col gap-1 sm:col-span-1">
               <label htmlFor="est-tipo" className="text-sm font-semibold text-primary">
                 Tipo de estudio
               </label>
@@ -103,7 +103,7 @@ export function EstudiosPacientePanel({
                 value={tipoEstudioId !== null ? String(tipoEstudioId) : 'todos'}
                 onValueChange={(v) => setTipoEstudioId(v === 'todos' ? null : Number(v))}
               >
-                <SelectTrigger id="est-tipo" size="sm" className="w-52">
+                <SelectTrigger id="est-tipo" size="sm" className="w-full sm:w-52">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -117,7 +117,7 @@ export function EstudiosPacientePanel({
               </Select>
             </div>
 
-            <div className="flex flex-col gap-1">
+            <div className="flex min-w-0 flex-col gap-1">
               <label htmlFor="est-desde" className="text-sm font-semibold text-primary">
                 Fecha desde
               </label>
@@ -127,11 +127,12 @@ export function EstudiosPacientePanel({
                 value={fechaDesde}
                 onChange={setFechaDesde}
                 aria-invalid={rangoFechasInvalido ? true : undefined}
-                className="h-9 w-40 bg-card"
+                className="h-9 w-full bg-card sm:w-40"
+                align="start"
               />
             </div>
 
-            <div className="flex flex-col gap-1">
+            <div className="flex min-w-0 flex-col gap-1">
               <label htmlFor="est-hasta" className="text-sm font-semibold text-primary">
                 Fecha hasta
               </label>
@@ -141,14 +142,21 @@ export function EstudiosPacientePanel({
                 value={fechaHasta}
                 onChange={setFechaHasta}
                 aria-invalid={rangoFechasInvalido ? true : undefined}
-                className="h-9 w-40 bg-card"
+                className="h-9 w-full bg-card sm:w-40"
+                align="end"
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             {tieneFiltrosActivos && (
-              <Button type="button" variant="outline" size="sm" onClick={limpiarFiltros}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="flex-1 sm:flex-none"
+                onClick={limpiarFiltros}
+              >
                 Limpiar
               </Button>
             )}
@@ -157,7 +165,7 @@ export function EstudiosPacientePanel({
               type="button"
               variant="brand"
               size="sm"
-              className="font-semibold"
+              className="flex-1 font-semibold sm:flex-none"
               onClick={() => setEstudioAbierto(true)}
             >
               <PlusIcon className="size-4" strokeWidth={2.5} />
@@ -236,17 +244,20 @@ export function EstudiosPacientePanel({
           <>
             <div className="flex flex-col gap-3 [overflow-anchor:none]">
               {estudios.map((est) => (
-                <Card key={est.id} className="gap-3 py-4">
-                  <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 pb-0">
-                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
-                      <Badge variant="subtle" className="shrink-0">
+                <Card key={est.id} className="@container gap-3 py-4">
+                  <CardHeader className="flex flex-col gap-2 pb-0 @[520px]:flex-row @[520px]:items-start @[520px]:justify-between @[520px]:gap-3">
+                    <div className="flex min-w-0 flex-wrap items-center gap-2 @[520px]:flex-1">
+                      <Badge
+                        variant="subtle"
+                        className="h-auto max-w-full shrink-0 py-0.5 text-left whitespace-normal"
+                      >
                         {est.tipoEstudio.nombre}
                       </Badge>
                       <CardTitle className="min-w-0 text-base font-bold break-words text-foreground [overflow-wrap:anywhere]">
                         {est.titulo}
                       </CardTitle>
                     </div>
-                    <div className="flex shrink-0 items-center gap-3">
+                    <div className="flex items-center justify-between gap-3 @[520px]:shrink-0 @[520px]:justify-end">
                       <span className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground tabular-nums">
                         <CalendarIcon className="size-3.5" />
                         <span>{formatearFecha(est.fecha)}</span>

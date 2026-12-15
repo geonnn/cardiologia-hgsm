@@ -66,9 +66,9 @@ export function HistorialInternacionesPanel({
     <div className="flex flex-col gap-4">
       {/* Barra de controles (RF-48.1 y RF-48.2) */}
       <Card className="gap-0 py-0">
-        <CardContent className="flex flex-wrap items-end justify-between gap-3 p-4">
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="flex flex-col gap-1">
+        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-end">
+            <div className="flex min-w-0 flex-col gap-1">
               <label htmlFor="hist-int-desde" className="text-sm font-semibold text-primary">
                 Ingreso desde
               </label>
@@ -78,11 +78,12 @@ export function HistorialInternacionesPanel({
                 value={fechaDesde}
                 onChange={setFechaDesde}
                 aria-invalid={rangoFechasInvalido ? true : undefined}
-                className="h-9 w-40 bg-card"
+                className="h-9 w-full bg-card sm:w-40"
+                align="start"
               />
             </div>
 
-            <div className="flex flex-col gap-1">
+            <div className="flex min-w-0 flex-col gap-1">
               <label htmlFor="hist-int-hasta" className="text-sm font-semibold text-primary">
                 Ingreso hasta
               </label>
@@ -92,11 +93,12 @@ export function HistorialInternacionesPanel({
                 value={fechaHasta}
                 onChange={setFechaHasta}
                 aria-invalid={rangoFechasInvalido ? true : undefined}
-                className="h-9 w-40 bg-card"
+                className="h-9 w-full bg-card sm:w-40"
+                align="end"
               />
             </div>
 
-            <div className="flex flex-col gap-1">
+            <div className="col-span-2 flex flex-col gap-1 sm:col-span-1">
               <label htmlFor="hist-int-orden" className="text-sm font-semibold text-primary">
                 Orden
               </label>
@@ -104,7 +106,7 @@ export function HistorialInternacionesPanel({
                 value={ascendente ? 'asc' : 'desc'}
                 onValueChange={(v) => setAscendente(v === 'asc')}
               >
-                <SelectTrigger id="hist-int-orden" size="sm" className="w-48">
+                <SelectTrigger id="hist-int-orden" size="sm" className="w-full sm:w-48">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -115,13 +117,19 @@ export function HistorialInternacionesPanel({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            {tieneFiltrosActivos && (
-              <Button type="button" variant="outline" size="sm" onClick={limpiarFiltros}>
+          {tieneFiltrosActivos && (
+            <div className="flex w-full items-center gap-2 sm:w-auto">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="w-full sm:w-auto"
+                onClick={limpiarFiltros}
+              >
                 Limpiar
               </Button>
-            )}
-          </div>
+            </div>
+          )}
 
           {rangoFechasInvalido && (
             <p role="alert" className="w-full text-sm font-medium text-destructive">
@@ -221,7 +229,7 @@ export function HistorialInternacionesPanel({
                       item.estaActiva && 'border-primary/35 ring-1 ring-primary/15',
                     )}
                   >
-                    <CardContent className="flex flex-col gap-3.5 px-5 py-4">
+                    <CardContent className="flex flex-col gap-3.5 px-4 py-4 sm:px-5">
                       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
                         <div className="flex min-w-0 flex-wrap items-center gap-2.5">
                           {item.estaActiva ? (

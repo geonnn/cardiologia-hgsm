@@ -116,9 +116,9 @@ export function TratamientosInternacionPanel({
     <div className="flex flex-col gap-4">
       {/* Barra de controles (RF-40, RF-41.1, RF-41.2) */}
       <Card className="gap-0 py-0">
-        <CardContent className="flex flex-wrap items-end justify-between gap-3 p-4">
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="flex flex-col gap-1">
+        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-end">
+            <div className="flex min-w-0 flex-col gap-1">
               <label htmlFor="trat-desde" className="text-sm font-semibold text-primary">
                 Fecha desde
               </label>
@@ -128,11 +128,12 @@ export function TratamientosInternacionPanel({
                 value={fechaDesde}
                 onChange={setFechaDesde}
                 aria-invalid={rangoFechasInvalido ? true : undefined}
-                className="h-9 w-40 bg-card"
+                className="h-9 w-full bg-card sm:w-40"
+                align="start"
               />
             </div>
 
-            <div className="flex flex-col gap-1">
+            <div className="flex min-w-0 flex-col gap-1">
               <label htmlFor="trat-hasta" className="text-sm font-semibold text-primary">
                 Fecha hasta
               </label>
@@ -142,11 +143,12 @@ export function TratamientosInternacionPanel({
                 value={fechaHasta}
                 onChange={setFechaHasta}
                 aria-invalid={rangoFechasInvalido ? true : undefined}
-                className="h-9 w-40 bg-card"
+                className="h-9 w-full bg-card sm:w-40"
+                align="end"
               />
             </div>
 
-            <div className="flex flex-col gap-1">
+            <div className="col-span-2 flex flex-col gap-1 sm:col-span-1">
               <label htmlFor="trat-orden" className="text-sm font-semibold text-primary">
                 Orden
               </label>
@@ -154,7 +156,7 @@ export function TratamientosInternacionPanel({
                 value={ascendente ? 'asc' : 'desc'}
                 onValueChange={(v) => setAscendente(v === 'asc')}
               >
-                <SelectTrigger id="trat-orden" size="sm" className="w-48">
+                <SelectTrigger id="trat-orden" size="sm" className="w-full sm:w-48">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -165,9 +167,15 @@ export function TratamientosInternacionPanel({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             {tieneFiltrosActivos && (
-              <Button type="button" variant="outline" size="sm" onClick={limpiarFiltros}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="flex-1 sm:flex-none"
+                onClick={limpiarFiltros}
+              >
                 Limpiar
               </Button>
             )}
@@ -177,7 +185,7 @@ export function TratamientosInternacionPanel({
                 type="button"
                 variant="brand"
                 size="sm"
-                className="font-semibold"
+                className="flex-1 font-semibold sm:flex-none"
                 onClick={abrirNuevo}
               >
                 <PlusIcon className="size-4" strokeWidth={2.5} />
@@ -273,7 +281,7 @@ export function TratamientosInternacionPanel({
                       : 'border-l-muted-foreground/30 bg-muted/20',
                   )}
                 >
-                  <CardContent className="flex flex-col gap-2.5 px-5 py-4">
+                  <CardContent className="flex flex-col gap-2.5 px-4 py-4 sm:px-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge
