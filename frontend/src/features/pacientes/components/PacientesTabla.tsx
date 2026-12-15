@@ -51,16 +51,14 @@ export function PacientesTabla({
         className="overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-ring/50 [@media(min-height:760px)]:@[920px]/main:min-h-[var(--tabla-min-h)]"
         style={estiloContenedorTabla}
       >
-        <table className="w-full min-w-[580px] table-fixed border-collapse text-left text-sm">
+        <table className="w-full min-w-[820px] table-fixed border-collapse text-left text-sm">
           <thead>
             <tr className="h-11 border-b bg-muted/70 text-sm font-semibold tracking-wide text-primary uppercase">
               <th className="w-[116px] py-2.5 pr-2 pl-3 whitespace-nowrap">DNI</th>
               <th className="px-2.5 py-2.5 whitespace-nowrap">Apellido y Nombre</th>
-              <th className="hidden w-[98px] px-2 py-2.5 whitespace-nowrap @[700px]:table-cell">Sexo</th>
+              <th className="w-[104px] px-2 py-2.5 whitespace-nowrap">Sexo</th>
               <th className="w-[76px] px-2 py-2.5 whitespace-nowrap">Edad</th>
-              <th className="hidden w-[100px] px-2 py-2.5 whitespace-nowrap @[780px]:table-cell">
-                Registro
-              </th>
+              <th className="w-[100px] px-2 py-2.5 whitespace-nowrap">Registro</th>
               <th className="w-[244px] py-2.5 pr-3 pl-2 text-right whitespace-nowrap">Acciones</th>
             </tr>
           </thead>
@@ -81,7 +79,7 @@ export function PacientesTabla({
                 >
                   {p.apellido}, {p.nombre}
                 </td>
-                <td className="hidden px-2 py-2.5 whitespace-nowrap @[700px]:table-cell">
+                <td className="px-2 py-2.5 whitespace-nowrap">
                   <Badge
                     variant="secondary"
                     className={cn(
@@ -95,7 +93,7 @@ export function PacientesTabla({
                   </Badge>
                 </td>
                 <td className="px-2 py-2.5 whitespace-nowrap tabular-nums">{p.edad} años</td>
-                <td className="hidden px-2 py-2.5 whitespace-nowrap text-muted-foreground tabular-nums @[780px]:table-cell">
+                <td className="px-2 py-2.5 whitespace-nowrap text-muted-foreground tabular-nums">
                   {p.fechaCarga ? formatearFecha(p.fechaCarga) : '—'}
                 </td>
                 <td className="py-2.5 pr-3 pl-2 text-right whitespace-nowrap">
