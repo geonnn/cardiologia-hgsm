@@ -1,6 +1,8 @@
 export {
+  eliminarMedicoDeCabecera,
   listarFactoresDeRiesgoRequest,
   listarMedicosDeCabeceraRequest,
+  obtenerOCrearMedicoConEstado,
   obtenerOCrearMedicoDeCabecera,
   type FactorDeRiesgo,
   type MedicoDeCabecera,
