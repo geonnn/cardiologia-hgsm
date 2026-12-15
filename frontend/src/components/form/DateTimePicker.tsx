@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type Ref } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type Ref } from 'react'
 import { CalendarIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
@@ -58,6 +58,10 @@ export interface DateTimePickerProps {
   min?: string
   /** Límite superior (`"YYYY-MM-DD"` o `"YYYY-MM-DDTHH:mm"`). */
   max?: string
+  /** Limita la fecha/hora máxima a la actual de forma dinámica (se actualiza al abrir el selector). */
+  maxAhora?: boolean
+  /** Notifica cuando el texto escrito por el usuario es inválido o vuelve a ser válido. */
+  onInvalidoChange?: (invalido: boolean) => void
   placeholder?: string
   disabled?: boolean
   required?: boolean
@@ -80,6 +84,8 @@ export function DateTimePicker({
   onChange,
   min,
   max,
+  maxAhora = false,
+  onInvalidoChange,
   placeholder = 'dd/mm/aaaa hh:mm',
   disabled = false,
   required = false,
@@ -95,6 +101,15 @@ export function DateTimePicker({
   const [ultimoValorProp, setUltimoValorProp] = useState(value)
   const [textoInvalido, setTextoInvalido] = useState(false)
   const [ahora, setAhora] = useState(ahoraInputLocal)
+  const onInvalidoChangeRef = useRef(onInvalidoChange)
+
+  useEffect(() => {
+    onInvalidoChangeRef.current = onInvalidoChange
+  }, [onInvalidoChange])
+
+  useEffect(() => {
+    onInvalidoChangeRef.current?.(textoInvalido)
+  }, [textoInvalido])
 
   if (value !== ultimoValorProp) {
     setUltimoValorProp(value)
@@ -102,17 +117,28 @@ export function DateTimePicker({
     setTextoInvalido(false)
   }
 
+  const actualizarTextoInvalido = (invalido: boolean) => {
+    setTextoInvalido(invalido)
+    onInvalidoChangeRef.current?.(invalido)
+  }
+
   const { fecha: fechaIso, hora: horaStr } = separarFechaHoraLocal(value)
   const fechaSeleccionada = isoADateLocal(fechaIso)
   const [horaInicial] = useState(horaActualLocal)
   const [horasNum, minutosNum] = (horaStr || horaInicial).split(':').map(Number)
 
+  const maxPropComparable = max ? (max.length === 10 ? `${max}T23:59` : max) : undefined
+  const maxEfectivo = maxAhora
+    ? maxPropComparable && maxPropComparable < ahora
+      ? maxPropComparable
+      : ahora
+    : max
   const minFechaStr = min ? min.slice(0, 10) : undefined
-  const maxFechaStr = max ? max.slice(0, 10) : undefined
+  const maxFechaStr = maxEfectivo ? maxEfectivo.slice(0, 10) : undefined
   const minComparable = min ? (min.length === 10 ? `${min}T00:00` : min) : undefined
-  const maxComparable = max ? (max.length === 10 ? `${max}T23:59` : max) : undefined
   const ahoraDeshabilitado = Boolean(
-    (minComparable && ahora < minComparable) || (maxComparable && ahora > maxComparable),
+    (minComparable && ahora < minComparable) ||
+      (maxPropComparable && ahora > maxPropComparable),
   )
 
   const minDate = minFechaStr ? isoADateLocal(minFechaStr) : undefined
@@ -154,13 +180,13 @@ export function DateTimePicker({
   }
 
   const emitir = (nuevoValor: string) => {
-    setTextoInvalido(false)
+    actualizarTextoInvalido(false)
     setTexto(formatearFechaHoraTexto(nuevoValor))
     if (nuevoValor !== value) onChange(nuevoValor)
   }
 
   const invalidarValorActual = () => {
-    setTextoInvalido(true)
+    actualizarTextoInvalido(true)
     if (value !== '') {
       setUltimoValorProp('')
       onChange('')
@@ -170,7 +196,7 @@ export function DateTimePicker({
   const handleTextoChange = (bruto: string) => {
     const formateado = aplicarSeparadoresFechaHora(bruto, texto)
     setTexto(formateado)
-    if (textoInvalido) setTextoInvalido(false)
+    if (textoInvalido) actualizarTextoInvalido(false)
 
     if (!formateado.trim()) {
       if (value !== '') onChange('')
@@ -192,7 +218,7 @@ export function DateTimePicker({
   const handleBlur = () => {
     const limpio = texto.trim()
     if (!limpio) {
-      setTextoInvalido(false)
+      actualizarTextoInvalido(false)
       if (value !== '') onChange('')
       setTexto('')
       return
@@ -242,7 +268,10 @@ export function DateTimePicker({
   const handleAhora = () => {
     const ahoraActual = ahoraInputLocal()
     setAhora(ahoraActual)
-    if ((minComparable && ahoraActual < minComparable) || (maxComparable && ahoraActual > maxComparable)) {
+    if (
+      (minComparable && ahoraActual < minComparable) ||
+      (maxPropComparable && ahoraActual > maxPropComparable)
+    ) {
       return
     }
     const fechaHoy = isoADateLocal(ahoraActual.slice(0, 10))
@@ -252,7 +281,7 @@ export function DateTimePicker({
   }
 
   const handleLimpiar = () => {
-    setTextoInvalido(false)
+    actualizarTextoInvalido(false)
     setTexto('')
     onChange('')
     setAbierto(false)

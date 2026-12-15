@@ -39,7 +39,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
-import { ahoraInputLocal, inputLocalAIsoUtc, isoAInputLocal } from '@/lib/fechas'
+import { inputLocalAIsoUtc, isoAInputLocal } from '@/lib/fechas'
 import {
   listarCamasInternacionRequest,
   listarMotivosInternacionRequest,
@@ -113,8 +113,6 @@ function EditarInternacionForm({
   internacion: InternacionDetalle
   onSubmit: (payload: ModificarInternacionPayload, seLiberaronCamasAisladas: boolean) => Promise<void>
 }) {
-  const [ahoraStr] = useState(ahoraInputLocal)
-
   const camasQuery = useApiQuery<CamaDto[]>(listarCamasInternacionRequest())
   const motivosQuery = useApiQuery<MotivoInternacionDto[]>(listarMotivosInternacionRequest())
   const obrasSocialesQuery = useApiQuery<ObraSocialDto[]>(listarObrasSocialesRequest())
@@ -123,6 +121,7 @@ function EditarInternacionForm({
   const [fechaInternacion, setFechaInternacion] = useState(() =>
     isoAInputLocal(internacion.fechaInternacion),
   )
+  const [fechaInvalida, setFechaInvalida] = useState(false)
   const [manejo, setManejo] = useState<Manejo>(internacion.manejo)
   const [motivoIds, setMotivoIds] = useState<number[]>(
     internacion.motivosInternacion.map((m) => m.id),
@@ -217,8 +216,14 @@ function EditarInternacionForm({
       aislamiento,
       camaAislamientoId,
     })
+    if (fechaInvalida) delete validacion.fechaInternacion
     setErrores(validacion)
-    if (Object.keys(validacion).length > 0) return
+    if (Object.keys(validacion).length > 0 || fechaInvalida) {
+      if (fechaInvalida && !validacion.camaId) {
+        document.getElementById('editar-int-fecha')?.focus()
+      }
+      return
+    }
 
     // Swap con camas aisladas: confirmar antes de liberarlas
     if (camasAisladasALiberar.length > 0) {
@@ -391,18 +396,24 @@ function EditarInternacionForm({
           )}
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-            <Field data-invalid={errores.fechaInternacion ? true : undefined}>
+            <Field data-invalid={errores.fechaInternacion || fechaInvalida ? true : undefined}>
               <FieldLabel htmlFor="editar-int-fecha">
                 Fecha y hora de ingreso <span className="text-destructive">*</span>
               </FieldLabel>
               <DateTimePicker
                 id="editar-int-fecha"
                 required
-                max={ahoraStr}
+                maxAhora
                 className="h-10"
                 value={fechaInternacion}
-                onChange={setFechaInternacion}
-                aria-invalid={errores.fechaInternacion ? true : undefined}
+                onChange={(val) => {
+                  setFechaInternacion(val)
+                  if (errores.fechaInternacion) {
+                    setErrores((prev) => ({ ...prev, fechaInternacion: undefined }))
+                  }
+                }}
+                onInvalidoChange={setFechaInvalida}
+                aria-invalid={errores.fechaInternacion || fechaInvalida ? true : undefined}
               />
               {errores.fechaInternacion && <FieldError>{errores.fechaInternacion}</FieldError>}
             </Field>

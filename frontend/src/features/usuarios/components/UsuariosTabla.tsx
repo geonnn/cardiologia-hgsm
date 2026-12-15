@@ -44,18 +44,16 @@ export function UsuariosTabla({
         aria-label="Listado de usuarios"
         className="overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       >
-        <table className="w-full min-w-[640px] table-fixed border-collapse text-left text-sm">
+        <table className="w-full min-w-[760px] table-fixed border-collapse text-left text-sm">
           <thead>
             <tr className="border-b bg-muted/70 text-sm font-semibold tracking-wide text-primary uppercase">
-              <th className="w-[190px] truncate py-3 pr-2.5 pl-3 whitespace-nowrap @[760px]:w-[230px] @[960px]:w-[260px]">
+              <th className="w-[180px] truncate py-3 pr-2.5 pl-3 whitespace-nowrap @[960px]:w-[240px]">
                 Apellido y Nombre
               </th>
               <th className="truncate px-2.5 py-3 whitespace-nowrap">Correo</th>
               <th className="w-[124px] px-2.5 py-3 whitespace-nowrap">Rol</th>
-              <th className="hidden w-[108px] px-2 py-3 whitespace-nowrap @[760px]:table-cell">
-                F. de carga
-              </th>
-              <th className="w-[210px] py-3 pr-3 pl-2 text-right whitespace-nowrap">Acciones</th>
+              <th className="w-[104px] px-2 py-3 whitespace-nowrap">F. de carga</th>
+              <th className="w-[208px] py-3 pr-3 pl-2 text-right whitespace-nowrap">Acciones</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -102,7 +100,7 @@ export function UsuariosTabla({
                       ))}
                     </div>
                   </td>
-                  <td className="hidden px-2 py-3 whitespace-nowrap text-muted-foreground tabular-nums @[760px]:table-cell">
+                  <td className="px-2 py-3 whitespace-nowrap text-muted-foreground tabular-nums">
                     {formatearFecha(u.fechaCarga)}
                   </td>
                   <td className="py-3 pr-3 pl-2 text-right whitespace-nowrap">

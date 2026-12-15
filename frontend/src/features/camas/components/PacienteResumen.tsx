@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { TriangleAlertIcon } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { formatearFecha, haceDias } from '@/lib/fechas'
+import { formatearFecha } from '@/lib/fechas'
 import { cn } from '@/lib/utils'
 import type { PacienteInternado, Sector } from '../types'
 import { resumirMotivos, textoDiasInternacion } from '../utils'
@@ -165,7 +165,8 @@ interface PacienteResumenProps {
 }
 
 export function PacienteResumen({ paciente, sectorCama }: PacienteResumenProps) {
-  const { nombreCompleto, edad, sexo, manejo, diasInternado, motivosInternacion } = paciente
+  const { nombreCompleto, edad, sexo, manejo, diasInternado, fechaInternacion, motivosInternacion } =
+    paciente
   const difiereManejo = manejo !== sectorCama
 
   return (
@@ -211,7 +212,7 @@ export function PacienteResumen({ paciente, sectorCama }: PacienteResumenProps) 
           {textoDiasInternacion(diasInternado)}
         </span>
         <span className="inline-flex items-center gap-1.5 font-medium">
-          Ingreso: {formatearFecha(haceDias(diasInternado))}
+          Ingreso: {formatearFecha(fechaInternacion)}
         </span>
       </div>
 

@@ -80,11 +80,11 @@ function EvolucionForm({
   onSubmit: (payload: { detalle: string; fecha: string | null }) => Promise<void>
 }) {
   const esEdicion = Boolean(evolucion)
-  const [ahoraStr] = useState(ahoraInputLocal)
   const [fechaInicial] = useState(() =>
-    evolucion ? isoAInputLocal(evolucion.fecha) : ahoraStr,
+    evolucion ? isoAInputLocal(evolucion.fecha) : ahoraInputLocal(),
   )
   const [fecha, setFecha] = useState(fechaInicial)
+  const [fechaInvalida, setFechaInvalida] = useState(false)
   const [detalle, setDetalle] = useState(evolucion?.detalle ?? '')
   const [errores, setErrores] = useState<ErroresEvolucion>({})
   const [errorServidor, setErrorServidor] = useState<string | null>(null)
@@ -102,8 +102,12 @@ function EvolucionForm({
       validarFecha: fechaModificada,
       fechaIngresoIso,
     })
+    if (fechaInvalida) delete validacion.fecha
     setErrores(validacion)
-    if (Object.keys(validacion).length > 0) return
+    if (Object.keys(validacion).length > 0 || fechaInvalida) {
+      if (fechaInvalida) document.getElementById('evolucion-fecha')?.focus()
+      return
+    }
 
     try {
       await ejecutar(
@@ -128,7 +132,7 @@ function EvolucionForm({
       )}
 
       <FieldGroup className="gap-4">
-        <Field data-invalid={errores.fecha ? true : undefined}>
+        <Field data-invalid={errores.fecha || fechaInvalida ? true : undefined}>
           <FieldLabel htmlFor="evolucion-fecha">
             Fecha y hora de evolución <span className="text-destructive">*</span>
           </FieldLabel>
@@ -136,14 +140,15 @@ function EvolucionForm({
             id="evolucion-fecha"
             required
             min={fechaIngresoIso ? isoAInputLocal(fechaIngresoIso) : undefined}
-            max={ahoraStr}
+            maxAhora
             className="h-10 sm:max-w-xs"
             value={fecha}
             onChange={(val) => {
               setFecha(val)
               if (errores.fecha) setErrores((prev) => ({ ...prev, fecha: undefined }))
             }}
-            aria-invalid={errores.fecha ? true : undefined}
+            onInvalidoChange={setFechaInvalida}
+            aria-invalid={errores.fecha || fechaInvalida ? true : undefined}
           />
           {errores.fecha && <FieldError>{errores.fecha}</FieldError>}
         </Field>

@@ -94,6 +94,7 @@ function TratamientoForm({
     tratamiento ? isoAInputLocal(tratamiento.fecha) : ahoraInputLocal(),
   )
   const [fecha, setFecha] = useState(fechaInicial)
+  const [fechaInvalida, setFechaInvalida] = useState(false)
   const [descripcion, setDescripcion] = useState(tratamiento?.descripcion ?? '')
   const [errores, setErrores] = useState<ErroresTratamiento>({})
   const [errorServidor, setErrorServidor] = useState<string | null>(null)
@@ -112,7 +113,10 @@ function TratamientoForm({
       fechaIngresoIso,
     })
     setErrores(validacion)
-    if (Object.keys(validacion).length > 0) return
+    if (Object.keys(validacion).length > 0 || fechaInvalida) {
+      if (fechaInvalida) document.getElementById('tratamiento-fecha')?.focus()
+      return
+    }
 
     try {
       await ejecutar(
@@ -137,7 +141,7 @@ function TratamientoForm({
       )}
 
       <FieldGroup className="gap-4">
-        <Field data-invalid={errores.fecha ? true : undefined}>
+        <Field data-invalid={errores.fecha || fechaInvalida ? true : undefined}>
           <FieldLabel htmlFor="tratamiento-fecha">Fecha y hora</FieldLabel>
           <DateTimePicker
             id="tratamiento-fecha"
@@ -149,7 +153,8 @@ function TratamientoForm({
               setFecha(val)
               if (errores.fecha) setErrores((prev) => ({ ...prev, fecha: undefined }))
             }}
-            aria-invalid={errores.fecha ? true : undefined}
+            onInvalidoChange={setFechaInvalida}
+            aria-invalid={errores.fecha || fechaInvalida ? true : undefined}
           />
           <FieldDescription>
             {esEdicion

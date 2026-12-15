@@ -23,6 +23,7 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import {
   crearPaciente,
+  eliminarMedicoDeCabecera,
   FactoresRiesgoCombobox,
   listarFactoresDeRiesgoRequest,
   listarMedicosDeCabeceraRequest,
@@ -33,7 +34,7 @@ import {
   MAX_LONGITUD_PARENTESCO,
   MAX_LONGITUD_TELEFONO,
   MIN_LONGITUD_DNI,
-  obtenerOCrearMedicoDeCabecera,
+  obtenerOCrearMedicoConEstado,
   validarContacto,
   validarDatosPaciente,
   type ErroresContacto,
@@ -211,30 +212,36 @@ function NuevoPacienteRapidoForm({
 
     try {
       await ejecutar(async () => {
-        const medicoId = medicoDeCabecera.trim()
-          ? await obtenerOCrearMedicoDeCabecera(medicoDeCabecera.trim())
+        const medicoRes = medicoDeCabecera.trim()
+          ? await obtenerOCrearMedicoConEstado(medicoDeCabecera.trim())
           : null
 
-        const nuevoId = await crearPaciente({
-          nombre: nombre.trim(),
-          apellido: apellido.trim(),
-          dni: dni.trim(),
-          sexo,
-          fechaNacimiento,
-          antecedentes: antecedentes.trim() || null,
-          medicoDeCabeceraId: medicoId,
-          factorDeRiesgoIds: factoresSeleccionados,
-          contactos: tieneAlgunDatoContacto
-            ? [
-                {
-                  nombre: contactoNombre.trim(),
-                  telefono: contactoTelefono.trim(),
-                  apellido: contactoApellido.trim() || null,
-                  parentesco: contactoParentesco.trim() || null,
-                },
-              ]
-            : undefined,
-        })
+        let nuevoId: string
+        try {
+          nuevoId = await crearPaciente({
+            nombre: nombre.trim(),
+            apellido: apellido.trim(),
+            dni: dni.trim(),
+            sexo,
+            fechaNacimiento,
+            antecedentes: antecedentes.trim() || null,
+            medicoDeCabeceraId: medicoRes?.id ?? null,
+            factorDeRiesgoIds: factoresSeleccionados,
+            contactos: tieneAlgunDatoContacto
+              ? [
+                  {
+                    nombre: contactoNombre.trim(),
+                    telefono: contactoTelefono.trim(),
+                    apellido: contactoApellido.trim() || null,
+                    parentesco: contactoParentesco.trim() || null,
+                  },
+                ]
+              : undefined,
+          })
+        } catch (err) {
+          if (medicoRes?.creado) void eliminarMedicoDeCabecera(medicoRes.id)
+          throw err
+        }
 
         let seleccionado: PacienteSeleccionado
         try {

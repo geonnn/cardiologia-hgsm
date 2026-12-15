@@ -15,6 +15,9 @@ public interface IEvolucionRepository : IRepositoryBase<Evolucion, Guid>
     // Devuelve el Id de la evolución más reciente (Fecha DESC, Id DESC).
     Task<Guid?> ObtenerUltimoIdAsync(Guid internacionId, CancellationToken ct = default);
 
+    // Devuelve la fecha más antigua entre las evoluciones registradas para la internación.
+    Task<DateTimeOffset?> ObtenerFechaMasAntiguaAsync(Guid internacionId, CancellationToken ct = default);
+
     Task<PaginatedList<Evolucion>> ListarPorInternacionAsync(
         Guid internacionId,
         int page = 1,

@@ -17,6 +17,8 @@ public class ModificarInternacionHandler(
     ICamaRepository camaRepository,
     IMotivoInternacionRepository motivoInternacionRepository,
     IObraSocialRepository obraSocialRepository,
+    IEvolucionRepository evolucionRepository,
+    ITratamientoRepository tratamientoRepository,
     IUnitOfWork unitOfWork
 ) : ICommandHandler<ModificarInternacionCommand>
 {
@@ -43,6 +45,7 @@ public class ModificarInternacionHandler(
         if (motivos.Count != idsMotivos.Count)
             return InternacionErrors.MotivoNoEncontrado;
 
+        var fechaIngresoAnterior = internacion.FechaInternacion;
         var ahora = DateTimeOffset.UtcNow;
         var fechaIngreso = FechaEntrada.AjustarDesfasajeReloj(command.FechaInternacion, ahora);
 
@@ -70,6 +73,18 @@ public class ModificarInternacionHandler(
         if (await internacionRepository.ExisteFechaParaPacienteAsync(
                 internacion.PacienteId, internacion.FechaInternacion, excluirInternacionId: internacion.Id, ct))
             return InternacionErrors.FechaInternacionDuplicada;
+
+        var nuevaFechaMinuto = TruncarAMinutoUtc(internacion.FechaInternacion);
+        if (nuevaFechaMinuto > TruncarAMinutoUtc(fechaIngresoAnterior))
+        {
+            var primeraEvolucion = await evolucionRepository.ObtenerFechaMasAntiguaAsync(internacion.Id, ct);
+            if (primeraEvolucion is { } fechaEvolucion && nuevaFechaMinuto > TruncarAMinutoUtc(fechaEvolucion))
+                return InternacionErrors.FechaIngresoPosteriorAEvolucion;
+
+            var primerTratamiento = await tratamientoRepository.ObtenerFechaMasAntiguaAsync(internacion.Id, ct);
+            if (primerTratamiento is { } fechaTratamiento && nuevaFechaMinuto > TruncarAMinutoUtc(fechaTratamiento))
+                return InternacionErrors.FechaIngresoPosteriorATratamiento;
+        }
 
         var motivosResult = internacion.ReemplazarMotivosInternacion(motivos);
         if (motivosResult.IsError)
@@ -216,5 +231,11 @@ public class ModificarInternacionHandler(
         return limpiarTextoAislamiento
             ? internacion.LimpiarAislamiento()
             : internacion.CambiarCamaAislamiento(null);
+    }
+
+    private static DateTimeOffset TruncarAMinutoUtc(DateTimeOffset valor)
+    {
+        var utc = valor.ToUniversalTime();
+        return new DateTimeOffset(utc.Year, utc.Month, utc.Day, utc.Hour, utc.Minute, 0, TimeSpan.Zero);
     }
 }

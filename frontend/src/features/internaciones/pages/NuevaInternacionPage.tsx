@@ -58,8 +58,6 @@ function NuevaInternacionForm() {
   const pacienteIdInicial = searchParams.get('pacienteId') ?? ''
   const desde = searchParams.get('desde') ?? ''
 
-  const [ahoraStr] = useState(ahoraInputLocal)
-
   // Catálogos y precargas
   const camasQuery = useApiQuery<CamaDto[]>(listarCamasInternacionRequest('Disponible'))
   const motivosQuery = useApiQuery<MotivoInternacionDto[]>(listarMotivosInternacionRequest())
@@ -75,7 +73,8 @@ function NuevaInternacionForm() {
   const [busquedaInicialPaciente, setBusquedaInicialPaciente] = useState('')
   const [camaId, setCamaId] = useState(camaIdInicial)
   const [manejoManual, setManejoManual] = useState<Manejo | null>(null)
-  const [fechaInternacion, setFechaInternacion] = useState(ahoraStr)
+  const [fechaInternacion, setFechaInternacion] = useState(ahoraInputLocal)
+  const [fechaInvalida, setFechaInvalida] = useState(false)
   const [motivoIds, setMotivoIds] = useState<number[]>([])
   const [enfermedadActual, setEnfermedadActual] = useState('')
   const [obraSocialId, setObraSocialId] = useState('')
@@ -104,12 +103,13 @@ function NuevaInternacionForm() {
       : null)
 
   // Verificar proactivamente si el paciente ya posee internación activa (204 / 404 = no tiene)
+  const pacienteIdSeleccionado = pacienteEfectivo?.id ?? ''
   const internacionActivaQuery = useApiQuery<InternacionDetalle>(
-    obtenerInternacionActivaRequest(pacienteEfectivo?.id ?? ''),
-    { enabled: Boolean(pacienteEfectivo?.id) },
+    obtenerInternacionActivaRequest(pacienteIdSeleccionado),
+    { enabled: Boolean(pacienteIdSeleccionado), resetOnKeyChange: true },
   )
   const internacionActivaExistente =
-    internacionActivaQuery.errorStatus === 404
+    !pacienteIdSeleccionado || internacionActivaQuery.errorStatus === 404
       ? null
       : internacionActivaQuery.data && typeof internacionActivaQuery.data === 'object'
         ? internacionActivaQuery.data
@@ -163,7 +163,12 @@ function NuevaInternacionForm() {
       camaAislamientoId,
     })
     setErrores(validacion)
-    if (Object.keys(validacion).length > 0) return
+    if (Object.keys(validacion).length > 0 || fechaInvalida) {
+      if (fechaInvalida && !validacion.pacienteId && !validacion.camaId) {
+        document.getElementById('nueva-int-fecha')?.focus()
+      }
+      return
+    }
 
     setEnviando(true)
     try {
@@ -372,15 +377,21 @@ function NuevaInternacionForm() {
                       </Select>
                     </Field>
 
-                    <Field data-invalid={errores.fechaInternacion ? true : undefined}>
+                    <Field data-invalid={errores.fechaInternacion || fechaInvalida ? true : undefined}>
                       <FieldLabel htmlFor="nueva-int-fecha">Fecha y hora de ingreso</FieldLabel>
                       <DateTimePicker
                         id="nueva-int-fecha"
-                        max={ahoraStr}
+                        maxAhora
                         className="h-10"
                         value={fechaInternacion}
-                        onChange={setFechaInternacion}
-                        aria-invalid={errores.fechaInternacion ? true : undefined}
+                        onChange={(val) => {
+                          setFechaInternacion(val)
+                          if (errores.fechaInternacion) {
+                            setErrores((prev) => ({ ...prev, fechaInternacion: undefined }))
+                          }
+                        }}
+                        onInvalidoChange={setFechaInvalida}
+                        aria-invalid={errores.fechaInternacion || fechaInvalida ? true : undefined}
                       />
                       {errores.fechaInternacion && (
                         <FieldError>{errores.fechaInternacion}</FieldError>
