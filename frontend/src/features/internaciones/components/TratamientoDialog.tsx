@@ -11,10 +11,11 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { DateTimePicker } from '@/components/form/DateTimePicker'
 import { Textarea } from '@/components/ui/textarea'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
-import { ahoraInputLocal, inputLocalAIsoUtc, isoAInputLocal } from '@/lib/fechas'
+import { ahoraInputLocal, dateLocalAIso, inputLocalAIsoUtc, isoAInputLocal, sumarMesesUtc } from '@/lib/fechas'
 import type { Tratamiento } from '../api/internacionesApi'
 import { MAX_MESES_DESFASAJE_TRATAMIENTO } from '../constants'
 import { validarTratamiento, type ErroresTratamiento } from '../validaciones'
@@ -23,6 +24,7 @@ interface TratamientoDialogProps {
   open: boolean
   tratamiento?: Tratamiento | null
   esquemaVigente?: string | null
+  fechaIngresoIso?: string
   onOpenChange: (open: boolean) => void
   onGuardar: (payload: { descripcion: string; fecha: string | null }) => Promise<unknown>
 }
@@ -32,6 +34,7 @@ export function TratamientoDialog({
   open,
   tratamiento,
   esquemaVigente,
+  fechaIngresoIso,
   onOpenChange,
   onGuardar,
 }: TratamientoDialogProps) {
@@ -47,7 +50,7 @@ export function TratamientoDialog({
           <DialogDescription>
             {esEdicion
               ? 'Modificá la descripción y/o fecha del último esquema de indicaciones registrado.'
-              : 'Registrá las indicaciones médicas, fármacos y dosis vigentes para esta internación.'}
+              : 'Registrá las indicaciones médicas para esta internación.'}
           </DialogDescription>
         </DialogHeader>
 
@@ -55,6 +58,7 @@ export function TratamientoDialog({
           key={tratamiento?.id ?? 'nuevo'}
           tratamiento={tratamiento}
           esquemaVigente={esquemaVigente}
+          fechaIngresoIso={fechaIngresoIso}
           onSubmit={async (payload) => {
             await onGuardar(payload)
             onOpenChange(false)
@@ -68,21 +72,33 @@ export function TratamientoDialog({
 function TratamientoForm({
   tratamiento,
   esquemaVigente,
+  fechaIngresoIso,
   onSubmit,
 }: {
   tratamiento?: Tratamiento | null
   esquemaVigente?: string | null
+  fechaIngresoIso?: string
   onSubmit: (payload: { descripcion: string; fecha: string | null }) => Promise<void>
 }) {
   const esEdicion = Boolean(tratamiento)
+  const [limitesFecha] = useState(() => {
+    const ahora = new Date()
+    const minDosMeses = dateLocalAIso(sumarMesesUtc(ahora, -MAX_MESES_DESFASAJE_TRATAMIENTO))
+    const fechaIngresoDia = fechaIngresoIso ? isoAInputLocal(fechaIngresoIso).slice(0, 10) : ''
+    return {
+      min: fechaIngresoDia && fechaIngresoDia > minDosMeses ? fechaIngresoDia : minDosMeses,
+      max: dateLocalAIso(sumarMesesUtc(ahora, MAX_MESES_DESFASAJE_TRATAMIENTO)),
+    }
+  })
   const [fechaInicial] = useState(() =>
     tratamiento ? isoAInputLocal(tratamiento.fecha) : ahoraInputLocal(),
   )
   const [fecha, setFecha] = useState(fechaInicial)
+  const [fechaInvalida, setFechaInvalida] = useState(false)
   const [descripcion, setDescripcion] = useState(tratamiento?.descripcion ?? '')
   const [errores, setErrores] = useState<ErroresTratamiento>({})
   const [errorServidor, setErrorServidor] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
+  const { ejecutando: enviando, ejecutar } = useBloqueoAccion()
 
   const enviar = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -94,20 +110,25 @@ function TratamientoForm({
       descripcion,
       fecha,
       validarFecha: fechaModificada,
+      fechaIngresoIso,
     })
     setErrores(validacion)
-    if (Object.keys(validacion).length > 0) return
+    if (Object.keys(validacion).length > 0 || fechaInvalida) {
+      if (fechaInvalida) document.getElementById('tratamiento-fecha')?.focus()
+      return
+    }
 
-    setEnviando(true)
     try {
-      await onSubmit({
-        descripcion: descripcion.trim(),
-        fecha: fechaModificada && fecha ? inputLocalAIsoUtc(fecha) : null,
-      })
+      await ejecutar(
+        () =>
+          onSubmit({
+            descripcion: descripcion.trim(),
+            fecha: fechaModificada && fecha ? inputLocalAIsoUtc(fecha) : null,
+          }),
+        'en-exito',
+      )
     } catch (err: unknown) {
       setErrorServidor(mensajeDeError(err))
-    } finally {
-      setEnviando(false)
     }
   }
 
@@ -120,18 +141,20 @@ function TratamientoForm({
       )}
 
       <FieldGroup className="gap-4">
-        <Field data-invalid={errores.fecha ? true : undefined}>
+        <Field data-invalid={errores.fecha || fechaInvalida ? true : undefined}>
           <FieldLabel htmlFor="tratamiento-fecha">Fecha y hora</FieldLabel>
-          <Input
+          <DateTimePicker
             id="tratamiento-fecha"
-            type="datetime-local"
+            min={limitesFecha.min}
+            max={limitesFecha.max}
             className="h-10 sm:max-w-xs"
             value={fecha}
-            onChange={(e) => {
-              setFecha(e.target.value)
+            onChange={(val) => {
+              setFecha(val)
               if (errores.fecha) setErrores((prev) => ({ ...prev, fecha: undefined }))
             }}
-            aria-invalid={errores.fecha ? true : undefined}
+            onInvalidoChange={setFechaInvalida}
+            aria-invalid={errores.fecha || fechaInvalida ? true : undefined}
           />
           <FieldDescription>
             {esEdicion
@@ -151,7 +174,7 @@ function TratamientoForm({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 gap-1.5 px-2 text-xs font-semibold text-primary hover:bg-primary/10 hover:text-primary"
+                className="h-7 gap-1.5 px-2 text-sm font-semibold text-primary hover:bg-primary/10 hover:text-primary"
                 onClick={() => {
                   setDescripcion(esquemaVigente)
                   if (errores.descripcion) {
@@ -167,7 +190,6 @@ function TratamientoForm({
           <Textarea
             id="tratamiento-descripcion"
             rows={7}
-            placeholder="Ej.: AAS 100 mg/día VO, Clopidogrel 75 mg/día VO, Atorvastatina 80 mg/día, Furosemida 20 mg c/12 h EV…"
             value={descripcion}
             onChange={(e) => {
               setDescripcion(e.target.value)

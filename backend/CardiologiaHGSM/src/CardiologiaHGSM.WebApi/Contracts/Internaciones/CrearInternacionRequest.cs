@@ -9,7 +9,7 @@ public sealed record CrearInternacionRequest(
     [Required] Guid? CamaId,
     [Required] string EnfermedadActual,
     [Required] IReadOnlyCollection<int> MotivoInternacionIds,
-    Manejo? Manejo = null,
+    [EnumDataType(typeof(Manejo))] Manejo? Manejo = null,
     DateTimeOffset? FechaInternacion = null,
     int? ObraSocialId = null,
     string? Aislamiento = null,

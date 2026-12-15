@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { DateTimePicker } from '@/components/form/DateTimePicker'
 import {
   Select,
   SelectContent,
@@ -19,8 +19,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
-import { ahoraInputLocal, inputLocalAIsoUtc } from '@/lib/fechas'
+import { ahoraInputLocal, inputLocalAIsoUtc, isoAInputLocal } from '@/lib/fechas'
 import type { CondicionAlta, RegistrarAltaPayload } from '../api/internacionesApi'
 import { CONDICIONES_ALTA } from '../constants'
 import { validarRegistrarAlta, type ErroresRegistrarAlta } from '../validaciones'
@@ -84,12 +85,12 @@ function RegistrarAltaForm({
   fechaIngresoIso?: string
   onSubmit: (payload: RegistrarAltaPayload) => Promise<void>
 }) {
-  const [ahoraStr] = useState(ahoraInputLocal)
   const [condicionAlta, setCondicionAlta] = useState<CondicionAlta>('AltaHospitalaria')
-  const [fechaFin, setFechaFin] = useState(ahoraStr)
+  const [fechaFin, setFechaFin] = useState(ahoraInputLocal)
+  const [fechaInvalida, setFechaInvalida] = useState(false)
   const [errores, setErrores] = useState<ErroresRegistrarAlta>({})
   const [errorServidor, setErrorServidor] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
+  const { ejecutando: enviando, ejecutar } = useBloqueoAccion()
 
   const enviar = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -101,19 +102,26 @@ function RegistrarAltaForm({
       fechaFin,
       fechaIngresoIso,
     })
+    if (fechaInvalida) delete validacion.fechaFin
     setErrores(validacion)
-    if (Object.keys(validacion).length > 0) return
+    if (Object.keys(validacion).length > 0 || fechaInvalida) {
+      if (fechaInvalida && !validacion.condicionAlta) {
+        document.getElementById('alta-fecha')?.focus()
+      }
+      return
+    }
 
-    setEnviando(true)
     try {
-      await onSubmit({
-        condicionAlta,
-        fechaFin: inputLocalAIsoUtc(fechaFin),
-      })
+      await ejecutar(
+        () =>
+          onSubmit({
+            condicionAlta,
+            fechaFin: inputLocalAIsoUtc(fechaFin),
+          }),
+        'en-exito',
+      )
     } catch (err: unknown) {
       setErrorServidor(mensajeDeError(err))
-    } finally {
-      setEnviando(false)
     }
   }
 
@@ -151,24 +159,29 @@ function RegistrarAltaForm({
           {errores.condicionAlta && <FieldError>{errores.condicionAlta}</FieldError>}
         </Field>
 
-        <Field data-invalid={errores.fechaFin ? true : undefined}>
+        <Field data-invalid={errores.fechaFin || fechaInvalida ? true : undefined}>
           <FieldLabel htmlFor="alta-fecha">
             Fecha y hora de egreso <span className="text-destructive">*</span>
           </FieldLabel>
-          <Input
+          <DateTimePicker
             id="alta-fecha"
-            type="datetime-local"
-            max={ahoraStr}
+            required
+            min={fechaIngresoIso ? isoAInputLocal(fechaIngresoIso) : undefined}
+            maxAhora
             className="h-10"
             value={fechaFin}
-            onChange={(e) => setFechaFin(e.target.value)}
-            aria-invalid={errores.fechaFin ? true : undefined}
+            onChange={(val) => {
+              setFechaFin(val)
+              if (errores.fechaFin) setErrores((prev) => ({ ...prev, fechaFin: undefined }))
+            }}
+            onInvalidoChange={setFechaInvalida}
+            aria-invalid={errores.fechaFin || fechaInvalida ? true : undefined}
           />
           {errores.fechaFin && <FieldError>{errores.fechaFin}</FieldError>}
         </Field>
       </FieldGroup>
 
-      <div className="flex items-start gap-2.5 rounded-lg border border-primary/20 bg-primary/5 px-3.5 py-2.5 text-xs text-primary">
+      <div className="flex items-start gap-2.5 rounded-lg border border-primary/20 bg-primary/5 px-3.5 py-2.5 text-sm text-primary">
         <InfoIcon className="mt-0.5 size-4 shrink-0" />
         <span>
           Al confirmar el egreso, la cama <strong>{camaDescripcion}</strong>
@@ -177,8 +190,8 @@ function RegistrarAltaForm({
               {' '}y la cama bloqueada por aislamiento <strong>{camaAislamientoDescripcion}</strong>
             </>
           )}{' '}
-          pasarán automáticamente a estado <strong>Disponible</strong> y la internación quedará
-          cerrada.
+          {camaAislamientoDescripcion ? 'pasarán' : 'pasará'} automáticamente a estado{' '}
+          <strong>Disponible</strong> y la internación quedará cerrada.
         </span>
       </div>
 

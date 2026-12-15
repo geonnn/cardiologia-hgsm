@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { DatePicker } from '@/components/form/DatePicker'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -20,6 +21,7 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { useApiQuery } from '@/hooks/useApiQuery'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
 import { hoyIso } from '@/lib/fechas'
 import { listarTiposEstudioRequest, type TipoEstudio } from '../api/catalogosApi'
@@ -28,12 +30,18 @@ import { MAX_LONGITUD_TITULO_ESTUDIO, validarEstudio, type ErroresEstudio } from
 
 interface NuevoEstudioDialogProps {
   open: boolean
+  fechaNacimiento?: string
   onOpenChange: (open: boolean) => void
   onGuardar: (payload: CrearEstudioPayload) => Promise<unknown>
 }
 
 /** Modal de carga de estudio médico complementario (RF-35). */
-export function NuevoEstudioDialog({ open, onOpenChange, onGuardar }: NuevoEstudioDialogProps) {
+export function NuevoEstudioDialog({
+  open,
+  fechaNacimiento,
+  onOpenChange,
+  onGuardar,
+}: NuevoEstudioDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-xl">
@@ -47,6 +55,7 @@ export function NuevoEstudioDialog({ open, onOpenChange, onGuardar }: NuevoEstud
         </DialogHeader>
 
         <NuevoEstudioForm
+          fechaNacimiento={fechaNacimiento}
           onSubmit={async (payload) => {
             await onGuardar(payload)
             onOpenChange(false)
@@ -58,8 +67,10 @@ export function NuevoEstudioDialog({ open, onOpenChange, onGuardar }: NuevoEstud
 }
 
 function NuevoEstudioForm({
+  fechaNacimiento,
   onSubmit,
 }: {
+  fechaNacimiento?: string
   onSubmit: (payload: CrearEstudioPayload) => Promise<void>
 }) {
   const [hoyStr] = useState(hoyIso)
@@ -72,7 +83,7 @@ function NuevoEstudioForm({
   const [descripcion, setDescripcion] = useState('')
   const [errores, setErrores] = useState<ErroresEstudio>({})
   const [errorServidor, setErrorServidor] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
+  const { ejecutando: enviando, ejecutar } = useBloqueoAccion()
 
   // Si aún no eligió manualmente, preseleccionar el primer tipo disponible sin usar effect
   const tipoEfectivo: number | '' = tipoEstudioId !== '' ? tipoEstudioId : (tipos[0]?.id ?? '')
@@ -87,22 +98,24 @@ function NuevoEstudioForm({
       titulo,
       fecha,
       descripcion,
+      fechaNacimiento,
     })
     setErrores(validacion)
     if (Object.keys(validacion).length > 0) return
 
-    setEnviando(true)
     try {
-      await onSubmit({
-        tipoEstudioId: Number(tipoEfectivo),
-        titulo: titulo.trim(),
-        fecha,
-        descripcion: descripcion.trim(),
-      })
+      await ejecutar(
+        () =>
+          onSubmit({
+            tipoEstudioId: Number(tipoEfectivo),
+            titulo: titulo.trim(),
+            fecha,
+            descripcion: descripcion.trim(),
+          }),
+        'en-exito',
+      )
     } catch (err: unknown) {
       setErrorServidor(mensajeDeError(err))
-    } finally {
-      setEnviando(false)
     }
   }
 
@@ -152,13 +165,14 @@ function NuevoEstudioForm({
             <FieldLabel htmlFor="estudio-fecha">
               Fecha del estudio <span className="text-destructive">*</span>
             </FieldLabel>
-            <Input
+            <DatePicker
               id="estudio-fecha"
-              type="date"
+              required
+              min={fechaNacimiento}
               max={hoyStr}
               className="h-10"
               value={fecha}
-              onChange={(e) => setFecha(e.target.value)}
+              onChange={setFecha}
               aria-invalid={errores.fecha ? true : undefined}
             />
             {errores.fecha && <FieldError>{errores.fecha}</FieldError>}
@@ -172,7 +186,6 @@ function NuevoEstudioForm({
           <Input
             id="estudio-titulo"
             maxLength={MAX_LONGITUD_TITULO_ESTUDIO}
-            placeholder="Ej. ETT de control post-infarto"
             className="h-10"
             value={titulo}
             onChange={(e) => setTitulo(e.target.value)}
@@ -183,12 +196,11 @@ function NuevoEstudioForm({
 
         <Field data-invalid={errores.descripcion ? true : undefined}>
           <FieldLabel htmlFor="estudio-descripcion">
-            Informe / Conclusión <span className="text-destructive">*</span>
+            Descripción <span className="text-destructive">*</span>
           </FieldLabel>
           <Textarea
             id="estudio-descripcion"
             rows={4}
-            placeholder="Detalle de hallazgos, fracción de eyección (FEVI), mediciones…"
             value={descripcion}
             onChange={(e) => setDescripcion(e.target.value)}
             aria-invalid={errores.descripcion ? true : undefined}

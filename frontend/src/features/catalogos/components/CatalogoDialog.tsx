@@ -49,7 +49,7 @@ export function CatalogoDialog({ config, open, onOpenChange, item, existentes, o
           acciones={({ enviando }) => (
             <DialogFooter>
               <DialogClose asChild>
-                <Button variant="outline" size="lg" className="h-11 px-4" disabled={enviando}>
+                <Button type="button" variant="outline" size="lg" className="h-11 px-4" disabled={enviando}>
                   Cancelar
                 </Button>
               </DialogClose>

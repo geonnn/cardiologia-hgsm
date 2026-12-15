@@ -1,11 +1,11 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { AlertTriangleIcon, ArrowLeftIcon, BedDoubleIcon, PlusIcon, XIcon } from 'lucide-react'
-import { useNavigate } from 'react-router'
+import { AlertTriangleIcon, ArrowLeftIcon, BedSingleIcon, PlusIcon, XIcon } from 'lucide-react'
+import { useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
-import { PageTitle } from '@/components/layout'
+import { DatePicker } from '@/components/form/DatePicker'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
+import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
@@ -21,9 +21,10 @@ import { useApiQuery } from '@/hooks/useApiQuery'
 import { mensajeDeError } from '@/lib/api'
 import { hoyIso } from '@/lib/fechas'
 import {
+  eliminarMedicoDeCabecera,
   listarFactoresDeRiesgoRequest,
   listarMedicosDeCabeceraRequest,
-  obtenerOCrearMedicoDeCabecera,
+  obtenerOCrearMedicoConEstado,
   type FactorDeRiesgo,
   type MedicoDeCabecera,
 } from '../api/catalogosApi'
@@ -51,6 +52,15 @@ interface ContactoBorrador extends ContactoInput {
 /** Formulario de alta atómica de paciente con perfil clínico y contactos (RF-24). */
 export function NuevoPacientePage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const desde = searchParams.get('desde') ?? ''
+  const rutaVolver = desde === 'inicio' ? '/' : desde === 'camas' ? '/camas' : '/pacientes'
+  const textoVolver =
+    desde === 'inicio'
+      ? 'Volver al inicio'
+      : desde === 'camas'
+        ? 'Volver a camas'
+        : 'Volver a pacientes'
   const [hoyStr] = useState(hoyIso)
   const nextContactoKeyRef = useRef(1)
 
@@ -134,10 +144,12 @@ export function NuevoPacientePage() {
 
     setDestinoEnvio(destino)
     setEnviando(true)
+    let medicoCreadoId: string | null = null
     try {
-      const medicoId = medicoDeCabecera.trim()
-        ? await obtenerOCrearMedicoDeCabecera(medicoDeCabecera.trim())
+      const medicoRes = medicoDeCabecera.trim()
+        ? await obtenerOCrearMedicoConEstado(medicoDeCabecera.trim())
         : null
+      if (medicoRes?.creado) medicoCreadoId = medicoRes.id
 
       const nuevoId = await crearPaciente({
         nombre: nombre.trim(),
@@ -146,7 +158,7 @@ export function NuevoPacientePage() {
         sexo,
         fechaNacimiento,
         antecedentes: antecedentes.trim() || null,
-        medicoDeCabeceraId: medicoId,
+        medicoDeCabeceraId: medicoRes?.id ?? null,
         factorDeRiesgoIds: factoresSeleccionados,
         contactos: contactos.map((c) => ({
           nombre: c.nombre.trim(),
@@ -158,11 +170,13 @@ export function NuevoPacientePage() {
 
       toast.success('Paciente registrado correctamente')
       if (destino === 'internar') {
-        navigate(`/internaciones/nueva?pacienteId=${nuevoId}&desde=pacientes`)
+        const origen = desde === 'inicio' ? 'inicio' : desde === 'camas' ? 'camas' : 'pacientes'
+        navigate(`/internaciones/nueva?pacienteId=${nuevoId}&desde=${origen}`)
       } else {
-        navigate('/pacientes')
+        navigate(`/pacientes/${nuevoId}`)
       }
     } catch (err: unknown) {
+      if (medicoCreadoId) void eliminarMedicoDeCabecera(medicoCreadoId)
       setErrorServidor(mensajeDeError(err))
     } finally {
       setEnviando(false)
@@ -175,17 +189,27 @@ export function NuevoPacientePage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
-      <div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => navigate('/pacientes')}
-        >
-          <ArrowLeftIcon className="size-4" />
-          <span>Volver a pacientes</span>
-        </Button>
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => navigate(rutaVolver)}
+          >
+            <ArrowLeftIcon className="size-4" />
+            <span>{textoVolver}</span>
+          </Button>
+        </div>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h1 className="text-2xl leading-tight font-extrabold tracking-tight text-primary">
+            Registrar nuevo paciente
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Los campos marcados con <span className="text-destructive">*</span> son obligatorios.
+          </p>
+        </div>
       </div>
 
       {(errorServidor || catalogosError) && (
@@ -199,21 +223,14 @@ export function NuevoPacientePage() {
 
       <Card className="gap-0 py-0">
         <form noValidate onSubmit={enviar} aria-busy={enviando}>
-          <CardHeader className="border-b px-6 pt-6 pb-4">
-            <PageTitle>Registrar nuevo paciente</PageTitle>
-            <p className="text-xs text-muted-foreground">
-              Los campos marcados con <span className="text-destructive">*</span> son obligatorios.
-            </p>
-          </CardHeader>
-
-          <CardContent className="flex flex-col gap-7 px-6 py-6">
+          <CardContent className="flex flex-col gap-5 p-5 @[960px]/main:p-6">
             {/* 1. Datos personales */}
             <FieldGroup className="gap-4">
               <h2 className="text-sm font-bold tracking-wide text-primary uppercase">
                 1. Datos personales y filiatorios
               </h2>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 @[440px]/field-group:grid-cols-2">
                 <Field data-invalid={erroresPaciente.nombre ? true : undefined}>
                   <FieldLabel htmlFor="nuevo-nombre">
                     Nombre <span className="text-destructive">*</span>
@@ -237,7 +254,6 @@ export function NuevoPacientePage() {
                   <Input
                     id="nuevo-apellido"
                     maxLength={MAX_LONGITUD_APELLIDO}
-                    placeholder=""
                     className="h-10"
                     value={apellido}
                     onChange={(e) => setApellido(e.target.value)}
@@ -249,7 +265,7 @@ export function NuevoPacientePage() {
                 </Field>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 @[420px]/field-group:grid-cols-2 @[560px]/field-group:grid-cols-3">
                 <Field data-invalid={erroresPaciente.dni ? true : undefined}>
                   <FieldLabel htmlFor="nuevo-dni">
                     DNI <span className="text-destructive">*</span>
@@ -258,7 +274,6 @@ export function NuevoPacientePage() {
                     id="nuevo-dni"
                     minLength={MIN_LONGITUD_DNI}
                     maxLength={MAX_LONGITUD_DNI}
-                    placeholder=""
                     className="h-10"
                     value={dni}
                     onChange={(e) => setDni(e.target.value)}
@@ -286,13 +301,13 @@ export function NuevoPacientePage() {
                   <FieldLabel htmlFor="nuevo-nacimiento">
                     Fecha de nacimiento <span className="text-destructive">*</span>
                   </FieldLabel>
-                  <Input
+                  <DatePicker
                     id="nuevo-nacimiento"
-                    type="date"
+                    required
                     max={hoyStr}
                     className="h-10"
                     value={fechaNacimiento}
-                    onChange={(e) => setFechaNacimiento(e.target.value)}
+                    onChange={setFechaNacimiento}
                     aria-invalid={erroresPaciente.fechaNacimiento ? true : undefined}
                   />
                   {erroresPaciente.fechaNacimiento && (
@@ -310,14 +325,13 @@ export function NuevoPacientePage() {
                 2. Perfil clínico inicial (opcional)
               </h2>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 @[440px]/field-group:grid-cols-2">
                 <Field data-invalid={erroresPaciente.medicoDeCabecera ? true : undefined}>
                   <FieldLabel htmlFor="nuevo-medico">Médico de cabecera</FieldLabel>
                   <Input
                     id="nuevo-medico"
                     list="medicos-cabecera-nuevo"
                     maxLength={MAX_LONGITUD_MEDICO}
-                    placeholder="Nombre completo"
                     className="h-10"
                     value={medicoDeCabecera}
                     onChange={(e) => setMedicoDeCabecera(e.target.value)}
@@ -347,7 +361,6 @@ export function NuevoPacientePage() {
                 <Textarea
                   id="nuevo-antecedentes"
                   rows={3}
-                  placeholder="Cirugías cardíacas previas, factores hereditarios, patologías crónicas, alergias…"
                   value={antecedentes}
                   onChange={(e) => setAntecedentes(e.target.value)}
                 />
@@ -374,10 +387,10 @@ export function NuevoPacientePage() {
                     return (
                       <div
                         key={c.key}
-                        className="flex flex-col gap-4 rounded-lg border bg-muted/25 p-4"
+                        className="@container flex flex-col gap-4 rounded-lg border bg-muted/25 p-4"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-bold tracking-wide text-primary uppercase">
+                          <span className="text-sm font-bold tracking-wide text-primary uppercase">
                             Contacto #{idx + 1}
                           </span>
                           <Button
@@ -392,7 +405,7 @@ export function NuevoPacientePage() {
                           </Button>
                         </div>
 
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-4 @[440px]:grid-cols-2">
                           <Field data-invalid={err.nombre ? true : undefined}>
                             <FieldLabel htmlFor={`contacto-${c.key}-nombre`}>
                               Nombre <span className="text-destructive">*</span>
@@ -400,7 +413,6 @@ export function NuevoPacientePage() {
                             <Input
                               id={`contacto-${c.key}-nombre`}
                               maxLength={MAX_LONGITUD_NOMBRE}
-                              placeholder="Nombre del contacto"
                               className="h-10 bg-card"
                               value={c.nombre}
                               onChange={(e) => actualizarContacto(c.key, 'nombre', e.target.value)}
@@ -416,7 +428,6 @@ export function NuevoPacientePage() {
                             <Input
                               id={`contacto-${c.key}-telefono`}
                               maxLength={MAX_LONGITUD_TELEFONO}
-                              placeholder="Sólo números"
                               className="h-10 bg-card"
                               value={c.telefono}
                               onChange={(e) =>
@@ -428,7 +439,7 @@ export function NuevoPacientePage() {
                           </Field>
                         </div>
 
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-4 @[440px]:grid-cols-2">
                           <Field data-invalid={err.apellido ? true : undefined}>
                             <FieldLabel htmlFor={`contacto-${c.key}-apellido`}>
                               Apellido (opcional)
@@ -436,7 +447,6 @@ export function NuevoPacientePage() {
                             <Input
                               id={`contacto-${c.key}-apellido`}
                               maxLength={MAX_LONGITUD_APELLIDO}
-                              placeholder="Apellido del contacto"
                               className="h-10 bg-card"
                               value={c.apellido ?? ''}
                               onChange={(e) =>
@@ -454,7 +464,6 @@ export function NuevoPacientePage() {
                             <Input
                               id={`contacto-${c.key}-parentesco`}
                               maxLength={MAX_LONGITUD_PARENTESCO}
-                              placeholder="Ej. Esposa, Hijo"
                               className="h-10 bg-card"
                               value={c.parentesco ?? ''}
                               onChange={(e) =>
@@ -486,13 +495,13 @@ export function NuevoPacientePage() {
             </div>
           </CardContent>
 
-          <CardFooter className="flex flex-wrap justify-end gap-3 border-t bg-muted/30 px-6 py-4">
+          <CardFooter className="flex flex-col-reverse gap-2.5 border-t bg-muted/30 px-5 py-3.5 sm:flex-row sm:flex-wrap sm:justify-end sm:gap-3 sm:px-6">
             <Button
               type="button"
               variant="outline"
               size="lg"
-              className="h-10 px-5"
-              onClick={() => navigate('/pacientes')}
+              className="h-10 w-full px-5 sm:w-auto"
+              onClick={() => navigate(rutaVolver)}
               disabled={enviando}
             >
               Cancelar
@@ -501,11 +510,11 @@ export function NuevoPacientePage() {
               type="button"
               variant="default"
               size="lg"
-              className="h-10 px-5 font-semibold"
+              className="h-10 w-full px-5 font-semibold sm:w-auto"
               onClick={() => void guardar('internar')}
               disabled={enviando}
             >
-              <BedDoubleIcon className="size-4" />
+              <BedSingleIcon className="size-4" />
               <span>
                 {enviando && destinoEnvio === 'internar'
                   ? 'Guardando paciente…'
@@ -516,7 +525,7 @@ export function NuevoPacientePage() {
               type="submit"
               variant="brand"
               size="lg"
-              className="h-10 px-5 font-semibold"
+              className="h-10 w-full px-5 font-semibold sm:w-auto"
               disabled={enviando}
             >
               {enviando && destinoEnvio === 'listado'

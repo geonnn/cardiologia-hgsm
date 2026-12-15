@@ -20,6 +20,7 @@ namespace CardiologiaHGSM.Infrastructure.Persistence.Migrations
                 .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "unaccent");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("CardiologiaHGSM.Domain.Camas.Cama", b =>
@@ -32,6 +33,9 @@ namespace CardiologiaHGSM.Infrastructure.Persistence.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)")
                         .HasColumnName("Estado");
+
+                    b.Property<DateTimeOffset?>("FechaEliminacion")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("NumeroCama")
                         .HasColumnType("integer");
@@ -51,7 +55,8 @@ namespace CardiologiaHGSM.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("NumeroCama", "Sector")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"FechaEliminacion\" IS NULL");
 
                     b.ToTable("Camas");
                 });

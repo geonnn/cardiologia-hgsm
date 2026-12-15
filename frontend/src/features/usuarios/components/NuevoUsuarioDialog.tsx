@@ -13,6 +13,7 @@ import {
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { ROL_USUARIO } from '@/lib/sesion'
 import { erroresPorCampo } from '../erroresApi'
 import {
@@ -48,7 +49,7 @@ interface NuevoUsuarioDialogProps {
 export function NuevoUsuarioDialog({ open, onOpenChange, roles, onCrear }: NuevoUsuarioDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-xl font-extrabold text-primary">Nuevo usuario</DialogTitle>
           <DialogDescription>La fecha de carga se registra automáticamente.</DialogDescription>
@@ -69,7 +70,7 @@ function NuevoUsuarioForm({ roles, onCrear }: Pick<NuevoUsuarioDialogProps, 'rol
     rol: '',
   })
   const [intentoEnviar, setIntentoEnviar] = useState(false)
-  const [enviando, setEnviando] = useState(false)
+  const { ejecutando: enviando, ejecutar } = useBloqueoAccion()
   const [erroresServidor, setErroresServidor] = useState<ErroresNuevoUsuario>({})
   const [errorGeneral, setErrorGeneral] = useState<string>()
 
@@ -97,23 +98,20 @@ function NuevoUsuarioForm({ roles, onCrear }: Pick<NuevoUsuarioDialogProps, 'rol
       return
     }
 
-    setEnviando(true)
     try {
-      await onCrear(datosAEnviar)
+      await ejecutar(() => onCrear(datosAEnviar), 'en-exito')
     } catch (err) {
       const { porCampo, general } = erroresPorCampo(err, CAMPOS_API)
       setErroresServidor(porCampo)
       setErrorGeneral(general)
       enfocarPrimerError(porCampo)
-    } finally {
-      setEnviando(false)
     }
   }
 
   return (
-    <form noValidate onSubmit={enviar} className="grid gap-6" aria-busy={enviando}>
-      <FieldGroup>
-        <div className="grid gap-4 sm:grid-cols-2">
+    <form noValidate onSubmit={enviar} className="grid gap-4 sm:gap-6" aria-busy={enviando}>
+      <FieldGroup className="gap-3 sm:gap-4">
+        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
           <CampoTexto
             id="nuevo-usuario-nombre"
             label="Nombre"
@@ -157,6 +155,8 @@ function NuevoUsuarioForm({ roles, onCrear }: Pick<NuevoUsuarioDialogProps, 'rol
             required
             autoComplete="new-password"
             maxLength={MAX_LONGITUD_PASSWORD}
+            groupClassName="h-10 sm:h-11"
+            className="text-base"
             value={datos.password}
             onChange={(e) => cambiar('password', e.target.value)}
             aria-invalid={error('password') ? true : undefined}
@@ -172,7 +172,7 @@ function NuevoUsuarioForm({ roles, onCrear }: Pick<NuevoUsuarioDialogProps, 'rol
             Rol <Obligatorio />
           </FieldLabel>
           <Select value={datosAEnviar.rol} onValueChange={(v) => cambiar('rol', v)}>
-            <SelectTrigger id="nuevo-usuario-rol" className="h-11" aria-invalid={error('rol') ? true : undefined}>
+            <SelectTrigger id="nuevo-usuario-rol" className="h-10 text-base sm:h-11" aria-invalid={error('rol') ? true : undefined}>
               <SelectValue placeholder={roles.length ? 'Elegí un rol' : 'Cargando roles…'} />
             </SelectTrigger>
             <SelectContent>
@@ -195,11 +195,11 @@ function NuevoUsuarioForm({ roles, onCrear }: Pick<NuevoUsuarioDialogProps, 'rol
 
       <DialogFooter>
         <DialogClose asChild>
-          <Button variant="outline" size="lg" className="h-11 px-4" disabled={enviando}>
+          <Button type="button" variant="outline" size="lg" className="h-10 px-4 sm:h-11" disabled={enviando}>
             Cancelar
           </Button>
         </DialogClose>
-        <Button type="submit" variant="brand" size="lg" className="h-11 px-4" disabled={enviando}>
+        <Button type="submit" variant="brand" size="lg" className="h-10 px-4 sm:h-11" disabled={enviando}>
           {enviando ? 'Creando…' : 'Crear usuario'}
         </Button>
       </DialogFooter>
@@ -241,7 +241,7 @@ function CampoTexto({ id, label, value, onChange, error, ayuda, ...props }: Camp
       <Input
         id={id}
         required
-        className="h-11 text-base"
+        className="h-10 text-base sm:h-11"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={error ? true : undefined}

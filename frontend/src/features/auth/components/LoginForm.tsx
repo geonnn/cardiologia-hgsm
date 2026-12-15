@@ -60,7 +60,8 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
       await onSubmit({ email: email.trim(), password })
     } catch (error) {
       setErrorServidor(mensajeDeErrorLogin(error))
-      // Se borra la contraseña para reintentar, como en la mayoría de los logins
+      // Se borra la contraseña para reintentar sin disparar el error de campo vacío encima del aviso del servidor
+      setIntentoEnviar(false)
       setPassword('')
       passwordRef.current?.focus()
     } finally {

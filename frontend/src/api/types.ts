@@ -39,11 +39,15 @@ export type BloqueoAislamientoCamaDto = Omit<
 > & {
   sectorCamaOrigen: Manejo
 }
-export type CamaDto = Omit<Schemas['CamaDto'], 'sector' | 'bloqueadaPor'> & {
+export type OcupanteCamaDto = Omit<Schemas['OcupanteCamaDto'], 'manejo'> & {
+  manejo: Manejo
+}
+export type CamaDto = Omit<Schemas['CamaDto'], 'sector' | 'ocupante' | 'bloqueadaPor'> & {
   sector: Manejo
+  ocupante: OcupanteCamaDto | null
   bloqueadaPor: BloqueoAislamientoCamaDto | null
 }
-export type OcupanteCamaDto = Schemas['OcupanteCamaDto']
+export type BloquearCamaRequest = Schemas['BloquearCamaRequest']
 export type CrearCamaRequest = Schemas['CrearCamaRequest']
 
 // ---- Catálogos ----
@@ -74,6 +78,7 @@ export type PaginatedListOfPendienteActivoDto = Omit<
 
 export type EvolucionDto = Schemas['EvolucionDto']
 export type CrearEvolucionRequest = Schemas['CrearEvolucionRequest']
+export type ModificarEvolucionRequest = Schemas['ModificarEvolucionRequest']
 export type PaginatedListOfEvolucionDto = Schemas['PaginatedListOfEvolucionDto']
 
 // ---- Tratamientos ----
@@ -103,6 +108,20 @@ export type InternacionDetalleDto = Omit<
   condicionAlta: CondicionAlta | null
   cama: InternacionCamaDto
   camaAislamiento: InternacionCamaDto | null
+}
+export type InternacionAltaResumenDto = Omit<
+  Schemas['InternacionAltaResumenDto'],
+  'sector' | 'manejo' | 'condicionAlta'
+> & {
+  sector: Manejo
+  manejo: Manejo
+  condicionAlta: CondicionAlta
+}
+export type PaginatedListOfInternacionAltaResumenDto = Omit<
+  Schemas['PaginatedListOfInternacionAltaResumenDto'],
+  'items'
+> & {
+  items: InternacionAltaResumenDto[]
 }
 export type PaginatedListOfInternacionResumenDto = Omit<
   Schemas['PaginatedListOfInternacionResumenDto'],

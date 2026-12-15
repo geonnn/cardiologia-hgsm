@@ -25,35 +25,38 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: 5000
       ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=${POSTGRES_DB:?Falta POSTGRES_DB};Username=${POSTGRES_USER:?Falta POSTGRES_USER};Password=${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD}"
-      # clave para firmar los JWT (mínimo 32 caracteres); si cambia, se cierran todas las sesiones
+      # Clave para firmar los JWT (mínimo 32 bytes); si cambia, se invalidan las sesiones activas
       Jwt__Key: ${JWT_KEY:?Falta JWT_KEY}
-      # administrador inicial: solo se usa si todavía no existe ningún administrador
+      # Administrador inicial: solo se utiliza si aún no existe ningún usuario con rol Administrador
       Seed__Admin__Email: ${ADMIN_EMAIL:-}
       Seed__Admin__Password: ${ADMIN_PASSWORD:-}
+      Seed__Admin__Nombre: ${ADMIN_NOMBRE:-Administrador}
+      Seed__Admin__Apellido: ${ADMIN_APELLIDO:-Sistema}
     restart: unless-stopped
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api}
+        VITE_BASE_PATH: ${VITE_BASE_PATH:-/}
     depends_on:
       - api
-      - pgadmin
+    environment:
+      API_UPSTREAM: http://api:5000
     ports:
-      - "80:80"
+      - "${APP_BIND_IP:-0.0.0.0}:${APP_PORT:-80}:80"
     restart: unless-stopped
 
   db:
     image: postgres:18-alpine
-    container_name: cardiologia-hgsm-db
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?Falta POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER:?Falta POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD}
-      TZ: America/Argentina/Buenos_Aires
-    ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      TZ: ${TZ:-America/Argentina/Buenos_Aires}
     volumes:
       - pgdata:/var/lib/postgresql
     healthcheck:
@@ -62,20 +65,5 @@ services:
       timeout: 5s
       retries: 5
 
-  pgadmin:
-    image: dpage/pgadmin4:latest
-    container_name: cardiologia-hgsm-pgadmin
-    restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:?Falta PGADMIN_DEFAULT_EMAIL}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:?Falta PGADMIN_DEFAULT_PASSWORD}
-      SCRIPT_NAME: /pgadmin
-    volumes:
-      - pgadmin_data:/var/lib/pgadmin
-
 volumes:
   pgdata:
-  pgadmin_data:

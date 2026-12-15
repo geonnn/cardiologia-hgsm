@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useApiQuery } from '@/hooks/useApiQuery'
+import { esRangoFechasInvalido } from '@/lib/fechas'
 import {
   listarInternacionesPorPacienteRequest,
   type PaginatedListOfInternacionResumenDto,
@@ -15,6 +16,8 @@ export function useInternacionesPaciente(pacienteId: string | undefined) {
   const [ascendente, setAscendente] = useState(false)
   const [version, setVersion] = useState(0)
 
+  const rangoFechasInvalido = esRangoFechasInvalido(fechaDesde, fechaHasta)
+
   const query = useApiQuery<PaginatedListOfInternacionResumenDto>(
     listarInternacionesPorPacienteRequest(pacienteId ?? '', {
       page,
@@ -25,7 +28,7 @@ export function useInternacionesPaciente(pacienteId: string | undefined) {
     }),
     {
       deps: [version],
-      enabled: Boolean(pacienteId),
+      enabled: Boolean(pacienteId) && !rangoFechasInvalido,
     },
   )
 
@@ -66,12 +69,13 @@ export function useInternacionesPaciente(pacienteId: string | undefined) {
     setAscendente: actualizarAscendente,
     limpiarFiltros,
     tieneFiltrosActivos,
+    rangoFechasInvalido,
     internaciones: query.data?.items ?? [],
     totalCount: query.data?.totalCount ?? 0,
     totalPages: Math.max(1, query.data?.totalPages ?? 1),
-    cargandoInicial: query.cargando && query.data === undefined,
+    cargandoInicial: !rangoFechasInvalido && query.cargando && query.data === undefined,
     actualizando: query.cargando && query.data !== undefined,
-    error: query.error,
+    error: rangoFechasInvalido ? null : query.error,
     recargar,
   }
 }

@@ -1,6 +1,7 @@
 using CardiologiaHGSM.Application.Common.Interfaces;
 using CardiologiaHGSM.Application.Common.Models;
 using CardiologiaHGSM.Application.Usuarios.Dtos;
+using CardiologiaHGSM.Domain.Usuarios;
 using ErrorOr;
 
 namespace CardiologiaHGSM.Application.Usuarios.Queries.ListarUsuarios;
@@ -11,8 +12,11 @@ public class ListarUsuariosHandler(
 {
     public async Task<ErrorOr<PaginatedList<UsuarioDto>>> HandleAsync(ListarUsuariosQuery query, CancellationToken ct = default)
     {
+        if (query.FechaDesde is { } desde && query.FechaHasta is { } hasta && desde > hasta)
+            return UsuarioErrors.RangoFechasInvalido;
+
         var page = Math.Max(1, query.Page);
-        var pageSize = Math.Clamp(query.PageSize, 5, 100);
+        var pageSize = Math.Clamp(query.PageSize, 1, 100);
 
         var usuarios = await usuarioRepository.ListarAsync(
             page,

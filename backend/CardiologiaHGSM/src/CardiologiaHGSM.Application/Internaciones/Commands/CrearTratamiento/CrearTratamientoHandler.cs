@@ -25,7 +25,8 @@ public class CrearTratamientoHandler(
         var tratamientoResult = Tratamiento.Crear(
             internacion.Id,
             command.Descripcion,
-            command.Fecha);
+            command.Fecha,
+            fechaIngreso: internacion.FechaInternacion);
 
         if (tratamientoResult.IsError)
             return tratamientoResult.Errors;

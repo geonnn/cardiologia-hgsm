@@ -1,14 +1,25 @@
+import { useEffect } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
-import logoImg from '@/assets/logo-icono.png'
+import logoImg from '@/assets/logo-icono.webp'
+import { ThemeToggle } from '@/components/layout'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { useSesion } from '@/lib/sesion'
+import {
+  inicioSegunRol,
+  limpiarSalidaExplicita,
+  puedeAccederARuta,
+  useSesion,
+  type UsuarioActual,
+} from '@/lib/sesion'
 import { iniciarSesion, type Credenciales } from '../api/authApi'
 import { LoginForm } from '../components/LoginForm'
 
-/** Página a la que vuelve el usuario después de loguearse: la que quiso abrir, o la vista principal. */
-function destinoTrasLogin(state: unknown): string {
+/** Página a la que vuelve el usuario después de loguearse: la que quiso abrir (si su rol tiene acceso), o su inicio según rol. */
+function destinoTrasLogin(state: unknown, usuario: UsuarioActual | undefined | null): string {
   const desde = (state as { desde?: string } | null)?.desde
-  return desde && desde.startsWith('/') && desde !== '/login' ? desde : '/'
+  if (desde && desde.startsWith('/') && desde !== '/login' && puedeAccederARuta(usuario, desde)) {
+    return desde
+  }
+  return inicioSegunRol(usuario)
 }
 
 /** RF-03 — Inicio de sesión del personal del Servicio. */
@@ -16,24 +27,31 @@ export function LoginPage() {
   const sesion = useSesion()
   const navigate = useNavigate()
   const location = useLocation()
-  const destino = destinoTrasLogin(location.state)
+
+  useEffect(() => {
+    limpiarSalidaExplicita()
+  }, [])
 
   // Con sesión activa no tiene sentido mostrar el login
-  if (sesion) return <Navigate to={destino} replace />
+  if (sesion) return <Navigate to={destinoTrasLogin(location.state, sesion.usuario)} replace />
 
   const ingresar = async (credenciales: Credenciales) => {
-    await iniciarSesion(credenciales)
-    navigate(destino, { replace: true })
+    const nuevaSesion = await iniciarSesion(credenciales)
+    navigate(destinoTrasLogin(location.state, nuevaSesion.usuario), { replace: true })
   }
 
   return (
-    <main className="grid min-h-svh place-items-center bg-background p-4">
+    <main className="relative grid min-h-dvh place-items-center bg-background px-4 py-14 sm:py-4">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>
+
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center justify-center gap-3">
           <img
             src={logoImg}
             alt=""
-            className="size-14 rounded-2xl bg-white object-cover shadow-sm ring-1 ring-black/5"
+            className="size-14 rounded-2xl bg-white object-cover shadow-sm ring-1 ring-black/5 dark:ring-white/10"
           />
           <div className="leading-tight">
             <p className="text-xl font-extrabold tracking-tight text-primary">Cardiología</p>

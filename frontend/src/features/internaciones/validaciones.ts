@@ -1,4 +1,4 @@
-import { ahoraInputLocal } from '@/lib/fechas'
+import { ahoraInputLocal, isoAInputLocal, sumarMesesUtc } from '@/lib/fechas'
 import type { CondicionAlta } from './api/internacionesApi'
 import {
   MAX_LONGITUD_AISLAMIENTO,
@@ -35,7 +35,7 @@ export interface ErroresNuevoPendiente {
   descripcion?: string
 }
 
-export interface ErroresNuevaEvolucion {
+export interface ErroresEvolucion {
   fecha?: string
   detalle?: string
 }
@@ -149,7 +149,7 @@ export function validarRegistrarAlta(datos: {
     errores.fechaFin = 'La fecha de egreso no puede ser posterior a la fecha actual.'
   } else if (
     datos.fechaIngresoIso &&
-    new Date(datos.fechaFin).getTime() < new Date(datos.fechaIngresoIso).getTime()
+    datos.fechaFin < isoAInputLocal(datos.fechaIngresoIso)
   ) {
     errores.fechaFin = 'La fecha de egreso no puede ser anterior a la fecha de ingreso.'
   }
@@ -178,18 +178,25 @@ export function validarNuevoPendiente(datos: {
   return errores
 }
 
-/** Validación cliente para alta de nota de evolución médica (HU-23 / RF-38). */
-export function validarNuevaEvolucion(datos: {
+/** Validación cliente para alta y modificación de notas de evolución médica (HU-23 / RF-38). */
+export function validarEvolucion(datos: {
   fecha: string
   detalle: string
-}): ErroresNuevaEvolucion {
-  const errores: ErroresNuevaEvolucion = {}
-  const ahora = ahoraInputLocal()
+  validarFecha?: boolean
+  fechaIngresoIso?: string
+}): ErroresEvolucion {
+  const errores: ErroresEvolucion = {}
 
-  if (!datos.fecha) {
-    errores.fecha = 'La fecha y hora de evolución es obligatoria.'
-  } else if (datos.fecha > ahora) {
-    errores.fecha = 'La fecha de evolución no puede ser posterior a la fecha actual.'
+  if (datos.validarFecha !== false) {
+    const ahora = ahoraInputLocal()
+
+    if (!datos.fecha) {
+      errores.fecha = 'La fecha y hora de evolución es obligatoria.'
+    } else if (datos.fecha > ahora) {
+      errores.fecha = 'La fecha de evolución no puede ser posterior a la fecha actual.'
+    } else if (datos.fechaIngresoIso && datos.fecha < isoAInputLocal(datos.fechaIngresoIso)) {
+      errores.fecha = 'La fecha de la evolución no puede ser anterior a la fecha de ingreso de la internación.'
+    }
   }
 
   if (!datos.detalle.trim()) {
@@ -199,21 +206,12 @@ export function validarNuevaEvolucion(datos: {
   return errores
 }
 
-const sumarMeses = (base: Date, meses: number) => {
-  const destino = new Date(base.getTime())
-  const diaOriginal = destino.getDate()
-  destino.setDate(1)
-  destino.setMonth(destino.getMonth() + meses)
-  const ultimoDiaMes = new Date(destino.getFullYear(), destino.getMonth() + 1, 0).getDate()
-  destino.setDate(Math.min(diaOriginal, ultimoDiaMes))
-  return destino
-}
-
 /** Validación cliente para alta y modificación de tratamientos (HU-25 / RF-40 y HU-27 / RF-42). */
 export function validarTratamiento(datos: {
   descripcion: string
   fecha: string
   validarFecha?: boolean
+  fechaIngresoIso?: string
 }): ErroresTratamiento {
   const errores: ErroresTratamiento = {}
 
@@ -224,8 +222,8 @@ export function validarTratamiento(datos: {
   if (datos.validarFecha !== false && datos.fecha) {
     const fecha = new Date(datos.fecha)
     const ahora = new Date()
-    const limiteInferior = sumarMeses(ahora, -MAX_MESES_DESFASAJE_TRATAMIENTO)
-    const limiteSuperior = sumarMeses(ahora, MAX_MESES_DESFASAJE_TRATAMIENTO)
+    const limiteInferior = sumarMesesUtc(ahora, -MAX_MESES_DESFASAJE_TRATAMIENTO)
+    const limiteSuperior = sumarMesesUtc(ahora, MAX_MESES_DESFASAJE_TRATAMIENTO)
 
     if (
       Number.isNaN(fecha.getTime()) ||
@@ -233,6 +231,8 @@ export function validarTratamiento(datos: {
       fecha.getTime() > limiteSuperior.getTime()
     ) {
       errores.fecha = `La fecha del tratamiento no puede diferir en más de ${MAX_MESES_DESFASAJE_TRATAMIENTO} meses respecto a la fecha actual.`
+    } else if (datos.fechaIngresoIso && datos.fecha < isoAInputLocal(datos.fechaIngresoIso)) {
+      errores.fecha = 'La fecha del tratamiento no puede ser anterior a la fecha de ingreso de la internación.'
     }
   }
 

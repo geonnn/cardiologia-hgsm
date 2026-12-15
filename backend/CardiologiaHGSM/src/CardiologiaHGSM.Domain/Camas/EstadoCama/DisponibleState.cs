@@ -27,4 +27,6 @@ public sealed record DisponibleState : IEstadoCama
     }
 
     public ErrorOr<Success> Habilitar(Cama cama) => CamaErrors.NoEstaDeshabilitada;
+
+    public ErrorOr<Success> ValidarEliminacion() => Result.Success;
 }

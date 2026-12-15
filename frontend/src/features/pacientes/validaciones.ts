@@ -123,6 +123,7 @@ export function validarEstudio(datos: {
   titulo: string
   fecha: string
   descripcion: string
+  fechaNacimiento?: string
 }): ErroresEstudio {
   const errores: ErroresEstudio = {}
   const hoy = hoyIso()
@@ -140,6 +141,8 @@ export function validarEstudio(datos: {
   if (!datos.fecha) errores.fecha = 'La fecha es obligatoria.'
   else if (datos.fecha > hoy) {
     errores.fecha = 'La fecha no puede ser posterior a la actual.'
+  } else if (datos.fechaNacimiento && datos.fecha < datos.fechaNacimiento) {
+    errores.fecha = 'La fecha del estudio no puede ser anterior a la fecha de nacimiento del paciente.'
   }
 
   if (!datos.descripcion.trim()) {

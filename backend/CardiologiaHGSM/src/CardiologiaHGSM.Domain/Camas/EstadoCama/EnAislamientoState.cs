@@ -19,4 +19,6 @@ public sealed record EnAislamientoState : IEstadoCama
     public ErrorOr<Success> Deshabilitar(Cama cama) => CamaErrors.EnAislamiento;
 
     public ErrorOr<Success> Habilitar(Cama cama) => CamaErrors.NoEstaDeshabilitada;
+
+    public ErrorOr<Success> ValidarEliminacion() => CamaErrors.NoSePuedeEliminarEnAislamiento;
 }

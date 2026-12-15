@@ -24,6 +24,7 @@ public class ListarEvolucionesPorInternacionHandler(
         var page = Math.Max(1, query.Page);
         var pageSize = Math.Clamp(query.PageSize, 1, 100);
 
+        var ultimoId = await evolucionRepository.ObtenerUltimoIdAsync(query.InternacionId, ct);
         var evoluciones = await evolucionRepository.ListarPorInternacionAsync(
             query.InternacionId,
             page,
@@ -33,6 +34,6 @@ public class ListarEvolucionesPorInternacionHandler(
             query.Ascendente,
             ct);
 
-        return evoluciones.Map(EvolucionDto.FromEntity);
+        return evoluciones.Map(e => EvolucionDto.FromEntity(e, ultimoId));
     }
 }

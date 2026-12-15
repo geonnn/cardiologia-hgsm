@@ -1,7 +1,8 @@
 import { FilterIcon, SearchIcon } from 'lucide-react'
+import { DatePicker } from '@/components/form/DatePicker'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Field, FieldLabel } from '@/components/ui/field'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -10,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { cn } from '@/lib/utils'
+import { esRangoFechasInvalido } from '@/lib/fechas'
 import type { FactorDeRiesgo, MotivoInternacion } from '../api/catalogosApi'
 import type { PacienteOrden, Sexo } from '../api/pacientesApi'
 import type { EstadoInternacionFiltro } from '../hooks/usePacientes'
@@ -23,9 +24,27 @@ const OPCIONES_ESTADO_INTERNACION: ReadonlyArray<{
   label: string
 }> = [
   { value: 'todos', label: 'Todos' },
-  { value: 'activos', label: 'Internados' },
-  { value: 'sin_activa', label: 'Sin activa' },
+  { value: 'activos', label: 'Internados actualmente' },
+  { value: 'sin_activa', label: 'Sin internación activa' },
 ]
+
+const DIRECCIONES_POR_ORDEN: Record<
+  PacienteOrden,
+  ReadonlyArray<{ value: 'asc' | 'desc'; label: string }>
+> = {
+  Alfabetico: [
+    { value: 'asc', label: 'A → Z' },
+    { value: 'desc', label: 'Z → A' },
+  ],
+  FechaCarga: [
+    { value: 'desc', label: 'Más reciente primero' },
+    { value: 'asc', label: 'Más antiguo primero' },
+  ],
+  Edad: [
+    { value: 'asc', label: 'Menor a mayor edad' },
+    { value: 'desc', label: 'Mayor a menor edad' },
+  ],
+}
 
 interface PacientesFiltrosProps {
   busqueda: string
@@ -77,13 +96,15 @@ export function PacientesFiltros({
   tieneFiltrosActivos,
   onLimpiar,
 }: PacientesFiltrosProps) {
+  const rangoInvalido = esRangoFechasInvalido(fechaCargaDesde, fechaCargaHasta)
+
   return (
     <search aria-label="Filtros de pacientes">
       <Card className="gap-4 py-4">
-        <CardHeader className="flex flex-row items-center justify-between border-b pb-3">
-          <CardTitle className="flex items-center gap-2 text-sm font-bold text-primary">
-            <FilterIcon className="size-4" />
-            <span>Filtros y orden</span>
+        <CardHeader className="flex flex-row items-center justify-between gap-2 border-b pb-3">
+          <CardTitle className="flex h-6 min-w-0 items-center gap-2 text-sm font-bold text-primary">
+            <FilterIcon className="size-4 shrink-0" />
+            <span className="truncate">Filtros y orden</span>
           </CardTitle>
           {tieneFiltrosActivos && (
             <Button
@@ -91,7 +112,7 @@ export function PacientesFiltros({
               variant="link"
               size="xs"
               onClick={onLimpiar}
-              className="h-auto p-0 text-xs font-semibold text-brand"
+              className="h-6 border-0 p-0 text-sm font-semibold text-brand"
             >
               Limpiar
             </Button>
@@ -101,7 +122,7 @@ export function PacientesFiltros({
         <CardContent className="flex flex-col gap-4">
           {/* 1. Búsqueda combinada (RF-26.3) */}
           <Field className="gap-1.5">
-            <FieldLabel htmlFor="pacientes-busqueda" className="text-xs font-semibold text-primary">
+            <FieldLabel htmlFor="pacientes-busqueda" className="text-sm font-semibold text-primary">
               Buscar paciente
             </FieldLabel>
             <div className="relative">
@@ -121,41 +142,33 @@ export function PacientesFiltros({
           </Field>
 
           {/* 2. Estado de internación */}
-          <fieldset className="flex flex-col">
-            <legend className="mb-1.5 text-xs leading-snug font-semibold text-primary">
+          <Field className="gap-1.5">
+            <FieldLabel
+              htmlFor="pacientes-estado-internacion"
+              className="text-sm font-semibold text-primary"
+            >
               Estado de internación
-            </legend>
-            <div className="grid h-9 grid-cols-3 gap-0.5 rounded-lg border border-input bg-card p-0.5">
-              {OPCIONES_ESTADO_INTERNACION.map((opcion) => {
-                const activo = estadoInternacion === opcion.value
-                return (
-                  <label
-                    key={opcion.value}
-                    className={cn(
-                      'relative flex h-full cursor-pointer items-center justify-center rounded-md px-1.5 text-xs transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50',
-                      activo
-                        ? 'bg-primary font-semibold text-primary-foreground shadow-xs'
-                        : 'font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground',
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="estado-internacion"
-                      value={opcion.value}
-                      checked={activo}
-                      onChange={() => onEstadoInternacionChange(opcion.value)}
-                      className="sr-only"
-                    />
-                    <span className="truncate">{opcion.label}</span>
-                  </label>
-                )
-              })}
-            </div>
-          </fieldset>
+            </FieldLabel>
+            <Select
+              value={estadoInternacion}
+              onValueChange={(v) => onEstadoInternacionChange(v as EstadoInternacionFiltro)}
+            >
+              <SelectTrigger id="pacientes-estado-internacion" size="sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {OPCIONES_ESTADO_INTERNACION.map((opcion) => (
+                  <SelectItem key={opcion.value} value={opcion.value}>
+                    {opcion.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
 
         {/* 2. Ordenamiento (RF-26.1) */}
         <Field className="gap-1.5">
-          <FieldLabel htmlFor="pacientes-orden" className="text-xs font-semibold text-primary">
+          <FieldLabel htmlFor="pacientes-orden" className="text-sm font-semibold text-primary">
             Ordenar por
           </FieldLabel>
           <div className="flex flex-col gap-2">
@@ -167,7 +180,7 @@ export function PacientesFiltros({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Alfabetico">Alfabético (Apellido y Nombre)</SelectItem>
+                <SelectItem value="Alfabetico">Alfabético (apellido y nombre)</SelectItem>
                 <SelectItem value="FechaCarga">Fecha de registro</SelectItem>
                 <SelectItem value="Edad">Edad</SelectItem>
               </SelectContent>
@@ -180,8 +193,11 @@ export function PacientesFiltros({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="asc">Ascendente</SelectItem>
-                <SelectItem value="desc">Descendente</SelectItem>
+                {DIRECCIONES_POR_ORDEN[ordenarPor].map((opcion) => (
+                  <SelectItem key={opcion.value} value={opcion.value}>
+                    {opcion.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -207,7 +223,7 @@ export function PacientesFiltros({
 
         {/* 5. Sexo */}
         <Field className="gap-1.5">
-          <FieldLabel htmlFor="pacientes-sexo" className="text-xs font-semibold text-primary">
+          <FieldLabel htmlFor="pacientes-sexo" className="text-sm font-semibold text-primary">
             Sexo
           </FieldLabel>
           <Select
@@ -226,32 +242,37 @@ export function PacientesFiltros({
         </Field>
 
         {/* 6. Rango de fecha de carga (RF-26.2) */}
-        <Field className="gap-1.5">
-          <FieldLabel className="text-xs font-semibold text-primary">
+        <Field className="gap-1.5" data-invalid={rangoInvalido ? true : undefined}>
+          <FieldLabel className="text-sm font-semibold text-primary">
             Fecha de carga (registro)
           </FieldLabel>
           <div className="grid grid-cols-2 gap-2">
             <div className="flex flex-col gap-1">
               <span className="text-[11px] text-muted-foreground">Desde</span>
-              <Input
-                type="date"
+              <DatePicker
                 aria-label="Fecha de carga desde"
                 value={fechaCargaDesde}
-                onChange={(e) => onFechaCargaDesdeChange(e.target.value)}
-                className="h-9 bg-card px-2 text-xs"
+                max={fechaCargaHasta || undefined}
+                onChange={onFechaCargaDesdeChange}
+                aria-invalid={rangoInvalido ? true : undefined}
+                className="h-9 bg-card"
+                align="start"
               />
             </div>
             <div className="flex flex-col gap-1">
               <span className="text-[11px] text-muted-foreground">Hasta</span>
-              <Input
-                type="date"
+              <DatePicker
                 aria-label="Fecha de carga hasta"
                 value={fechaCargaHasta}
-                onChange={(e) => onFechaCargaHastaChange(e.target.value)}
-                className="h-9 bg-card px-2 text-xs"
+                min={fechaCargaDesde || undefined}
+                onChange={onFechaCargaHastaChange}
+                aria-invalid={rangoInvalido ? true : undefined}
+                className="h-9 bg-card"
+                align="end"
               />
             </div>
           </div>
+          {rangoInvalido && <FieldError>La fecha "desde" no puede ser posterior a la fecha "hasta".</FieldError>}
         </Field>
       </CardContent>
     </Card>

@@ -3,6 +3,7 @@ import { PlusIcon, XIcon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { contieneSinTildes } from '@/lib/texto'
 import type { MotivoInternacionDto } from '../api/internacionesApi'
 
 interface MotivosComboboxProps {
@@ -42,9 +43,7 @@ export function MotivosCombobox({
 
   const seleccionadas = options.filter((opt) => selectedIds.includes(opt.id))
   const disponibles = options.filter(
-    (opt) =>
-      !selectedIds.includes(opt.id) &&
-      opt.nombre.toLowerCase().includes(busqueda.trim().toLowerCase()),
+    (opt) => !selectedIds.includes(opt.id) && contieneSinTildes(opt.nombre, busqueda),
   )
 
   return (
@@ -63,7 +62,7 @@ export function MotivosCombobox({
             <Badge
               key={opt.id}
               variant="secondary"
-              className="h-7 gap-1 border border-primary/20 bg-primary/10 px-2.5 text-xs font-semibold text-primary"
+              className="h-7 gap-1 border border-primary/20 bg-primary/10 px-2.5 text-sm font-semibold text-primary"
             >
               <span>{opt.nombre}</span>
               <button
@@ -115,7 +114,7 @@ export function MotivosCombobox({
                     }}
                   >
                     <span>{opt.nombre}</span>
-                    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                    <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
                       <PlusIcon className="size-3" />
                       Agregar
                     </span>
@@ -123,7 +122,7 @@ export function MotivosCombobox({
                 </li>
               ))
             ) : (
-              <li className="px-3 py-2 text-center text-xs text-muted-foreground">
+              <li className="px-3 py-2 text-center text-sm text-muted-foreground">
                 {options.length > 0 && options.length === selectedIds.length
                   ? 'Todos los motivos han sido seleccionados'
                   : 'No se encontraron coincidencias'}

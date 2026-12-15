@@ -26,7 +26,12 @@ public class CrearEvolucionHandler(
         var ahora = DateTimeOffset.UtcNow;
         var fecha = FechaEntrada.AjustarDesfasajeReloj(command.Fecha, ahora);
 
-        var evolucionResult = Evolucion.Crear(internacion.Id, command.Detalle, fecha, ahora);
+        var evolucionResult = Evolucion.Crear(
+            internacion.Id,
+            command.Detalle,
+            fecha,
+            ahora,
+            fechaIngreso: internacion.FechaInternacion);
         if (evolucionResult.IsError)
             return evolucionResult.Errors;
 

@@ -6,12 +6,14 @@ public sealed record EvolucionDto(
     Guid Id,
     Guid InternacionId,
     string Detalle,
-    DateTimeOffset Fecha)
+    DateTimeOffset Fecha,
+    bool EsUltima)
 {
-    public static EvolucionDto FromEntity(Evolucion evolucion) => new(
+    public static EvolucionDto FromEntity(Evolucion evolucion, Guid? ultimaEvolucionId) => new(
         evolucion.Id,
         evolucion.InternacionId,
         evolucion.Detalle,
-        evolucion.Fecha
+        evolucion.Fecha,
+        ultimaEvolucionId.HasValue && evolucion.Id == ultimaEvolucionId.Value
     );
 }

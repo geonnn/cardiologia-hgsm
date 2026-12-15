@@ -22,6 +22,10 @@ public static class EstudioErrors
         code: "Estudio.FechaFutura",
         description: "La fecha del estudio no puede ser posterior a la fecha actual.");
 
+    public static readonly Error FechaAnteriorANacimiento = Error.Validation(
+        code: "Estudio.FechaAnteriorANacimiento",
+        description: "La fecha del estudio no puede ser anterior a la fecha de nacimiento del paciente.");
+
     public static readonly Error TipoEstudioNoEncontrado = Error.NotFound(
         code: "Estudio.TipoEstudioNoEncontrado",
         description: "No se encontró el tipo de estudio especificado.");

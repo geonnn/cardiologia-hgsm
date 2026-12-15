@@ -1,14 +1,7 @@
 import { useState } from 'react'
-import {
-  CalendarIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  PencilIcon,
-  PillIcon,
-  PlusIcon,
-  Trash2Icon,
-} from 'lucide-react'
+import { CalendarIcon, PencilIcon, PillIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
+import { Paginacion } from '@/components/layout'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -30,7 +23,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
-import { Input } from '@/components/ui/input'
+import { DatePicker } from '@/components/form/DatePicker'
 import {
   Select,
   SelectContent,
@@ -38,6 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
 import { formatearFechaHora } from '@/lib/fechas'
 import { cn } from '@/lib/utils'
@@ -48,17 +42,26 @@ import { TratamientoDialog } from './TratamientoDialog'
 interface TratamientosInternacionPanelProps {
   internacionId: string
   estaActiva: boolean
+  fechaIngresoIso?: string
+  onTotalCambio?: () => void
 }
 
 /** Historial, alta, edición del último esquema y eliminación de tratamientos de una internación (HU-25 a HU-28). */
 export function TratamientosInternacionPanel({
   internacionId,
   estaActiva,
+  fechaIngresoIso,
+  onTotalCambio,
 }: TratamientosInternacionPanelProps) {
   const [dialogoAbierto, setDialogoAbierto] = useState(false)
   const [tratamientoEnEdicion, setTratamientoEnEdicion] = useState<Tratamiento | null>(null)
   const [tratamientoAEliminar, setTratamientoAEliminar] = useState<Tratamiento | null>(null)
-  const [eliminando, setEliminando] = useState(false)
+  const modalEliminarAbierto = Boolean(tratamientoAEliminar)
+  const {
+    ejecutando: eliminando,
+    bloqueado: bloqueoEliminacion,
+    ejecutar: ejecutarEliminacion,
+  } = useBloqueoAccion(modalEliminarAbierto)
 
   const {
     page,
@@ -71,6 +74,7 @@ export function TratamientosInternacionPanel({
     setAscendente,
     limpiarFiltros,
     tieneFiltrosActivos,
+    rangoFechasInvalido,
     tratamientos,
     tratamientoVigente,
     totalCount,
@@ -94,63 +98,65 @@ export function TratamientosInternacionPanel({
     setDialogoAbierto(true)
   }
 
-  const confirmarEliminacion = async () => {
-    if (!tratamientoAEliminar || eliminando) return
-    setEliminando(true)
-    try {
-      await eliminar(tratamientoAEliminar.id)
-      toast.success('Tratamiento eliminado correctamente')
-      setTratamientoAEliminar(null)
-    } catch (err: unknown) {
-      toast.error(mensajeDeError(err))
-    } finally {
-      setEliminando(false)
-    }
+  const confirmarEliminacion = () => {
+    if (!tratamientoAEliminar) return
+    return ejecutarEliminacion(async () => {
+      try {
+        await eliminar(tratamientoAEliminar.id)
+        onTotalCambio?.()
+        toast.success('Tratamiento eliminado correctamente')
+        setTratamientoAEliminar(null)
+      } catch (err: unknown) {
+        toast.error(mensajeDeError(err))
+      }
+    })
   }
 
   return (
     <div className="flex flex-col gap-4">
       {/* Barra de controles (RF-40, RF-41.1, RF-41.2) */}
       <Card className="gap-0 py-0">
-        <CardContent className="flex flex-wrap items-end justify-between gap-3 p-4">
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="flex flex-col gap-1">
-              <label htmlFor="trat-desde" className="text-xs font-semibold text-primary">
+        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-end">
+            <div className="flex min-w-0 flex-col gap-1">
+              <label htmlFor="trat-desde" className="text-sm font-semibold text-primary">
                 Fecha desde
               </label>
-              <Input
+              <DatePicker
                 id="trat-desde"
-                type="date"
                 max={fechaHasta || undefined}
                 value={fechaDesde}
-                onChange={(e) => setFechaDesde(e.target.value)}
-                className="h-9 w-40 bg-card text-xs"
+                onChange={setFechaDesde}
+                aria-invalid={rangoFechasInvalido ? true : undefined}
+                className="h-9 w-full bg-card sm:w-40"
+                align="start"
               />
             </div>
 
-            <div className="flex flex-col gap-1">
-              <label htmlFor="trat-hasta" className="text-xs font-semibold text-primary">
+            <div className="flex min-w-0 flex-col gap-1">
+              <label htmlFor="trat-hasta" className="text-sm font-semibold text-primary">
                 Fecha hasta
               </label>
-              <Input
+              <DatePicker
                 id="trat-hasta"
-                type="date"
                 min={fechaDesde || undefined}
                 value={fechaHasta}
-                onChange={(e) => setFechaHasta(e.target.value)}
-                className="h-9 w-40 bg-card text-xs"
+                onChange={setFechaHasta}
+                aria-invalid={rangoFechasInvalido ? true : undefined}
+                className="h-9 w-full bg-card sm:w-40"
+                align="end"
               />
             </div>
 
-            <div className="flex flex-col gap-1">
-              <label htmlFor="trat-orden" className="text-xs font-semibold text-primary">
+            <div className="col-span-2 flex flex-col gap-1 sm:col-span-1">
+              <label htmlFor="trat-orden" className="text-sm font-semibold text-primary">
                 Orden
               </label>
               <Select
                 value={ascendente ? 'asc' : 'desc'}
                 onValueChange={(v) => setAscendente(v === 'asc')}
               >
-                <SelectTrigger id="trat-orden" size="sm" className="w-48">
+                <SelectTrigger id="trat-orden" size="sm" className="w-full sm:w-48">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -161,9 +167,15 @@ export function TratamientosInternacionPanel({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             {tieneFiltrosActivos && (
-              <Button type="button" variant="outline" size="sm" onClick={limpiarFiltros}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="flex-1 sm:flex-none"
+                onClick={limpiarFiltros}
+              >
                 Limpiar
               </Button>
             )}
@@ -173,18 +185,24 @@ export function TratamientosInternacionPanel({
                 type="button"
                 variant="brand"
                 size="sm"
-                className="font-semibold"
+                className="flex-1 font-semibold sm:flex-none"
                 onClick={abrirNuevo}
               >
                 <PlusIcon className="size-4" strokeWidth={2.5} />
                 <span>Nuevo tratamiento</span>
               </Button>
             ) : (
-              <Badge variant="outline" className="h-8 px-2.5 text-xs font-medium text-muted-foreground">
+              <Badge variant="outline" className="h-8 px-2.5 text-sm font-medium text-muted-foreground">
                 Internación finalizada · solo lectura
               </Badge>
             )}
           </div>
+
+          {rangoFechasInvalido && (
+            <p role="alert" className="w-full text-sm font-medium text-destructive">
+              La fecha "desde" no puede ser posterior a la fecha "hasta".
+            </p>
+          )}
         </CardContent>
       </Card>
 
@@ -227,8 +245,8 @@ export function TratamientosInternacionPanel({
                 {tieneFiltrosActivos
                   ? 'Probá ampliando o limpiando el rango de fechas.'
                   : estaActiva
-                    ? 'Registrá el esquema terapéutico e indicaciones vigentes del paciente internado.'
-                    : 'No se registraron tratamientos ni indicaciones durante esta internación.'}
+                    ? ''
+                    : 'No se registraron tratamientos durante esta internación.'}
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
@@ -252,7 +270,7 @@ export function TratamientosInternacionPanel({
           </Empty>
         ) : (
           <>
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3 [overflow-anchor:none]">
               {tratamientos.map((item) => (
                 <Card
                   key={item.id}
@@ -263,29 +281,29 @@ export function TratamientosInternacionPanel({
                       : 'border-l-muted-foreground/30 bg-muted/20',
                   )}
                 >
-                  <CardContent className="flex flex-col gap-2.5 px-5 py-4">
+                  <CardContent className="flex flex-col gap-2.5 px-4 py-4 sm:px-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex flex-wrap items-center gap-2">
-                        {item.esUltimo && (
-                          <Badge
-                            className={cn(
-                              'font-semibold',
-                              estaActiva
-                                ? 'bg-emerald-600 text-white'
-                                : 'bg-primary text-primary-foreground',
-                            )}
-                          >
-                            {estaActiva ? 'Tratamiento vigente' : 'Último tratamiento'}
-                          </Badge>
-                        )}
-
                         <Badge
                           variant="secondary"
-                          className="inline-flex items-center gap-1.5 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary tabular-nums"
+                          className="inline-flex items-center gap-1.5 bg-primary/10 px-2.5 py-1 text-sm font-semibold text-primary tabular-nums"
                         >
                           <CalendarIcon className="size-3.5" />
                           <span>{formatearFechaHora(item.fecha)}</span>
                         </Badge>
+
+                          {item.esUltimo && (
+                            <Badge
+                              className={cn(
+                                'font-semibold',
+                                estaActiva
+                                  ? 'bg-emerald-600 text-white'
+                                  : 'bg-primary text-primary-foreground',
+                              )}
+                            >
+                              {estaActiva ? 'Tratamiento vigente' : 'Último tratamiento'}
+                            </Badge>
+                          )}
                       </div>
 
                       {estaActiva && (
@@ -330,34 +348,15 @@ export function TratamientosInternacionPanel({
             </div>
 
             {totalPages > 1 && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 text-sm text-muted-foreground">
-                <span>
-                  Total: <strong className="text-foreground">{totalCount}</strong>{' '}
-                  {totalCount === 1 ? 'tratamiento' : 'tratamientos'} (Página {page} de {totalPages})
-                </span>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={page <= 1}
-                    onClick={() => setPage(Math.max(1, page - 1))}
-                  >
-                    <ChevronLeftIcon className="size-4" />
-                    <span>Anterior</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={page >= totalPages}
-                    onClick={() => setPage(page + 1)}
-                  >
-                    <span>Siguiente</span>
-                    <ChevronRightIcon className="size-4" />
-                  </Button>
-                </div>
-              </div>
+              <Paginacion
+                page={page}
+                totalPages={totalPages}
+                totalCount={totalCount}
+                etiquetaSingular="tratamiento"
+                etiquetaPlural="tratamientos"
+                onPageChange={setPage}
+                disabled={actualizando}
+              />
             )}
           </>
         )}
@@ -368,6 +367,7 @@ export function TratamientosInternacionPanel({
         open={dialogoAbierto}
         tratamiento={tratamientoEnEdicion}
         esquemaVigente={tratamientoVigente?.descripcion ?? null}
+        fechaIngresoIso={fechaIngresoIso}
         onOpenChange={(next) => {
           setDialogoAbierto(next)
           if (!next) setTratamientoEnEdicion(null)
@@ -378,6 +378,7 @@ export function TratamientosInternacionPanel({
             toast.success('Tratamiento actualizado correctamente')
           } else {
             await crear(payload)
+            onTotalCambio?.()
             toast.success('Tratamiento registrado correctamente')
           }
         }}
@@ -410,14 +411,14 @@ export function TratamientosInternacionPanel({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel size="lg" className="h-10 px-4" disabled={eliminando}>
+            <AlertDialogCancel size="lg" className="h-10 px-4" disabled={bloqueoEliminacion}>
               Cancelar
             </AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               size="lg"
               className="h-10 px-4"
-              disabled={eliminando}
+              disabled={bloqueoEliminacion}
               onClick={(e) => {
                 e.preventDefault()
                 void confirmarEliminacion()

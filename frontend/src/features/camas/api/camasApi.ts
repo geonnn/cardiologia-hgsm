@@ -1,13 +1,13 @@
 // Acceso a CamasController (api/camas). Traduce los DTOs del backend al modelo del front.
 import type { AxiosRequestConfig } from 'axios'
-import type { CamaDto, CrearCamaRequest, EstadoCamaTipo } from '@/api/types'
+import type { BloquearCamaRequest, CamaDto, CrearCamaRequest, EstadoCamaTipo } from '@/api/types'
 import { api } from '@/lib/api'
 import type { Cama, EstadoCama, NuevaCama, Sector } from '../types'
 
-export type { CamaDto }
+export type { BloquearCamaRequest, CamaDto }
 
-/** Endpoints de cambio de estado: POST api/camas/{id}/{accion} (RF-27 a RF-30). */
-export type AccionEstadoApi = 'bloquear' | 'desbloquear' | 'deshabilitar' | 'habilitar'
+/** Endpoints de cambio de estado sin payload: POST api/camas/{id}/{accion} (RF-28 a RF-30). */
+export type AccionEstadoApi = 'desbloquear' | 'deshabilitar' | 'habilitar'
 
 // ---- Mapeo de enums ----
 
@@ -35,10 +35,15 @@ const aCama = (dto: CamaDto): Cama => ({
         internacionId: dto.ocupante.internacionId,
         pacienteId: dto.ocupante.pacienteId,
         nombreCompleto: `${dto.ocupante.nombre} ${dto.ocupante.apellido}`,
+        dni: dto.ocupante.dni,
         edad: dto.ocupante.edad,
         sexo: dto.ocupante.sexo,
+        manejo: dto.ocupante.manejo,
         motivosInternacion: dto.ocupante.motivosInternacion,
         diasInternado: dto.ocupante.diasInternado,
+        fechaInternacion: dto.ocupante.fechaInternacion,
+        aislamiento: dto.ocupante.aislamiento ?? undefined,
+        camaAislamientoId: dto.ocupante.camaAislamientoId ?? undefined,
       }
     : undefined,
   bloqueadaPor: dto.bloqueadaPor
@@ -92,7 +97,21 @@ export async function crearCama({ numero, sector }: NuevaCama): Promise<string> 
   return data.id
 }
 
-/** RF-27 a RF-30 — POST api/camas/{id}/{accion} */
+/** RF-27 — POST api/camas/{id}/bloquear asociando una internación activa del mismo sector. */
+export async function bloquearCama(id: string, payload: BloquearCamaRequest): Promise<void> {
+  const body: BloquearCamaRequest = {
+    internacionId: payload.internacionId,
+    aislamiento: payload.aislamiento ?? null,
+  }
+  await api.post(`/camas/${id}/bloquear`, body)
+}
+
+/** RF-28 a RF-30 — POST api/camas/{id}/{accion} */
 export async function cambiarEstadoCama(id: string, accion: AccionEstadoApi): Promise<void> {
   await api.post(`/camas/${id}/${accion}`)
+}
+
+/** DELETE api/camas/{id} — Baja lógica de cama (solo Disponible o Deshabilitada). */
+export async function eliminarCama(id: string): Promise<void> {
+  await api.delete(`/camas/${id}`)
 }

@@ -6,7 +6,7 @@ namespace CardiologiaHGSM.WebApi.Contracts.Internaciones;
 public sealed record ModificarInternacionRequest(
     [Required] Guid? CamaId,
     [Required] DateTimeOffset? FechaInternacion,
-    [Required] Manejo? Manejo,
+    [Required, EnumDataType(typeof(Manejo))] Manejo? Manejo,
     [Required] string EnfermedadActual,
     [Required] IReadOnlyCollection<int> MotivoInternacionIds,
     int? ObraSocialId = null,

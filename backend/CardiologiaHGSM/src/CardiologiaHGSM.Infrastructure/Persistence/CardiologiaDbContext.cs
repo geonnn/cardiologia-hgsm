@@ -29,6 +29,7 @@ public class CardiologiaDbContext : IdentityDbContext<Usuario, Rol, Guid>
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        builder.HasPostgresExtension("unaccent");
         builder.ApplyConfigurationsFromAssembly(typeof(CardiologiaDbContext).Assembly);
     }
 }

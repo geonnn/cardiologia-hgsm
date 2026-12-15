@@ -24,7 +24,11 @@ public class CamaConfiguration : IEntityTypeConfiguration<Cama>
             .HasMaxLength(30)
             .HasConversion<string>();
 
-        builder.HasIndex(c => new { c.NumeroCama, c.Sector }).IsUnique();
+        // Unicidad de número por sector solo entre camas vigentes (no eliminadas);
+        // permite reutilizar un número tras dar de baja lógica una cama y conservar el historial.
+        builder.HasIndex(c => new { c.NumeroCama, c.Sector })
+            .IsUnique()
+            .HasFilter("\"FechaEliminacion\" IS NULL");
 
         // Concurrencia optimista con la columna de sistema xmin de PostgreSQL (protege ocupación/cambios de estado concurrentes).
         builder.Property<uint>("xmin").IsRowVersion();

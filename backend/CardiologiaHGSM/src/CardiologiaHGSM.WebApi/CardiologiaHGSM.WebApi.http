@@ -108,6 +108,12 @@ Accept: application/json
 ### Bloquear cama por aislamiento (RF-27)
 POST {{host}}/api/camas/{{camaId}}/bloquear
 Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "internacionId": "{{internacionId}}",
+  "aislamiento": "Contacto"
+}
 
 ### Desbloquear cama (RF-28)
 POST {{host}}/api/camas/{{camaId}}/desbloquear

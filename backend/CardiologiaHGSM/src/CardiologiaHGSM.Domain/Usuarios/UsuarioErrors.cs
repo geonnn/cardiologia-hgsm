@@ -69,4 +69,8 @@ public static class UsuarioErrors
     public static readonly Error UltimoAdministrador = Error.Conflict(
         code: "Usuario.UltimoAdministrador",
         description: "No se puede eliminar al único administrador del sistema.");
+
+    public static readonly Error RangoFechasInvalido = Error.Validation(
+        code: "Usuario.RangoFechasInvalido",
+        description: "La fecha desde no puede ser posterior a la fecha hasta.");
 }

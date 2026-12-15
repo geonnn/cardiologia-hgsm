@@ -7,7 +7,10 @@ export function EstadoDot({ estado }: { estado: EstadoCama }) {
   return (
     <span
       aria-hidden="true"
-      className={cn('inline-block size-3 flex-none rounded-full border border-black/35', ESTADO_CONFIG[estado].dotClass)}
+      className={cn(
+        'inline-block size-3 flex-none rounded-full border border-black/35 dark:border-white/25',
+        ESTADO_CONFIG[estado].dotClass,
+      )}
     />
   )
 }

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { DatePicker } from '@/components/form/DatePicker'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -21,6 +22,7 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { useApiQuery } from '@/hooks/useApiQuery'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import { mensajeDeError } from '@/lib/api'
 import { hoyIso } from '@/lib/fechas'
 import {
@@ -61,7 +63,7 @@ export function EditarPacienteDialog({
 }: EditarPacienteDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="text-xl font-extrabold text-primary">
             Modificar datos del paciente
@@ -107,7 +109,7 @@ function EditarPacienteForm({
 
   const [errores, setErrores] = useState<ErroresPaciente>({})
   const [errorServidor, setErrorServidor] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
+  const { ejecutando: enviando, ejecutar } = useBloqueoAccion()
 
   const catalogosError = factoresQuery.error ?? medicosQuery.error
 
@@ -126,22 +128,23 @@ function EditarPacienteForm({
     setErrores(validacion)
     if (Object.keys(validacion).length > 0) return
 
-    setEnviando(true)
     try {
-      await onSubmit({
-        nombre: nombre.trim(),
-        apellido: apellido.trim(),
-        dni: dni.trim(),
-        sexo,
-        fechaNacimiento,
-        antecedentes: antecedentes.trim() || null,
-        medicoDeCabeceraNombre: medicoDeCabecera.trim(),
-        factorDeRiesgoIds: factoresSeleccionados,
-      })
+      await ejecutar(
+        () =>
+          onSubmit({
+            nombre: nombre.trim(),
+            apellido: apellido.trim(),
+            dni: dni.trim(),
+            sexo,
+            fechaNacimiento,
+            antecedentes: antecedentes.trim() || null,
+            medicoDeCabeceraNombre: medicoDeCabecera.trim(),
+            factorDeRiesgoIds: factoresSeleccionados,
+          }),
+        'en-exito',
+      )
     } catch (err: unknown) {
       setErrorServidor(mensajeDeError(err))
-    } finally {
-      setEnviando(false)
     }
   }
 
@@ -154,7 +157,7 @@ function EditarPacienteForm({
       )}
 
       <FieldGroup className="gap-4">
-        <p className="text-xs font-bold tracking-wide text-primary uppercase">Datos personales</p>
+        <p className="text-sm font-bold tracking-wide text-primary uppercase">Datos personales</p>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field data-invalid={errores.nombre ? true : undefined}>
@@ -188,7 +191,7 @@ function EditarPacienteForm({
           </Field>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 @[420px]/field-group:grid-cols-2 @[540px]/field-group:grid-cols-3">
           <Field data-invalid={errores.dni ? true : undefined}>
             <FieldLabel htmlFor="editar-dni">
               DNI <span className="text-destructive">*</span>
@@ -218,14 +221,16 @@ function EditarPacienteForm({
           </Field>
 
           <Field data-invalid={errores.fechaNacimiento ? true : undefined}>
-            <FieldLabel htmlFor="editar-nacimiento">F. Nacimiento</FieldLabel>
-            <Input
+            <FieldLabel htmlFor="editar-nacimiento">
+              F. Nacimiento <span className="text-destructive">*</span>
+            </FieldLabel>
+            <DatePicker
               id="editar-nacimiento"
-              type="date"
+              required
               max={hoyStr}
               className="h-10"
               value={fechaNacimiento}
-              onChange={(e) => setFechaNacimiento(e.target.value)}
+              onChange={setFechaNacimiento}
               aria-invalid={errores.fechaNacimiento ? true : undefined}
             />
             {errores.fechaNacimiento && <FieldError>{errores.fechaNacimiento}</FieldError>}
@@ -233,7 +238,7 @@ function EditarPacienteForm({
         </div>
 
         <Separator />
-        <p className="text-xs font-bold tracking-wide text-primary uppercase">Perfil clínico</p>
+        <p className="text-sm font-bold tracking-wide text-primary uppercase">Perfil clínico</p>
 
         <Field data-invalid={errores.medicoDeCabecera ? true : undefined}>
           <FieldLabel htmlFor="editar-medico">Médico de cabecera</FieldLabel>
@@ -261,6 +266,7 @@ function EditarPacienteForm({
           options={factoresQuery.data ?? []}
           selectedIds={factoresSeleccionados}
           onChange={setFactoresSeleccionados}
+          side="top"
         />
 
         <Field>

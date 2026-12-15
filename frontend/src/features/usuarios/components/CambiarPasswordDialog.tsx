@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { useBloqueoAccion } from '@/hooks/useBloqueoAccion'
 import type { Usuario } from '../api/usuariosApi'
 import { erroresPorCampo } from '../erroresApi'
 import {
@@ -64,7 +65,7 @@ export function CambiarPasswordDialog({ open, onOpenChange, usuario, onConfirmar
 function CambiarPasswordForm({ usuario, onConfirmar }: { usuario: Usuario } & Pick<CambiarPasswordDialogProps, 'onConfirmar'>) {
   const [datos, setDatos] = useState<DatosCambioPassword>({ nueva: '', confirmacion: '' })
   const [intentoEnviar, setIntentoEnviar] = useState(false)
-  const [enviando, setEnviando] = useState(false)
+  const { ejecutando: enviando, ejecutar } = useBloqueoAccion()
   const [erroresServidor, setErroresServidor] = useState<ErroresCambioPassword>({})
   const [errorGeneral, setErrorGeneral] = useState<string>()
 
@@ -92,15 +93,12 @@ function CambiarPasswordForm({ usuario, onConfirmar }: { usuario: Usuario } & Pi
       return
     }
 
-    setEnviando(true)
     try {
-      await onConfirmar(usuario, datos.nueva, datos.confirmacion)
+      await ejecutar(() => onConfirmar(usuario, datos.nueva, datos.confirmacion), 'en-exito')
     } catch (err) {
       const { porCampo, general } = erroresPorCampo(err, CAMPOS_API)
       setErroresServidor(porCampo)
       setErrorGeneral(general)
-    } finally {
-      setEnviando(false)
     }
   }
 
@@ -152,7 +150,7 @@ function CambiarPasswordForm({ usuario, onConfirmar }: { usuario: Usuario } & Pi
 
       <DialogFooter>
         <DialogClose asChild>
-          <Button variant="outline" size="lg" className="h-11 px-4" disabled={enviando}>
+          <Button type="button" variant="outline" size="lg" className="h-11 px-4" disabled={enviando}>
             Cancelar
           </Button>
         </DialogClose>

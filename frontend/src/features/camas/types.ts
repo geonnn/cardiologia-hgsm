@@ -15,11 +15,19 @@ export interface PacienteInternado {
   internacionId: string
   pacienteId: string
   nombreCompleto: string
+  dni: string
   edad: number
   sexo: Sexo
+  manejo: Sector
   motivosInternacion: string[]
   /** Días desde la fecha de internación (0 = ingresó hoy). */
   diasInternado: number
+  /** Fecha y hora ISO de ingreso de la internación activa. */
+  fechaInternacion: string
+  /** Motivo o tipo de aislamiento registrado en la internación, si existe. */
+  aislamiento?: string
+  /** Id de la cama bloqueada por aislamiento desde esta internación, si existe. */
+  camaAislamientoId?: string
 }
 
 /** Internación activa que mantiene bloqueada la cama por aislamiento (BloqueoAislamientoCamaDto). */

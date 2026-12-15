@@ -24,7 +24,8 @@ public class CrearInternacionHandler(
         CrearInternacionCommand command,
         CancellationToken ct = default)
     {
-        if (!await pacienteRepository.ExisteAsync(command.PacienteId, ct))
+        var paciente = await pacienteRepository.GetByIdAsync(command.PacienteId, ct);
+        if (paciente is null)
             return PacienteErrors.NoEncontrado;
 
         if (await internacionRepository.ExisteActivaParaPacienteAsync(command.PacienteId, ct))
@@ -83,6 +84,13 @@ public class CrearInternacionHandler(
             return internacionResult.Errors;
 
         var internacion = internacionResult.Value;
+
+        if (DateOnly.FromDateTime(internacion.FechaInternacion.ToLocalTime().DateTime) < paciente.FechaNacimiento)
+            return InternacionErrors.FechaIngresoAnteriorANacimiento;
+
+        if (await internacionRepository.ExisteFechaParaPacienteAsync(
+                command.PacienteId, internacion.FechaInternacion, ct: ct))
+            return InternacionErrors.FechaInternacionDuplicada;
 
         Tratamiento? tratamientoInicial = null;
         if (!string.IsNullOrWhiteSpace(command.TratamientoActual))

@@ -1,6 +1,18 @@
 import { useEffect, useState, type RefObject } from 'react'
 
-const MEDIA_DESKTOP = '(min-width: 1024px)'
+const ANCHO_MIN_MAIN_PX = 920
+const MEDIA_ALTO_DESKTOP = '(min-height: 740px)'
+
+const anchoContenidoMain = (elemento: HTMLElement): number => {
+  const main = elemento.closest('main')
+  if (!main) return window.innerWidth
+  const estilos = getComputedStyle(main)
+  return (
+    main.clientWidth -
+    (parseFloat(estilos.paddingLeft) || 0) -
+    (parseFloat(estilos.paddingRight) || 0)
+  )
+}
 
 interface OpcionesFilasVisibles {
   /** Alto fijo exacto de cada fila (incluyendo borde/separador), en píxeles. */
@@ -11,13 +23,14 @@ interface OpcionesFilasVisibles {
   reservaPiePx?: number
   /** Mínimo de filas a mostrar incluso en ventanas muy bajas. */
   minimo?: number
-  /** Cantidad fija a usar en layouts apilados (< lg) o antes de la primera medición. */
+  /** Cantidad fija a usar en layouts apilados/bajos o antes de la primera medición. */
   fallback?: number
 }
 
 /**
  * Calcula cuántas filas de altura fija entran enteras dentro de un contenedor flex acotado
- * en desktop (`lg:`), reaccionando al redimensionamiento sin disparar nuevas consultas.
+ * en desktop (main ≥ 920px y alto ≥ 740px), reaccionando al redimensionamiento y al colapso
+ * del sidebar sin disparar nuevas consultas.
  */
 export function useFilasVisibles(
   ref: RefObject<HTMLElement | null>,
@@ -35,10 +48,11 @@ export function useFilasVisibles(
     const elemento = ref.current
     if (!elemento || typeof window === 'undefined') return
 
-    const media = window.matchMedia(MEDIA_DESKTOP)
+    const main = elemento.closest('main')
+    const mediaAlto = window.matchMedia(MEDIA_ALTO_DESKTOP)
 
     const actualizar = () => {
-      if (!media.matches) {
+      if (!mediaAlto.matches || anchoContenidoMain(elemento) < ANCHO_MIN_MAIN_PX) {
         setAlturaContenedor(null)
         return
       }
@@ -49,11 +63,12 @@ export function useFilasVisibles(
 
     const observer = new ResizeObserver(() => actualizar())
     observer.observe(elemento)
-    media.addEventListener('change', actualizar)
+    if (main) observer.observe(main)
+    mediaAlto.addEventListener('change', actualizar)
 
     return () => {
       observer.disconnect()
-      media.removeEventListener('change', actualizar)
+      mediaAlto.removeEventListener('change', actualizar)
     }
   }, [ref])
 

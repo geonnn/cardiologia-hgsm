@@ -4,11 +4,13 @@ namespace CardiologiaHGSM.WebApi.Cli;
 
 public static class CliCommands
 {
+    private sealed record CliCommand(string Flag, bool DevelopmentOnly, Func<WebApplication, Task> Action);
+
     // El orden permite migrar y cargar la demo en una misma ejecución.
-    private static readonly (string Flag, Func<WebApplication, Task> Action)[] Commands =
+    private static readonly CliCommand[] Commands =
     [
-        ("--migrate", app => app.Services.ApplyMigrationsAsync()),
-        ("--seed-demo", app => app.Services.ApplyDemoSeedAsync()),
+        new("--migrate", DevelopmentOnly: false, app => app.Services.ApplyMigrationsAsync()),
+        new("--seed-demo", DevelopmentOnly: true, app => app.Services.ApplyDemoSeedAsync()),
     ];
 
     private static readonly HashSet<string> KnownFlags =
@@ -19,17 +21,25 @@ public static class CliCommands
 
     public static async Task<bool> TryRunCliCommandsAsync(this WebApplication app, string[] args)
     {
-        var executed = false;
+        var selected = Commands
+            .Where(c => args.Contains(c.Flag, StringComparer.Ordinal))
+            .ToArray();
 
-        foreach (var (flag, action) in Commands)
+        if (selected.Length == 0)
+            return false;
+
+        foreach (var command in selected)
         {
-            if (!args.Contains(flag, StringComparer.Ordinal))
-                continue;
-
-            await action(app);
-            executed = true;
+            if (command.DevelopmentOnly && !app.Environment.IsDevelopment())
+            {
+                throw new InvalidOperationException(
+                    $"El comando '{command.Flag}' solo está habilitado en entorno Development (entorno actual: '{app.Environment.EnvironmentName}').");
+            }
         }
 
-        return executed;
+        foreach (var command in selected)
+            await command.Action(app);
+
+        return true;
     }
 }

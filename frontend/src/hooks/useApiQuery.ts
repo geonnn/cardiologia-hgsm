@@ -18,7 +18,22 @@ interface ApiQueryOptions<TResponse, TData> {
   deps?: DependencyList
   /** Si es `false`, no dispara el pedido HTTP. Por defecto `true`. */
   enabled?: boolean
+  /**
+   * Si es `true`, limpia `data` cuando cambia la URL/parámetros del pedido o se deshabilita
+   * (ideal para fichas por `:id` y consultas de destino para evitar mostrar datos de otra entidad).
+   * Mantiene `data` intacto en recargas con la misma clave (`deps`).
+   */
+  resetOnKeyChange?: boolean
 }
+
+interface InternalQueryState<T> extends ApiQueryState<T> {
+  claveData: string | null
+  claveResuelta: string | null
+  depsResueltas: DependencyList | null
+}
+
+const mismasDeps = (a: DependencyList | null, b: DependencyList): boolean =>
+  a !== null && a.length === b.length && a.every((v, i) => Object.is(v, b[i]))
 
 /**
  * Hace un pedido con axios (`api.request`) al montar y cada vez que cambian
@@ -34,13 +49,16 @@ interface ApiQueryOptions<TResponse, TData> {
  */
 export function useApiQuery<TResponse, TData = TResponse>(
   request: AxiosRequestConfig,
-  { select, deps = [], enabled = true }: ApiQueryOptions<TResponse, TData> = {},
+  { select, deps = [], enabled = true, resetOnKeyChange = false }: ApiQueryOptions<TResponse, TData> = {},
 ): ApiQueryState<TData> {
-  const [state, setState] = useState<ApiQueryState<TData>>({
+  const [state, setState] = useState<InternalQueryState<TData>>({
     data: undefined,
     error: null,
     errorStatus: null,
     cargando: enabled,
+    claveData: null,
+    claveResuelta: null,
+    depsResueltas: null,
   })
 
   // Clave estable del pedido: un objeto nuevo con los mismos valores no vuelve a consultar
@@ -48,12 +66,37 @@ export function useApiQuery<TResponse, TData = TResponse>(
 
   useEffect(() => {
     if (!enabled) {
-      setState((prev) => (prev.cargando ? { ...prev, cargando: false } : prev))
+      setState((prev) =>
+        resetOnKeyChange
+          ? {
+              data: undefined,
+              error: null,
+              errorStatus: null,
+              cargando: false,
+              claveData: null,
+              claveResuelta: null,
+              depsResueltas: null,
+            }
+          : prev.cargando || prev.claveResuelta !== null
+            ? { ...prev, cargando: false, claveResuelta: null, depsResueltas: null }
+            : prev,
+      )
       return
     }
 
     const controller = new AbortController()
-    setState((prev) => ({ ...prev, cargando: true, error: null, errorStatus: null }))
+    setState((prev) => {
+      const limpiar = resetOnKeyChange && prev.claveData !== clave
+      return {
+        data: limpiar ? undefined : prev.data,
+        claveData: limpiar ? null : prev.claveData,
+        claveResuelta: prev.claveResuelta,
+        depsResueltas: prev.depsResueltas,
+        cargando: true,
+        error: null,
+        errorStatus: null,
+      }
+    })
 
     api
       .request<TResponse>({ ...request, signal: controller.signal })
@@ -63,6 +106,9 @@ export function useApiQuery<TResponse, TData = TResponse>(
           error: null,
           errorStatus: null,
           cargando: false,
+          claveData: clave,
+          claveResuelta: clave,
+          depsResueltas: deps,
         }),
       )
       .catch((error: unknown) => {
@@ -73,13 +119,33 @@ export function useApiQuery<TResponse, TData = TResponse>(
           error: mensajeDeError(error),
           errorStatus,
           cargando: false,
+          claveResuelta: clave,
+          depsResueltas: deps,
         }))
       })
 
     return () => controller.abort()
     // `request` y `select` se recrean en cada render: lo que define el pedido está en `clave`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clave, enabled, ...deps])
+  }, [clave, enabled, resetOnKeyChange, ...deps])
 
-  return state
+  // Si cambió la clave y resetOnKeyChange está activo, evita exponer data vieja incluso antes del efecto
+  if (resetOnKeyChange && (!enabled || (state.claveData !== null && state.claveData !== clave))) {
+    return {
+      data: undefined,
+      error: null,
+      errorStatus: null,
+      cargando: enabled,
+    }
+  }
+
+  const pendientePorCambio =
+    enabled && (state.claveResuelta !== clave || !mismasDeps(state.depsResueltas, deps))
+
+  return {
+    data: state.data,
+    error: state.error,
+    errorStatus: state.errorStatus,
+    cargando: enabled && (state.cargando || pendientePorCambio),
+  }
 }

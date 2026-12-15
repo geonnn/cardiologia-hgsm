@@ -26,4 +26,5 @@ ENV TZ=America/Argentina/Buenos_Aires
 EXPOSE 5000
 
 COPY --from=build /app/publish .
+USER $APP_UID
 ENTRYPOINT ["dotnet", "CardiologiaHGSM.WebApi.dll"]

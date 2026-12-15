@@ -8,4 +8,10 @@ public static class DateOnlyExtensions
     /// </summary>
     public static DateTimeOffset InicioDelDiaUtc(this DateOnly fecha) =>
         new DateTimeOffset(fecha.ToDateTime(TimeOnly.MinValue, DateTimeKind.Local)).ToUniversalTime();
+
+    /// <summary>
+    /// Devuelve el inicio UTC del día siguiente (límite superior exclusivo), o <c>null</c> si es <see cref="DateOnly.MaxValue"/>.
+    /// </summary>
+    public static DateTimeOffset? FinExclusivoDelDiaUtc(this DateOnly fecha) =>
+        fecha == DateOnly.MaxValue ? null : fecha.AddDays(1).InicioDelDiaUtc();
 }

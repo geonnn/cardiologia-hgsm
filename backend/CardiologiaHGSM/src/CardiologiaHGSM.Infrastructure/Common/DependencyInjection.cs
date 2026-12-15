@@ -66,9 +66,10 @@ public static class DependencyInjection
         services
             .AddIdentityCore<Usuario>(options =>
             {
-                // RF-02: mínimo 6, una minúscula y un número (el máximo de 12 lo valida PasswordLongitudMaximaValidator)
+                // RF-02: mínimo 6, una minúscula Unicode (PasswordMinusculaUnicodeValidator) y un número
+                // (el máximo de 12 lo valida PasswordLongitudMaximaValidator)
                 options.Password.RequiredLength = Usuario.MinLongitudPassword;
-                options.Password.RequireLowercase = true;
+                options.Password.RequireLowercase = false;
                 options.Password.RequireDigit = true;
                 options.Password.RequireUppercase = false;
                 options.Password.RequireNonAlphanumeric = false;
@@ -86,7 +87,8 @@ public static class DependencyInjection
             .AddSignInManager()
             .AddDefaultTokenProviders()
             .AddErrorDescriber<IdentityErrorDescriberEs>()
-            .AddPasswordValidator<PasswordLongitudMaximaValidator>();
+            .AddPasswordValidator<PasswordLongitudMaximaValidator>()
+            .AddPasswordValidator<PasswordMinusculaUnicodeValidator>();
 
         services.AddOptions<JwtOptions>()
             .Bind(configuration.GetSection(JwtOptions.SectionName))

@@ -27,6 +27,14 @@ public class TratamientoRepository(CardiologiaDbContext context)
             .Select(t => (Guid?)t.Id)
             .FirstOrDefaultAsync(ct);
 
+    public Task<DateTimeOffset?> ObtenerFechaMasAntiguaAsync(Guid internacionId, CancellationToken ct = default)
+        => _dbSet
+            .AsNoTracking()
+            .Where(t => t.InternacionId == internacionId)
+            .OrderBy(t => t.Fecha)
+            .Select(t => (DateTimeOffset?)t.Fecha)
+            .FirstOrDefaultAsync(ct);
+
     public async Task<PaginatedList<Tratamiento>> ListarPorInternacionAsync(
         Guid internacionId,
         int page = 1,
@@ -46,11 +54,8 @@ public class TratamientoRepository(CardiologiaDbContext context)
             query = query.Where(t => t.Fecha >= desdeUtc);
         }
 
-        if (fechaHasta is { } hasta)
-        {
-            var hastaUtcExclusivo = hasta.AddDays(1).InicioDelDiaUtc();
+        if (fechaHasta is { } hasta && hasta.FinExclusivoDelDiaUtc() is { } hastaUtcExclusivo)
             query = query.Where(t => t.Fecha < hastaUtcExclusivo);
-        }
 
         query = ascendente
             ? query.OrderBy(t => t.Fecha).ThenBy(t => t.Id)

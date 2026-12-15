@@ -1,10 +1,5 @@
 import { useState } from 'react'
 import { aCamas, listarCamasRequest, type Cama, type CamaDto, type Sector } from '@/features/camas'
-import {
-  listarPacientesRequest,
-  type PacienteResumen,
-  type PaginatedList,
-} from '@/features/pacientes'
 import { useApiQuery } from '@/hooks/useApiQuery'
 
 export interface ResumenSector {
@@ -64,15 +59,6 @@ export function useDashboard() {
   const [version, setVersion] = useState(0)
 
   const camasQuery = useApiQuery<CamaDto[]>(listarCamasRequest(), { deps: [version] })
-  const pacientesRecientesQuery = useApiQuery<PaginatedList<PacienteResumen>>(
-    listarPacientesRequest({
-      page: 1,
-      pageSize: 4,
-      ordenarPor: 'FechaCarga',
-      descendente: true,
-    }),
-    { deps: [version] },
-  )
 
   const camas = camasQuery.data ? aCamas(camasQuery.data) : []
   const uco = calcularResumenSector(camas, 'UCO')
@@ -86,6 +72,19 @@ export function useDashboard() {
   const camasDeshabilitadas = uco.deshabilitadas + sala.deshabilitadas
   const porcentajeOcupacion =
     camasHabilitadas > 0 ? Math.round((camasOcupadas / camasHabilitadas) * 100) : 0
+
+  let ingresosHoyUco = 0
+  let ingresosHoySala = 0
+
+  for (const cama of camas) {
+    if (!cama.paciente) continue
+    if (cama.paciente.diasInternado === 0) {
+      if (cama.sector === 'UCO') ingresosHoyUco += 1
+      else ingresosHoySala += 1
+    }
+  }
+
+  const ingresosHoy = ingresosHoyUco + ingresosHoySala
 
   const internacionesMayorEstadia: InternacionActivaResumen[] = camas
     .filter((cama): cama is Cama & { paciente: NonNullable<Cama['paciente']> } =>
@@ -105,13 +104,8 @@ export function useDashboard() {
 
   const recargar = () => setVersion((v) => v + 1)
 
-  const cargandoInicial =
-    (camasQuery.cargando && camasQuery.data === undefined) ||
-    (pacientesRecientesQuery.cargando && pacientesRecientesQuery.data === undefined)
-
-  const actualizando =
-    (camasQuery.cargando && camasQuery.data !== undefined) ||
-    (pacientesRecientesQuery.cargando && pacientesRecientesQuery.data !== undefined)
+  const cargandoInicial = camasQuery.cargando && camasQuery.data === undefined
+  const actualizando = camasQuery.cargando && camasQuery.data !== undefined
 
   return {
     version,
@@ -124,13 +118,13 @@ export function useDashboard() {
     camasAislamiento,
     camasDeshabilitadas,
     porcentajeOcupacion,
+    ingresosHoyUco,
+    ingresosHoySala,
+    ingresosHoy,
     internacionesMayorEstadia,
-    totalPacientes: pacientesRecientesQuery.data?.totalCount ?? 0,
-    pacientesRecientes: pacientesRecientesQuery.data?.items ?? [],
     cargandoInicial,
     actualizando,
     errorCamas: camasQuery.error,
-    errorPacientes: pacientesRecientesQuery.error,
     recargar,
   }
 }

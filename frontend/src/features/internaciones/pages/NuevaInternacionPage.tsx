@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { AlertTriangleIcon, ArrowLeftIcon, ExternalLinkIcon } from 'lucide-react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
+import { DateTimePicker } from '@/components/form/DateTimePicker'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -57,8 +58,6 @@ function NuevaInternacionForm() {
   const pacienteIdInicial = searchParams.get('pacienteId') ?? ''
   const desde = searchParams.get('desde') ?? ''
 
-  const [ahoraStr] = useState(ahoraInputLocal)
-
   // Catálogos y precargas
   const camasQuery = useApiQuery<CamaDto[]>(listarCamasInternacionRequest('Disponible'))
   const motivosQuery = useApiQuery<MotivoInternacionDto[]>(listarMotivosInternacionRequest())
@@ -74,7 +73,8 @@ function NuevaInternacionForm() {
   const [busquedaInicialPaciente, setBusquedaInicialPaciente] = useState('')
   const [camaId, setCamaId] = useState(camaIdInicial)
   const [manejoManual, setManejoManual] = useState<Manejo | null>(null)
-  const [fechaInternacion, setFechaInternacion] = useState(ahoraStr)
+  const [fechaInternacion, setFechaInternacion] = useState(ahoraInputLocal)
+  const [fechaInvalida, setFechaInvalida] = useState(false)
   const [motivoIds, setMotivoIds] = useState<number[]>([])
   const [enfermedadActual, setEnfermedadActual] = useState('')
   const [obraSocialId, setObraSocialId] = useState('')
@@ -102,13 +102,18 @@ function NuevaInternacionForm() {
         }
       : null)
 
-  // Verificar proactivamente si el paciente ya posee internación activa (404 = no tiene)
+  // Verificar proactivamente si el paciente ya posee internación activa (204 / 404 = no tiene)
+  const pacienteIdSeleccionado = pacienteEfectivo?.id ?? ''
   const internacionActivaQuery = useApiQuery<InternacionDetalle>(
-    obtenerInternacionActivaRequest(pacienteEfectivo?.id ?? ''),
-    { enabled: Boolean(pacienteEfectivo?.id) },
+    obtenerInternacionActivaRequest(pacienteIdSeleccionado),
+    { enabled: Boolean(pacienteIdSeleccionado), resetOnKeyChange: true },
   )
   const internacionActivaExistente =
-    internacionActivaQuery.errorStatus === 404 ? null : (internacionActivaQuery.data ?? null)
+    !pacienteIdSeleccionado || internacionActivaQuery.errorStatus === 404
+      ? null
+      : internacionActivaQuery.data && typeof internacionActivaQuery.data === 'object'
+        ? internacionActivaQuery.data
+        : null
 
   const camasDisponibles = camasQuery.data ?? []
   const camasUco = camasDisponibles.filter((c) => c.sector === 'UCO')
@@ -129,7 +134,11 @@ function NuevaInternacionForm() {
     (pacienteIdInicial ? pacientePrefijadoQuery.error : null)
 
   const volver = () => {
-    if (desde === 'pacientes') {
+    if (desde === 'inicio') {
+      navigate('/')
+    } else if (desde === 'camas') {
+      navigate('/camas')
+    } else if (desde === 'pacientes') {
       navigate('/pacientes')
     } else if (pacienteIdInicial) {
       navigate(`/pacientes/${pacienteIdInicial}`)
@@ -154,7 +163,12 @@ function NuevaInternacionForm() {
       camaAislamientoId,
     })
     setErrores(validacion)
-    if (Object.keys(validacion).length > 0) return
+    if (Object.keys(validacion).length > 0 || fechaInvalida) {
+      if (fechaInvalida && !validacion.pacienteId && !validacion.camaId) {
+        document.getElementById('nueva-int-fecha')?.focus()
+      }
+      return
+    }
 
     setEnviando(true)
     try {
@@ -175,7 +189,11 @@ function NuevaInternacionForm() {
       })
 
       toast.success('Internación registrada correctamente')
-      navigate(`/internaciones/${nuevaId}`, { replace: true })
+      const destinoDetalle =
+        desde === 'inicio' || desde === 'pacientes'
+          ? `/internaciones/${nuevaId}?desde=${desde}`
+          : `/internaciones/${nuevaId}`
+      navigate(destinoDetalle, { replace: true })
     } catch (err: unknown) {
       setErrorServidor(mensajeDeError(err))
     } finally {
@@ -185,25 +203,31 @@ function NuevaInternacionForm() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-2">
+        <div>
           <Button type="button" variant="outline" size="sm" onClick={volver}>
             <ArrowLeftIcon className="size-4" />
             <span>
-              {desde === 'pacientes'
-                ? 'Volver a pacientes'
-                : pacienteIdInicial
-                  ? 'Volver a la ficha del paciente'
-                  : 'Volver a camas'}
+              {desde === 'inicio'
+                ? 'Volver al inicio'
+                : desde === 'camas'
+                  ? 'Volver a camas'
+                  : desde === 'pacientes'
+                    ? 'Volver a pacientes'
+                    : pacienteIdInicial
+                      ? 'Volver a la ficha del paciente'
+                      : 'Volver a camas'}
             </span>
           </Button>
+        </div>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h1 className="text-2xl leading-tight font-extrabold tracking-tight text-primary">
             Nueva internación
           </h1>
+          <p className="text-sm text-muted-foreground">
+            Los campos marcados con <span className="text-destructive">*</span> son obligatorios.
+          </p>
         </div>
-        <p className="text-xs text-muted-foreground">
-          Los campos marcados con <span className="text-destructive">*</span> son obligatorios.
-        </p>
       </div>
 
       {(errorServidor || catalogosError) && (
@@ -214,9 +238,9 @@ function NuevaInternacionForm() {
       )}
 
       {internacionActivaExistente && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-500/40 dark:bg-amber-950/45 dark:text-amber-100">
           <div className="flex items-start gap-2.5">
-            <AlertTriangleIcon className="mt-0.5 size-4 shrink-0 text-amber-700" />
+            <AlertTriangleIcon className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-400" />
             <span>
               Este paciente ya tiene una <strong>internación activa</strong> en{' '}
               <strong>
@@ -240,13 +264,13 @@ function NuevaInternacionForm() {
 
       <Card className="gap-0 py-0">
         <form noValidate onSubmit={enviar} aria-busy={enviando}>
-          <CardContent className="p-5 lg:p-6">
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+          <CardContent className="@container/form p-5 @[960px]/main:p-6">
+            <div className="grid grid-cols-1 gap-6 @[920px]/form:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
               {/* Columna izquierda: datos obligatorios y cuadro de ingreso */}
-              <div className="flex flex-col gap-5 xl:col-span-7">
+              <div className="flex min-w-0 flex-col gap-5">
                 {/* 1. Paciente y ubicación */}
                 <FieldGroup className="gap-3.5">
-                  <h2 className="text-xs font-bold tracking-wide text-primary uppercase">
+                  <h2 className="text-sm font-bold tracking-wide text-primary uppercase">
                     1. Paciente y ubicación
                   </h2>
 
@@ -266,10 +290,12 @@ function NuevaInternacionForm() {
                     }}
                   />
 
-                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-3.5 @[420px]/field-group:grid-cols-2 @[615px]/field-group:grid-cols-3">
                     <Field data-invalid={errores.camaId ? true : undefined}>
                       <FieldLabel htmlFor="nueva-int-cama">
-                        Cama<span className="text-destructive">*</span>
+                        <span>
+                          Cama <span className="text-destructive">*</span>
+                        </span>
                       </FieldLabel>
                       <Select
                         value={camaSeleccionada ? camaId : ''}
@@ -330,7 +356,9 @@ function NuevaInternacionForm() {
 
                     <Field>
                       <FieldLabel htmlFor="nueva-int-manejo">
-                        Manejo de la internación<span className="text-destructive">*</span>
+                        <span>
+                          Manejo de la internación <span className="text-destructive">*</span>
+                        </span>
                       </FieldLabel>
                       <Select
                         value={manejoEfectivo}
@@ -349,16 +377,21 @@ function NuevaInternacionForm() {
                       </Select>
                     </Field>
 
-                    <Field data-invalid={errores.fechaInternacion ? true : undefined}>
+                    <Field data-invalid={errores.fechaInternacion || fechaInvalida ? true : undefined}>
                       <FieldLabel htmlFor="nueva-int-fecha">Fecha y hora de ingreso</FieldLabel>
-                      <Input
+                      <DateTimePicker
                         id="nueva-int-fecha"
-                        type="datetime-local"
-                        max={ahoraStr}
+                        maxAhora
                         className="h-10"
                         value={fechaInternacion}
-                        onChange={(e) => setFechaInternacion(e.target.value)}
-                        aria-invalid={errores.fechaInternacion ? true : undefined}
+                        onChange={(val) => {
+                          setFechaInternacion(val)
+                          if (errores.fechaInternacion) {
+                            setErrores((prev) => ({ ...prev, fechaInternacion: undefined }))
+                          }
+                        }}
+                        onInvalidoChange={setFechaInvalida}
+                        aria-invalid={errores.fechaInternacion || fechaInvalida ? true : undefined}
                       />
                       {errores.fechaInternacion && (
                         <FieldError>{errores.fechaInternacion}</FieldError>
@@ -371,7 +404,7 @@ function NuevaInternacionForm() {
 
                 {/* 2. Motivo y cuadro clínico */}
                 <FieldGroup className="gap-3.5">
-                  <h2 className="text-xs font-bold tracking-wide text-primary uppercase">
+                  <h2 className="text-sm font-bold tracking-wide text-primary uppercase">
                     2. Motivo y cuadro clínico
                   </h2>
 
@@ -389,7 +422,6 @@ function NuevaInternacionForm() {
                     <Textarea
                       id="nueva-int-enfermedad"
                       rows={3}
-                      placeholder="Descripción del cuadro clínico actual que motiva el ingreso…"
                       value={enfermedadActual}
                       onChange={(e) => setEnfermedadActual(e.target.value)}
                       aria-invalid={errores.enfermedadActual ? true : undefined}
@@ -399,7 +431,7 @@ function NuevaInternacionForm() {
                     )}
                   </Field>
 
-                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-3.5 @[420px]/field-group:grid-cols-2 @[615px]/field-group:grid-cols-3">
                     <Field>
                       <FieldLabel htmlFor="nueva-int-obra-social">Obra social (opcional)</FieldLabel>
                       <Select
@@ -425,7 +457,6 @@ function NuevaInternacionForm() {
                       <Input
                         id="nueva-int-aislamiento"
                         maxLength={MAX_LONGITUD_AISLAMIENTO}
-                        placeholder="Ej. Contacto, Respiratorio"
                         className="h-10"
                         value={aislamiento}
                         onChange={(e) => setAislamiento(e.target.value)}
@@ -470,9 +501,9 @@ function NuevaInternacionForm() {
               </div>
 
               {/* Columna derecha: datos clínicos opcionales */}
-              <div className="flex flex-col gap-3.5 border-t pt-5 xl:col-span-5 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-6">
+              <div className="flex min-w-0 flex-col gap-3.5 border-t pt-5 @[920px]/form:border-t-0 @[920px]/form:border-l @[920px]/form:pt-0 @[920px]/form:pl-6">
                 <FieldGroup className="gap-3.5">
-                  <h2 className="text-xs font-bold tracking-wide text-primary uppercase">
+                  <h2 className="text-sm font-bold tracking-wide text-primary uppercase">
                     3. Antropometría, tratamientos y observaciones (opcional)
                   </h2>
 
@@ -483,7 +514,7 @@ function NuevaInternacionForm() {
                     <Textarea
                       id="nueva-int-parametros"
                       rows={2}
-                      placeholder="Peso, talla, superficie corporal, balance hídrico inicial…"
+                      placeholder=""
                       value={parametrosAntropometria}
                       onChange={(e) => setParametrosAntropometria(e.target.value)}
                     />
@@ -494,7 +525,7 @@ function NuevaInternacionForm() {
                     <Textarea
                       id="nueva-int-trat-previo"
                       rows={2}
-                      placeholder="Medicación habitual previa al ingreso…"
+                      placeholder=""
                       value={tratamientoPrevio}
                       onChange={(e) => setTratamientoPrevio(e.target.value)}
                     />
@@ -507,7 +538,7 @@ function NuevaInternacionForm() {
                     <Textarea
                       id="nueva-int-trat-actual"
                       rows={3}
-                      placeholder="Si se completa, se registra automáticamente como primer tratamiento de la internación…"
+                      placeholder=""
                       value={tratamientoActual}
                       onChange={(e) => setTratamientoActual(e.target.value)}
                     />
@@ -518,7 +549,7 @@ function NuevaInternacionForm() {
                     <Textarea
                       id="nueva-int-obs"
                       rows={2}
-                      placeholder="Aclaraciones relevantes para la guardia o el equipo médico…"
+                      placeholder=""
                       value={observaciones}
                       onChange={(e) => setObservaciones(e.target.value)}
                     />
@@ -528,12 +559,12 @@ function NuevaInternacionForm() {
             </div>
           </CardContent>
 
-          <CardFooter className="flex justify-end gap-3 border-t bg-muted/30 px-6 py-3.5">
+          <CardFooter className="flex flex-col-reverse gap-2.5 border-t bg-muted/30 px-5 py-3.5 sm:flex-row sm:flex-wrap sm:justify-end sm:gap-3 sm:px-6">
             <Button
               type="button"
               variant="outline"
               size="lg"
-              className="h-10 px-5"
+              className="h-10 w-full px-5 sm:w-auto"
               onClick={volver}
               disabled={enviando}
             >
@@ -543,7 +574,7 @@ function NuevaInternacionForm() {
               type="submit"
               variant="brand"
               size="lg"
-              className="h-10 px-5 font-semibold"
+              className="h-10 w-full px-5 font-semibold sm:w-auto"
               disabled={enviando || Boolean(internacionActivaExistente) || camasDisponibles.length === 0}
             >
               {enviando ? 'Registrando internación…' : 'Registrar internación'}

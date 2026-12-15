@@ -7,15 +7,18 @@ import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { RegistrarAltaDialog, registrarAlta, type RegistrarAltaPayload } from '@/features/internaciones'
 import { mensajeDeError } from '@/lib/api'
+import { BloquearCamaDialog } from '../components/BloquearCamaDialog'
 import { CamaGrid } from '../components/CamaGrid'
 import { CamaGridSkeleton } from '../components/CamaGridSkeleton'
 import { DesbloquearCamaDialog } from '../components/DesbloquearCamaDialog'
-import { EstadoFilter } from '../components/EstadoFilter'
+import { EliminarCamaDialog } from '../components/EliminarCamaDialog'
+import { EstadoFilter, EstadoFilterSkeleton } from '../components/EstadoFilter'
 import { NuevaCamaDialog } from '../components/NuevaCamaDialog'
-import { OcupacionResumen } from '../components/OcupacionResumen'
-import { SectorSelector } from '../components/SectorSelector'
+import { OcupacionResumen, OcupacionResumenSkeleton } from '../components/OcupacionResumen'
+import { SectorSelector, SectorSelectorSkeleton } from '../components/SectorSelector'
 import { ESTADO_CONFIG } from '../constants'
 import { useCamas } from '../hooks/useCamas'
+import type { BloquearCamaRequest } from '../api/camasApi'
 import type { AccionCama, Cama, NuevaCama } from '../types'
 
 export function CamasPage() {
@@ -34,13 +37,19 @@ export function CamasPage() {
     cambiarSector,
     setFiltro,
     crearCama,
+    bloquearCama,
     cambiarEstado,
+    eliminarCama,
   } = useCamas()
   const [creandoCama, setCreandoCama] = useState(false)
   const [altaAbierta, setAltaAbierta] = useState(false)
   const [camaParaAlta, setCamaParaAlta] = useState<Cama>()
+  const [bloquearAbierto, setBloquearAbierto] = useState(false)
+  const [camaParaBloquear, setCamaParaBloquear] = useState<Cama>()
   const [desbloquearAbierto, setDesbloquearAbierto] = useState(false)
   const [camaParaDesbloquear, setCamaParaDesbloquear] = useState<Cama>()
+  const [eliminarAbierto, setEliminarAbierto] = useState(false)
+  const [camaParaEliminar, setCamaParaEliminar] = useState<Cama>()
 
   const camaAislamientoParaAlta = camaParaAlta?.paciente
     ? todas.find((c) => c.bloqueadaPor?.internacionId === camaParaAlta.paciente?.internacionId)
@@ -68,12 +77,27 @@ export function CamasPage() {
     recargar()
   }
 
+  const confirmarBloqueo = async (cama: Cama, payload: BloquearCamaRequest) => {
+    await bloquearCama(cama, payload)
+    toast.success(`Cama ${cama.numero} de ${cama.sector} bloqueada por aislamiento`)
+  }
+
   const confirmarDesbloqueo = async (cama: Cama) => {
     try {
       await cambiarEstado(cama, 'desbloquear')
       toast.success(`Cama ${cama.numero} de ${cama.sector} desbloqueada`)
     } catch (e) {
       toast.error(mensajeDeError(e))
+    }
+  }
+
+  const confirmarEliminacion = async (cama: Cama) => {
+    try {
+      await eliminarCama(cama)
+      toast.success(`Cama ${cama.numero} de ${cama.sector} eliminada`)
+    } catch (e) {
+      toast.error(mensajeDeError(e))
+      recargar()
     }
   }
 
@@ -109,9 +133,19 @@ export function CamasPage() {
       setAltaAbierta(true)
       return
     }
+    if (accion.id === 'bloquear') {
+      setCamaParaBloquear(cama)
+      setBloquearAbierto(true)
+      return
+    }
     if (accion.id === 'desbloquear') {
       setCamaParaDesbloquear(cama)
       setDesbloquearAbierto(true)
+      return
+    }
+    if (accion.id === 'eliminar') {
+      setCamaParaEliminar(cama)
+      setEliminarAbierto(true)
       return
     }
     if (!accion.accionApi) {
@@ -180,10 +214,24 @@ export function CamasPage() {
         sidebar={
           <>
             <SidebarSection title="Filtrar por estado">
-              <EstadoFilter variant="list" value={filtro} onChange={setFiltro} conteos={conteos} />
+              {cargandoInicial ? (
+                <EstadoFilterSkeleton variant="list" />
+              ) : (
+                <EstadoFilter variant="list" value={filtro} onChange={setFiltro} conteos={conteos} />
+              )}
             </SidebarSection>
             <SidebarSection>
-              <OcupacionResumen sector={sector} ocupadas={conteos.ocupada} total={conteos.todos} />
+              {cargandoInicial ? (
+                <OcupacionResumenSkeleton />
+              ) : (
+                <OcupacionResumen
+                  sector={sector}
+                  ocupadas={conteos.ocupada}
+                  habilitadas={conteos.todos - conteos.deshabilitada}
+                  deshabilitadas={conteos.deshabilitada}
+                  total={conteos.todos}
+                />
+              )}
             </SidebarSection>
           </>
         }
@@ -191,26 +239,34 @@ export function CamasPage() {
         <PageTitle>Camas</PageTitle>
 
         <div className="flex items-center gap-3">
-          <SectorSelector
-            value={sector}
-            onChange={cambiarSector}
-            totalPorSector={totalPorSector}
-            className="min-w-0 flex-1"
-          />
+          {cargandoInicial ? (
+            <SectorSelectorSkeleton className="min-w-0 flex-1" />
+          ) : (
+            <SectorSelector
+              value={sector}
+              onChange={cambiarSector}
+              totalPorSector={totalPorSector}
+              className="min-w-0 flex-1"
+            />
+          )}
           <Button
             variant="brand"
             size="lg"
             aria-label="Nueva cama"
-            className="h-14 shrink-0 px-4 font-semibold"
+            className="h-14 w-14 shrink-0 px-0 font-semibold sm:w-auto sm:px-4"
             onClick={() => setCreandoCama(true)}
           >
-            <PlusIcon data-icon="inline-start" className="size-5" strokeWidth={2.5} />
+            <PlusIcon className="size-5" strokeWidth={2.5} />
             {/* En pantallas angostas sólo se ve el "+" */}
             <span className="hidden sm:inline">Nueva cama</span>
           </Button>
         </div>
 
-        <EstadoFilter className="lg:hidden" value={filtro} onChange={setFiltro} conteos={conteos} />
+        {cargandoInicial ? (
+          <EstadoFilterSkeleton className="@[860px]/main:hidden" />
+        ) : (
+          <EstadoFilter className="@[860px]/main:hidden" value={filtro} onChange={setFiltro} conteos={conteos} />
+        )}
 
         <p className="sr-only" aria-live="polite">
           {cargandoInicial ? 'Cargando camas…' : `Mostrando ${visibles.length} camas de ${sector}`}
@@ -239,10 +295,18 @@ export function CamasPage() {
               ? `${camaAislamientoParaAlta.sector} #${camaAislamientoParaAlta.numero}`
               : undefined
           }
+          fechaIngresoIso={camaParaAlta.paciente.fechaInternacion}
           onOpenChange={setAltaAbierta}
           onConfirmar={confirmarAlta}
         />
       )}
+
+      <BloquearCamaDialog
+        open={bloquearAbierto}
+        cama={camaParaBloquear}
+        onOpenChange={setBloquearAbierto}
+        onConfirmar={confirmarBloqueo}
+      />
 
       <DesbloquearCamaDialog
         open={desbloquearAbierto}
@@ -250,6 +314,13 @@ export function CamasPage() {
         onOpenChange={setDesbloquearAbierto}
         onConfirmar={confirmarDesbloqueo}
         onVerInternacion={(internacionId) => navigate(`/internaciones/${internacionId}`)}
+      />
+
+      <EliminarCamaDialog
+        open={eliminarAbierto}
+        cama={camaParaEliminar}
+        onOpenChange={setEliminarAbierto}
+        onConfirmar={confirmarEliminacion}
       />
     </>
   )

@@ -4,7 +4,7 @@ public static class CamaErrors
 {
     public static readonly Error NumeroInvalido = Error.Validation(
         code: "Cama.NumeroInvalido",
-        description: "El número de cama debe ser mayor a 0.");
+        description: $"El número de cama debe estar entre 1 y {Cama.MaxNumeroCama}.");
 
     public static readonly Error NumeroDuplicado = Error.Conflict(
         code: "Cama.NumeroDuplicado",
@@ -45,4 +45,16 @@ public static class CamaErrors
     public static readonly Error NoEstaDeshabilitada = Error.Conflict(
         code: "Cama.NoEstaDeshabilitada",
         description: "Solo se puede habilitar una cama que se encuentre deshabilitada.");
+
+    public static readonly Error NoSePuedeEliminarOcupada = Error.Conflict(
+        code: "Cama.NoSePuedeEliminarOcupada",
+        description: "No se puede eliminar una cama que se encuentra ocupada.");
+
+    public static readonly Error NoSePuedeEliminarEnAislamiento = Error.Conflict(
+        code: "Cama.NoSePuedeEliminarEnAislamiento",
+        description: "No se puede eliminar una cama que se encuentra en aislamiento.");
+
+    public static readonly Error YaEliminada = Error.Conflict(
+        code: "Cama.YaEliminada",
+        description: "La cama ya se encuentra eliminada.");
 }

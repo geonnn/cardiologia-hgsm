@@ -1,13 +1,7 @@
-import {
-  BedDoubleIcon,
-  CalendarIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ClipboardListIcon,
-  EyeIcon,
-  PlusIcon,
-} from 'lucide-react'
+import { useState } from 'react'
+import { BedSingleIcon, ClipboardListIcon, EyeIcon, PlusIcon } from 'lucide-react'
 import { useNavigate } from 'react-router'
+import { Paginacion } from '@/components/layout'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -19,7 +13,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
-import { Input } from '@/components/ui/input'
+import { DatePicker } from '@/components/form/DatePicker'
 import {
   Select,
   SelectContent,
@@ -27,10 +21,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { formatearFechaHora } from '@/lib/fechas'
+import { diasEntre, formatearFechaHora, hoyIso } from '@/lib/fechas'
 import { cn } from '@/lib/utils'
 import { CONDICION_ALTA_POR_VALOR } from '../constants'
 import { useInternacionesPaciente } from '../hooks/useInternacionesPaciente'
+import { ManejoBadge } from './ManejoBadge'
 
 interface HistorialInternacionesPanelProps {
   pacienteId: string
@@ -45,6 +40,7 @@ export function HistorialInternacionesPanel({
   onNuevaInternacion,
 }: HistorialInternacionesPanelProps) {
   const navigate = useNavigate()
+  const [hoy] = useState(hoyIso)
   const {
     page,
     setPage,
@@ -56,6 +52,7 @@ export function HistorialInternacionesPanel({
     setAscendente,
     limpiarFiltros,
     tieneFiltrosActivos,
+    rangoFechasInvalido,
     internaciones,
     totalCount,
     totalPages,
@@ -69,43 +66,47 @@ export function HistorialInternacionesPanel({
     <div className="flex flex-col gap-4">
       {/* Barra de controles (RF-48.1 y RF-48.2) */}
       <Card className="gap-0 py-0">
-        <CardContent className="flex flex-wrap items-end justify-between gap-3 p-4">
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="flex flex-col gap-1">
-              <label htmlFor="hist-int-desde" className="text-xs font-semibold text-primary">
+        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-end">
+            <div className="flex min-w-0 flex-col gap-1">
+              <label htmlFor="hist-int-desde" className="text-sm font-semibold text-primary">
                 Ingreso desde
               </label>
-              <Input
+              <DatePicker
                 id="hist-int-desde"
-                type="date"
+                max={fechaHasta || undefined}
                 value={fechaDesde}
-                onChange={(e) => setFechaDesde(e.target.value)}
-                className="h-9 w-40 bg-card text-xs"
+                onChange={setFechaDesde}
+                aria-invalid={rangoFechasInvalido ? true : undefined}
+                className="h-9 w-full bg-card sm:w-40"
+                align="start"
               />
             </div>
 
-            <div className="flex flex-col gap-1">
-              <label htmlFor="hist-int-hasta" className="text-xs font-semibold text-primary">
+            <div className="flex min-w-0 flex-col gap-1">
+              <label htmlFor="hist-int-hasta" className="text-sm font-semibold text-primary">
                 Ingreso hasta
               </label>
-              <Input
+              <DatePicker
                 id="hist-int-hasta"
-                type="date"
+                min={fechaDesde || undefined}
                 value={fechaHasta}
-                onChange={(e) => setFechaHasta(e.target.value)}
-                className="h-9 w-40 bg-card text-xs"
+                onChange={setFechaHasta}
+                aria-invalid={rangoFechasInvalido ? true : undefined}
+                className="h-9 w-full bg-card sm:w-40"
+                align="end"
               />
             </div>
 
-            <div className="flex flex-col gap-1">
-              <label htmlFor="hist-int-orden" className="text-xs font-semibold text-primary">
+            <div className="col-span-2 flex flex-col gap-1 sm:col-span-1">
+              <label htmlFor="hist-int-orden" className="text-sm font-semibold text-primary">
                 Orden
               </label>
               <Select
                 value={ascendente ? 'asc' : 'desc'}
                 onValueChange={(v) => setAscendente(v === 'asc')}
               >
-                <SelectTrigger id="hist-int-orden" size="sm" className="w-48">
+                <SelectTrigger id="hist-int-orden" size="sm" className="w-full sm:w-48">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -116,25 +117,25 @@ export function HistorialInternacionesPanel({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            {tieneFiltrosActivos && (
-              <Button type="button" variant="outline" size="sm" onClick={limpiarFiltros}>
-                Limpiar
-              </Button>
-            )}
-            {!tieneInternacionActiva && (
+          {tieneFiltrosActivos && (
+            <div className="flex w-full items-center gap-2 sm:w-auto">
               <Button
                 type="button"
-                variant="brand"
+                variant="outline"
                 size="sm"
-                className="font-semibold"
-                onClick={onNuevaInternacion}
+                className="w-full sm:w-auto"
+                onClick={limpiarFiltros}
               >
-                <PlusIcon className="size-4" strokeWidth={2.5} />
-                <span>Nueva internación</span>
+                Limpiar
               </Button>
-            )}
-          </div>
+            </div>
+          )}
+
+          {rangoFechasInvalido && (
+            <p role="alert" className="w-full text-sm font-medium text-destructive">
+              La fecha "desde" no puede ser posterior a la fecha "hasta".
+            </p>
+          )}
         </CardContent>
       </Card>
 
@@ -159,8 +160,8 @@ export function HistorialInternacionesPanel({
           </Empty>
         ) : cargandoInicial ? (
           <div className="flex flex-col gap-3" aria-hidden="true">
-            <Card className="h-20 animate-pulse bg-muted/40" />
-            <Card className="h-20 animate-pulse bg-muted/40" />
+            <Card className="h-36 animate-pulse bg-muted/40" />
+            <Card className="h-36 animate-pulse bg-muted/40" />
           </div>
         ) : internaciones.length === 0 ? (
           <Empty className="border-2 border-dashed bg-card py-12">
@@ -200,11 +201,26 @@ export function HistorialInternacionesPanel({
           </Empty>
         ) : (
           <>
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3 [overflow-anchor:none]">
               {internaciones.map((item) => {
                 const condicion = item.condicionAlta
                   ? CONDICION_ALTA_POR_VALOR[item.condicionAlta]
                   : null
+                const diasEstadia = item.fechaFin
+                  ? diasEntre(item.fechaInternacion, item.fechaFin)
+                  : item.estaActiva
+                    ? diasEntre(item.fechaInternacion, hoy)
+                    : null
+                const textoEstadia =
+                  diasEstadia === null
+                    ? '—'
+                    : diasEstadia === 0
+                      ? item.estaActiva
+                        ? 'Ingresó hoy'
+                        : 'Mismo día'
+                      : diasEstadia === 1
+                        ? '1 día'
+                        : `${diasEstadia} días`
                 return (
                   <Card
                     key={item.id}
@@ -213,13 +229,11 @@ export function HistorialInternacionesPanel({
                       item.estaActiva && 'border-primary/35 ring-1 ring-primary/15',
                     )}
                   >
-                    <CardContent className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
-                      <div className="flex min-w-0 flex-1 flex-col gap-2">
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                    <CardContent className="flex flex-col gap-3.5 px-4 py-4 sm:px-5">
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+                        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
                           {item.estaActiva ? (
-                            <Badge className="bg-emerald-600 font-semibold text-white">
-                              En curso
-                            </Badge>
+                            <Badge variant="success">En curso</Badge>
                           ) : (
                             condicion && (
                               <Badge
@@ -230,59 +244,85 @@ export function HistorialInternacionesPanel({
                               </Badge>
                             )
                           )}
-                          <span className="inline-flex items-center gap-1.5 text-sm font-bold text-primary">
-                            <BedDoubleIcon className="size-4" />
+                          <span className="inline-flex items-center gap-1.5 text-base font-bold text-primary">
+                            <BedSingleIcon className="size-4 shrink-0" />
                             <span>
-                              {item.cama.sector} #{item.cama.numeroCama}
+                              Cama {item.cama.sector} #{item.cama.numeroCama}
                             </span>
                           </span>
-                          <Badge variant="outline" className="text-xs font-semibold">
-                            Manejo {item.manejo}
-                          </Badge>
-                          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
-                            <CalendarIcon className="size-3.5" />
-                            <span>
-                              Ingreso:{' '}
-                              <strong className="text-foreground">
-                                {formatearFechaHora(item.fechaInternacion)}
-                              </strong>
-                            </span>
-                          </span>
-                          {item.fechaFin && (
-                            <span className="text-xs text-muted-foreground tabular-nums">
-                              Egreso:{' '}
-                              <strong className="text-foreground">
-                                {formatearFechaHora(item.fechaFin)}
-                              </strong>
-                            </span>
-                          )}
                         </div>
 
-                        {item.motivosInternacion.length > 0 && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="shrink-0"
+                          onClick={() => navigate(`/internaciones/${item.id}`)}
+                        >
+                          <EyeIcon className="size-3.5" />
+                          <span>Ver internación</span>
+                        </Button>
+                      </div>
+
+                      <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm @[480px]/main:grid-cols-2 @[860px]/main:grid-cols-4">
+                        <div className="flex flex-col gap-0.5">
+                          <dt className="font-medium text-muted-foreground">Ingreso</dt>
+                          <dd className="font-semibold text-foreground tabular-nums">
+                            {formatearFechaHora(item.fechaInternacion)}
+                          </dd>
+                        </div>
+
+                        <div className="flex flex-col gap-0.5">
+                          <dt className="font-medium text-muted-foreground">Egreso</dt>
+                          <dd
+                            className={cn(
+                              'tabular-nums',
+                              item.fechaFin
+                                ? 'font-semibold text-foreground'
+                                : 'font-medium text-muted-foreground',
+                            )}
+                          >
+                            {item.fechaFin
+                              ? formatearFechaHora(item.fechaFin)
+                              : item.estaActiva
+                                ? 'Internación en curso'
+                                : '—'}
+                          </dd>
+                        </div>
+
+                        <div className="flex flex-col gap-0.5">
+                          <dt className="font-medium text-muted-foreground">Estadía</dt>
+                          <dd className="font-semibold text-foreground tabular-nums">
+                            {textoEstadia}
+                          </dd>
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                          <dt className="font-medium text-muted-foreground">Manejo</dt>
+                          <dd>
+                            <ManejoBadge
+                              manejo={item.manejo}
+                              sectorCama={item.cama.sector}
+                              estaActiva={item.estaActiva}
+                            />
+                          </dd>
+                        </div>
+                      </dl>
+
+                      {item.motivosInternacion.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-medium text-muted-foreground">
+                            Motivos:
+                          </span>
                           <div className="flex flex-wrap gap-1.5">
                             {item.motivosInternacion.map((m) => (
-                              <Badge
-                                key={m.id}
-                                variant="secondary"
-                                className="border border-primary/15 bg-primary/10 text-xs font-semibold text-primary"
-                              >
+                              <Badge key={m.id} variant="subtle">
                                 {m.nombre}
                               </Badge>
                             ))}
                           </div>
-                        )}
-                      </div>
-
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="shrink-0"
-                        onClick={() => navigate(`/internaciones/${item.id}`)}
-                      >
-                        <EyeIcon className="size-3.5" />
-                        <span>Ver internación</span>
-                      </Button>
+                        </div>
+                      )}
                     </CardContent>
                   </Card>
                 )
@@ -290,35 +330,15 @@ export function HistorialInternacionesPanel({
             </div>
 
             {totalPages > 1 && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 text-sm text-muted-foreground">
-                <span>
-                  Total: <strong className="text-foreground">{totalCount}</strong>{' '}
-                  {totalCount === 1 ? 'internación' : 'internaciones'} (Página {page} de{' '}
-                  {totalPages})
-                </span>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={page <= 1}
-                    onClick={() => setPage(Math.max(1, page - 1))}
-                  >
-                    <ChevronLeftIcon className="size-4" />
-                    <span>Anterior</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={page >= totalPages}
-                    onClick={() => setPage(page + 1)}
-                  >
-                    <span>Siguiente</span>
-                    <ChevronRightIcon className="size-4" />
-                  </Button>
-                </div>
-              </div>
+              <Paginacion
+                page={page}
+                totalPages={totalPages}
+                totalCount={totalCount}
+                etiquetaSingular="internación"
+                etiquetaPlural="internaciones"
+                onPageChange={setPage}
+                disabled={actualizando}
+              />
             )}
           </>
         )}

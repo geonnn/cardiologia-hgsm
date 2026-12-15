@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { MenuIcon } from 'lucide-react'
 import { Outlet } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { AppSidebar } from './AppSidebar'
 
-const esDesktopInicial = () => (typeof window === 'undefined' ? true : window.innerWidth >= 768)
+const MEDIA_SIDEBAR_EXPANDIDA = '(min-width: 1024px)'
+const esSidebarExpandidaInicial = () =>
+  typeof window === 'undefined' ? true : window.matchMedia(MEDIA_SIDEBAR_EXPANDIDA).matches
 
 /**
  * Shell principal con barra lateral colapsable a la izquierda y contenido scrollable a la derecha.
@@ -12,7 +14,15 @@ const esDesktopInicial = () => (typeof window === 'undefined' ? true : window.in
  * en mobile se abre como drawer superpuesto sobre un botón fijo de menú.
  */
 export function AppShell() {
-  const [sidebarOpen, setSidebarOpen] = useState(esDesktopInicial)
+  const [sidebarOpen, setSidebarOpen] = useState(esSidebarExpandidaInicial)
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const media = window.matchMedia(MEDIA_SIDEBAR_EXPANDIDA)
+    const alCambiar = (e: MediaQueryListEvent) => setSidebarOpen(e.matches)
+    media.addEventListener('change', alCambiar)
+    return () => media.removeEventListener('change', alCambiar)
+  }, [])
 
   const cerrarEnMobile = () => {
     if (typeof window !== 'undefined' && window.innerWidth < 768) {
@@ -21,7 +31,7 @@ export function AppShell() {
   }
 
   return (
-    <div className="relative flex h-svh w-full overflow-hidden bg-background">
+    <div className="relative flex h-dvh w-full overflow-hidden bg-background">
       {sidebarOpen && (
         <div
           aria-hidden="true"
@@ -52,7 +62,7 @@ export function AppShell() {
           </Button>
         </div>
 
-        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4 md:p-7">
+        <main className="@container/main min-h-0 min-w-0 flex-1 overflow-y-auto p-4 [scrollbar-gutter:stable] md:p-7">
           <Outlet />
         </main>
       </div>

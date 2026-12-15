@@ -19,4 +19,6 @@ public sealed record OcupadaState : IEstadoCama
     public ErrorOr<Success> Deshabilitar(Cama cama) => CamaErrors.YaOcupada;
 
     public ErrorOr<Success> Habilitar(Cama cama) => CamaErrors.NoEstaDeshabilitada;
+
+    public ErrorOr<Success> ValidarEliminacion() => CamaErrors.NoSePuedeEliminarOcupada;
 }

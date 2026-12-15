@@ -13,7 +13,7 @@ interface CamaGridProps {
 
 export function CamaGrid({ camas, onAbrirFicha, onIniciarInternacion, onAccion, empty }: CamaGridProps) {
   return (
-    <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-[repeat(auto-fill,minmax(250px,1fr))] md:gap-4">
+    <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(min(280px,100%),1fr))] gap-3 md:gap-4">
       {camas.length
         ? camas.map((cama) => (
             <CamaCard

@@ -19,7 +19,6 @@ public class CambiarEstadoCamaHandler(
 
         var result = command.Accion switch
         {
-            AccionEstadoCama.BloquearPorAislamiento => cama.BloquearPorAislamiento(),
             AccionEstadoCama.Desbloquear => cama.Desbloquear(),
             AccionEstadoCama.Deshabilitar => cama.Deshabilitar(),
             AccionEstadoCama.Habilitar => cama.Habilitar(),

@@ -1,19 +1,18 @@
 import { useState } from 'react'
 import {
   ArrowLeftIcon,
-  BedDoubleIcon,
-  CalendarIcon,
+  BedSingleIcon,
   ClipboardListIcon,
   PencilIcon,
   PhoneIcon,
   PlusIcon,
-  ShieldAlertIcon,
   StethoscopeIcon,
   Trash2Icon,
   UserIcon,
 } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
+import { DatoClaveValor, PageTitle } from '@/components/layout'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -22,29 +21,21 @@ import {
   EmptyContent,
   EmptyDescription,
   EmptyHeader,
-  EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
-import { HistorialInternacionesPanel } from '@/features/internaciones'
+import { HistorialInternacionesPanel, PanelInternacionActiva } from '@/features/internaciones'
 import { mensajeDeError } from '@/lib/api'
 import { formatearFecha } from '@/lib/fechas'
 import { cn } from '@/lib/utils'
-import type { Contacto, Estudio } from '../api/pacientesApi'
+import type { Contacto } from '../api/pacientesApi'
 import { ConfirmarEliminacionDialog } from '../components/ConfirmarEliminacionDialog'
 import { ContactoDialog } from '../components/ContactoDialog'
 import { EditarPacienteDialog } from '../components/EditarPacienteDialog'
-import { NuevoEstudioDialog } from '../components/NuevoEstudioDialog'
+import { EstudiosPacientePanel } from '../components/EstudiosPacientePanel'
 import { usePacienteDetalle } from '../hooks/usePacienteDetalle'
 import { MAX_CONTACTOS } from '../validaciones'
 
 type TabDetalle = 'datos' | 'estudios' | 'internaciones'
-
-interface ConfirmacionPendiente {
-  tipo: 'contacto' | 'estudio'
-  id: string
-  titulo: string
-  descripcion: string
-}
 
 /** Ficha clínica del paciente: datos personales, contactos, estudios e internaciones (RF-25 / RF-35–37). */
 export function DetallePacientePage() {
@@ -57,28 +48,30 @@ export function DetallePacientePage() {
     actualizando,
     noEncontrado,
     errorPaciente,
-    estudios,
-    cargandoEstudios,
-    errorEstudios,
+    totalEstudios,
+    totalInternaciones,
     internacionActiva,
     recargarPaciente,
-    recargarEstudios,
+    recargarTotalEstudios,
     guardarDatos,
     guardarContacto,
     borrarContacto,
-    agregarEstudio,
-    borrarEstudio,
   } = usePacienteDetalle(id)
 
-  const [activeTab, setActiveTab] = useState<TabDetalle>('datos')
+  const [tabSeleccionado, setTabSeleccionado] = useState<{
+    clave: string
+    tab: TabDetalle
+  }>(() => ({ clave: id ?? '', tab: 'datos' }))
+  const claveTab = id ?? ''
+  const activeTab = tabSeleccionado.clave === claveTab ? tabSeleccionado.tab : 'datos'
+  const setActiveTab = (tab: TabDetalle) => setTabSeleccionado({ clave: claveTab, tab })
 
   // Estado de diálogos (el `open` va separado del ítem seleccionado para no cambiar textos al cerrar)
   const [editarAbierto, setEditarAbierto] = useState(false)
-  const [estudioAbierto, setEstudioAbierto] = useState(false)
   const [contactoAbierto, setContactoAbierto] = useState(false)
   const [contactoEditando, setContactoEditando] = useState<Contacto>()
   const [confirmacionAbierta, setConfirmacionAbierta] = useState(false)
-  const [confirmacion, setConfirmacion] = useState<ConfirmacionPendiente | null>(null)
+  const [contactoAEliminar, setContactoAEliminar] = useState<Contacto | null>(null)
 
   const abrirAltaContacto = () => {
     setContactoEditando(undefined)
@@ -91,36 +84,15 @@ export function DetallePacientePage() {
   }
 
   const solicitarEliminarContacto = (contacto: Contacto) => {
-    const nombreCompleto = [contacto.nombre, contacto.apellido].filter(Boolean).join(' ')
-    setConfirmacion({
-      tipo: 'contacto',
-      id: contacto.id,
-      titulo: 'Eliminar contacto',
-      descripcion: `¿Deseás quitar a ${nombreCompleto} de la lista de contactos del paciente?`,
-    })
+    setContactoAEliminar(contacto)
     setConfirmacionAbierta(true)
   }
 
-  const solicitarEliminarEstudio = (estudio: Estudio) => {
-    setConfirmacion({
-      tipo: 'estudio',
-      id: estudio.id,
-      titulo: 'Eliminar estudio médico',
-      descripcion: `¿Estás seguro de eliminar "${estudio.titulo}"? Esta acción no se puede deshacer.`,
-    })
-    setConfirmacionAbierta(true)
-  }
-
-  const confirmarEliminacion = async () => {
-    if (!confirmacion) return
+  const confirmarEliminacionContacto = async () => {
+    if (!contactoAEliminar) return
     try {
-      if (confirmacion.tipo === 'contacto') {
-        await borrarContacto(confirmacion.id)
-        toast.success('Contacto eliminado correctamente')
-      } else {
-        await borrarEstudio(confirmacion.id)
-        toast.success('Estudio eliminado correctamente')
-      }
+      await borrarContacto(contactoAEliminar.id)
+      toast.success('Contacto eliminado correctamente')
     } catch (err: unknown) {
       toast.error(mensajeDeError(err))
     }
@@ -139,9 +111,9 @@ export function DetallePacientePage() {
             </div>
           </div>
         </Card>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <Card className="h-56 animate-pulse bg-muted/40 lg:col-span-7" />
-          <Card className="h-56 animate-pulse bg-muted/40 lg:col-span-5" />
+        <div className="grid grid-cols-1 gap-4 @[860px]/main:grid-cols-12">
+          <Card className="h-56 animate-pulse bg-muted/40 @[860px]/main:col-span-7" />
+          <Card className="h-56 animate-pulse bg-muted/40 @[860px]/main:col-span-5" />
         </div>
       </div>
     )
@@ -212,116 +184,109 @@ export function DetallePacientePage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4">
-      <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <PageTitle>Ficha de paciente</PageTitle>
         <Button type="button" variant="outline" size="sm" onClick={() => navigate('/pacientes')}>
           <ArrowLeftIcon className="size-4" />
           <span>Volver a pacientes</span>
         </Button>
       </div>
 
+      {errorPaciente && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+        >
+          <span>No se pudo actualizar la ficha: {errorPaciente}</span>
+          <Button type="button" variant="outline" size="sm" onClick={recargarPaciente}>
+            Reintentar
+          </Button>
+        </div>
+      )}
+
       {/* Banner principal */}
       <Card
         aria-busy={actualizando}
         className={cn('gap-0 py-0 transition-opacity', actualizando && 'opacity-70')}
       >
-        <CardContent className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
-          <div className="flex min-w-0 items-center gap-4">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="truncate text-xl font-extrabold tracking-tight text-primary sm:text-2xl">
+        <CardContent className="flex flex-col gap-6 p-5 sm:px-6 @[840px]/main:flex-row @[840px]/main:items-start">
+          {/* Columna izquierda: identidad y datos filiatorios */}
+          <div className="@container flex min-w-0 flex-1 flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+                <h2 className="text-xl font-extrabold tracking-tight break-words text-primary sm:text-2xl">
                   {paciente.apellido}, {paciente.nombre}
-                </h1>
-                <Badge
-                  variant="secondary"
-                  className="rounded-md bg-primary/10 px-2 font-mono text-xs font-semibold text-primary"
-                >
+                </h2>
+                <Badge variant="subtle" size="md" className="rounded-[7px] tabular-nums">
                   DNI {paciente.dni}
                 </Badge>
-                {internacionActiva && (
-                  <Badge className="inline-flex items-center gap-1 bg-emerald-600 font-semibold text-white">
-                    <BedDoubleIcon className="size-3.5" />
-                    <span>
-                      Internado en {internacionActiva.cama.sector} #
-                      {internacionActiva.cama.numeroCama}
-                    </span>
-                  </Badge>
-                )}
-                {internacionActiva?.camaAislamiento && (
-                  <Badge
-                    variant="secondary"
-                    className="inline-flex items-center gap-1 border border-amber-300 bg-estado-aislamiento font-semibold text-estado-aislamiento-ink"
-                  >
-                    <ShieldAlertIcon className="size-3.5" />
-                    <span>
-                      Bloquea {internacionActiva.camaAislamiento.sector} #
-                      {internacionActiva.camaAislamiento.numeroCama}
-                    </span>
-                  </Badge>
-                )}
               </div>
 
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-muted-foreground">
-                <Badge
-                  variant="secondary"
-                  className={cn(
-                    'font-semibold',
-                    paciente.sexo === 'Femenino'
-                      ? 'bg-rose-100 text-rose-800'
-                      : 'bg-sky-100 text-sky-800',
-                  )}
-                >
-                  {paciente.sexo}
-                </Badge>
-                <span>
-                  <strong className="text-foreground">{paciente.edad}</strong> años
-                </span>
-                <span>• F. Nac: {formatearFecha(paciente.fechaNacimiento)}</span>
-                <span>• Registrado: {formatearFecha(paciente.fechaCarga)}</span>
-                {paciente.medicoDeCabecera && (
-                  <span>
-                    • Médico:{' '}
-                    <strong className="text-foreground">{paciente.medicoDeCabecera.nombre}</strong>
-                  </span>
-                )}
-              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                className="h-10 shrink-0 px-4 font-semibold"
+                onClick={() => setEditarAbierto(true)}
+              >
+                <PencilIcon className="size-4" />
+                <span>Modificar datos</span>
+              </Button>
             </div>
+
+            <div className="h-px w-full bg-border" />
+
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-4 @[420px]:grid-cols-2">
+              <DatoClaveValor etiqueta="Sexo" valor={paciente.sexo} />
+              <DatoClaveValor
+                etiqueta="Fecha de nacimiento"
+                valor={formatearFecha(paciente.fechaNacimiento)}
+              />
+              <DatoClaveValor etiqueta="Edad" valor={`${paciente.edad} años`} />
+              <DatoClaveValor
+                etiqueta="Fecha de registro"
+                valor={formatearFecha(paciente.fechaCarga)}
+              />
+            </dl>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              className="h-10 px-4"
-              onClick={() => setEditarAbierto(true)}
-            >
-              <PencilIcon className="size-4" />
-              <span>Modificar datos</span>
-            </Button>
-            {internacionActiva ? (
+          {/* Panel derecho: estado asistencial actual */}
+          {internacionActiva ? (
+            <PanelInternacionActiva
+              internacion={internacionActiva}
+              accion={
+                <Button
+                  type="button"
+                  variant="brand"
+                  size="lg"
+                  className="h-10 w-full px-4 font-semibold"
+                  onClick={() => navigate(`/internaciones/${internacionActiva.id}`)}
+                >
+                  <BedSingleIcon className="size-4" />
+                  <span>Ver internación actual</span>
+                </Button>
+              }
+            />
+          ) : (
+            <div className="flex w-full shrink-0 flex-col gap-3 rounded-[10px] border border-border bg-muted/40 px-[18px] py-4 @[840px]/main:w-[320px] @[1040px]/main:w-[360px]">
+              <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                Estado actual
+              </p>
+              <p className="text-lg font-extrabold tracking-tight text-primary">
+                Sin internación activa
+              </p>
               <Button
                 type="button"
                 variant="brand"
                 size="lg"
-                className="h-10 px-4 font-semibold"
-                onClick={() => navigate(`/internaciones/${internacionActiva.id}`)}
-              >
-                <BedDoubleIcon className="size-4" />
-                <span>Ver internación actual</span>
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                variant="brand"
-                size="lg"
-                className="h-10 px-4 font-semibold"
+                className="h-10 w-full px-4 font-semibold"
                 onClick={() => navigate(`/internaciones/nueva?pacienteId=${paciente.id}`)}
               >
                 <PlusIcon className="size-4" strokeWidth={2.5} />
                 <span>Nueva internación</span>
               </Button>
-            )}
-          </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -329,7 +294,7 @@ export function DetallePacientePage() {
       <div
         role="tablist"
         aria-label="Secciones de la ficha del paciente"
-        className="flex flex-wrap gap-1 border-b border-border"
+        className="flex flex-wrap gap-1.5 rounded-xl border border-border bg-muted/35 p-1.5 sm:gap-1 sm:rounded-none sm:border-0 sm:border-b sm:bg-transparent sm:p-0"
       >
         <button
           type="button"
@@ -337,13 +302,13 @@ export function DetallePacientePage() {
           aria-selected={activeTab === 'datos'}
           onClick={() => setActiveTab('datos')}
           className={cn(
-            '-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors',
+            'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors sm:rounded-none sm:border-b-2 sm:px-4 sm:py-2.5 sm:whitespace-nowrap',
             activeTab === 'datos'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-muted-foreground hover:text-foreground',
+              ? 'bg-primary text-primary-foreground shadow-xs sm:border-primary sm:bg-transparent sm:text-primary sm:shadow-none'
+              : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground sm:border-transparent sm:hover:bg-transparent',
           )}
         >
-          <UserIcon className="size-4" />
+          <UserIcon className="size-4 shrink-0" />
           <span>Datos personales y contactos</span>
         </button>
 
@@ -353,17 +318,26 @@ export function DetallePacientePage() {
           aria-selected={activeTab === 'estudios'}
           onClick={() => setActiveTab('estudios')}
           className={cn(
-            '-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors',
+            'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors sm:rounded-none sm:border-b-2 sm:px-4 sm:py-2.5 sm:whitespace-nowrap',
             activeTab === 'estudios'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-muted-foreground hover:text-foreground',
+              ? 'bg-primary text-primary-foreground shadow-xs sm:border-primary sm:bg-transparent sm:text-primary sm:shadow-none'
+              : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground sm:border-transparent sm:hover:bg-transparent',
           )}
         >
-          <StethoscopeIcon className="size-4" />
+          <StethoscopeIcon className="size-4 shrink-0" />
           <span>Estudios médicos</span>
-          <Badge variant="secondary" className="h-5 px-1.5 text-xs tabular-nums">
-            {estudios.length}
-          </Badge>
+          {totalEstudios !== undefined && (
+            <Badge
+              variant="secondary"
+              className={cn(
+                'h-5 shrink-0 px-1.5 text-xs tabular-nums sm:text-sm',
+                activeTab === 'estudios' &&
+                  'bg-primary-foreground/20 text-primary-foreground sm:bg-secondary sm:text-secondary-foreground',
+              )}
+            >
+              {totalEstudios}
+            </Badge>
+          )}
         </button>
 
         <button
@@ -372,21 +346,33 @@ export function DetallePacientePage() {
           aria-selected={activeTab === 'internaciones'}
           onClick={() => setActiveTab('internaciones')}
           className={cn(
-            '-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors',
+            'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors sm:rounded-none sm:border-b-2 sm:px-4 sm:py-2.5 sm:whitespace-nowrap',
             activeTab === 'internaciones'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-muted-foreground hover:text-foreground',
+              ? 'bg-primary text-primary-foreground shadow-xs sm:border-primary sm:bg-transparent sm:text-primary sm:shadow-none'
+              : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground sm:border-transparent sm:hover:bg-transparent',
           )}
         >
-          <ClipboardListIcon className="size-4" />
+          <ClipboardListIcon className="size-4 shrink-0" />
           <span>Historial de internaciones</span>
+          {totalInternaciones !== undefined && (
+            <Badge
+              variant="secondary"
+              className={cn(
+                'h-5 shrink-0 px-1.5 text-xs tabular-nums sm:text-sm',
+                activeTab === 'internaciones' &&
+                  'bg-primary-foreground/20 text-primary-foreground sm:bg-secondary sm:text-secondary-foreground',
+              )}
+            >
+              {totalInternaciones}
+            </Badge>
+          )}
         </button>
       </div>
 
       {/* TAB 1: Datos personales y contactos */}
       {activeTab === 'datos' && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <Card className="gap-3.5 py-4 lg:col-span-7">
+        <div className="grid grid-cols-1 gap-4 @[860px]/main:grid-cols-12">
+          <Card className="gap-3.5 py-4 @[860px]/main:col-span-7">
             <CardHeader className="border-b pb-3">
               <CardTitle className="text-base font-bold text-primary">
                 Perfil clínico y factores de riesgo
@@ -394,17 +380,13 @@ export function DetallePacientePage() {
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
-                <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                <span className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                   Factores de riesgo cardiovascular
                 </span>
                 {paciente.factoresDeRiesgo.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5">
                     {paciente.factoresDeRiesgo.map((f) => (
-                      <Badge
-                        key={f.id}
-                        variant="secondary"
-                        className="border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary"
-                      >
+                      <Badge key={f.id} variant="subtle" size="md">
                         {f.nombre}
                       </Badge>
                     ))}
@@ -417,7 +399,7 @@ export function DetallePacientePage() {
               </div>
 
               <div className="flex flex-col gap-2">
-                <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                <span className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                   Antecedentes clínicos relevantes
                 </span>
                 <div className="rounded-lg border bg-muted/30 p-3.5 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
@@ -430,7 +412,7 @@ export function DetallePacientePage() {
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                <span className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                   Médico de cabecera
                 </span>
                 <span className="text-sm font-medium text-foreground">
@@ -442,13 +424,13 @@ export function DetallePacientePage() {
             </CardContent>
           </Card>
 
-          <Card className="gap-3.5 py-4 lg:col-span-5">
-            <CardHeader className="flex flex-row items-center justify-between gap-2 border-b pb-3">
+          <Card className="gap-3.5 py-4 @[860px]/main:col-span-5">
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b pb-3">
               <CardTitle className="text-base font-bold text-primary">
                 Contactos familiares
               </CardTitle>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground">
+              <div className="flex shrink-0 items-center gap-2">
+                <span className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
                   {paciente.contactos.length} de {MAX_CONTACTOS}
                 </span>
                 {paciente.contactos.length < MAX_CONTACTOS && (
@@ -517,107 +499,11 @@ export function DetallePacientePage() {
 
       {/* TAB 2: Estudios médicos (RF-35 a RF-37) */}
       {activeTab === 'estudios' && (
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-bold text-primary">Estudios complementarios realizados</h2>
-              <p className="text-xs text-muted-foreground">
-                Registro cronológico ordenado del más reciente al más antiguo
-              </p>
-            </div>
-            <Button
-              type="button"
-              variant="brand"
-              size="lg"
-              className="h-10 px-4 font-semibold"
-              onClick={() => setEstudioAbierto(true)}
-            >
-              <PlusIcon className="size-4" strokeWidth={2.5} />
-              <span>Nuevo estudio médico</span>
-            </Button>
-          </div>
-
-          {errorEstudios ? (
-            <Empty className="border-2 border-dashed bg-card py-10">
-              <EmptyHeader>
-                <EmptyTitle className="font-extrabold">
-                  No se pudieron cargar los estudios
-                </EmptyTitle>
-                <EmptyDescription>{errorEstudios}</EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  className="h-10 px-4"
-                  onClick={recargarEstudios}
-                >
-                  Reintentar
-                </Button>
-              </EmptyContent>
-            </Empty>
-          ) : cargandoEstudios ? (
-            <div className="flex flex-col gap-3" aria-hidden="true">
-              <Card className="h-24 animate-pulse bg-muted/40" />
-              <Card className="h-24 animate-pulse bg-muted/40" />
-            </div>
-          ) : estudios.length === 0 ? (
-            <Empty className="border-2 border-dashed bg-card py-12">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <StethoscopeIcon />
-                </EmptyMedia>
-                <EmptyTitle className="font-extrabold">Sin estudios registrados</EmptyTitle>
-                <EmptyDescription>
-                  El paciente aún no cuenta con estudios médicos complementarios cargados.
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          ) : (
-            <div className="flex flex-col gap-3">
-              {estudios.map((est) => (
-                <Card key={est.id} className="gap-3 py-4">
-                  <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 pb-0">
-                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
-                      <Badge
-                        variant="secondary"
-                        className="shrink-0 border border-primary/20 bg-primary/10 font-semibold text-primary"
-                      >
-                        {est.tipoEstudio.nombre}
-                      </Badge>
-                      <CardTitle className="min-w-0 text-base font-bold break-words text-foreground [overflow-wrap:anywhere]">
-                        {est.titulo}
-                      </CardTitle>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-3">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground tabular-nums">
-                        <CalendarIcon className="size-3.5" />
-                        <span>{formatearFecha(est.fecha)}</span>
-                      </span>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="xs"
-                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                        onClick={() => solicitarEliminarEstudio(est)}
-                        title="Eliminar estudio médico"
-                      >
-                        <Trash2Icon className="size-3.5" />
-                        <span>Eliminar</span>
-                      </Button>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="min-w-0">
-                    <p className="text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground/90 [overflow-wrap:anywhere]">
-                      {est.descripcion}
-                    </p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-        </div>
+        <EstudiosPacientePanel
+          pacienteId={paciente.id}
+          fechaNacimiento={paciente.fechaNacimiento}
+          onTotalCambio={recargarTotalEstudios}
+        />
       )}
 
       {/* TAB 3: Historial de internaciones (RF-48) */}
@@ -652,21 +538,16 @@ export function DetallePacientePage() {
         }}
       />
 
-      <NuevoEstudioDialog
-        open={estudioAbierto}
-        onOpenChange={setEstudioAbierto}
-        onGuardar={async (payload) => {
-          await agregarEstudio(payload)
-          toast.success('Estudio registrado correctamente')
-        }}
-      />
-
       <ConfirmarEliminacionDialog
         open={confirmacionAbierta}
-        titulo={confirmacion?.titulo ?? ''}
-        descripcion={confirmacion?.descripcion ?? ''}
+        titulo="Eliminar contacto"
+        descripcion={
+          contactoAEliminar
+            ? `¿Deseás quitar a ${[contactoAEliminar.nombre, contactoAEliminar.apellido].filter(Boolean).join(' ')} de la lista de contactos del paciente?`
+            : ''
+        }
         onOpenChange={setConfirmacionAbierta}
-        onConfirmar={confirmarEliminacion}
+        onConfirmar={confirmarEliminacionContacto}
       />
     </div>
   )

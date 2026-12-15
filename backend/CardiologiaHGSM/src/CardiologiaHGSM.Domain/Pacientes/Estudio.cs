@@ -23,10 +23,11 @@ public class Estudio
         string titulo,
         DateOnly fecha,
         string descripcion,
-        DateOnly? hoy = null)
+        DateOnly? hoy = null,
+        DateOnly? fechaNacimiento = null)
     {
         var fechaReferencia = hoy ?? DateOnly.FromDateTime(DateTimeOffset.Now.DateTime);
-        var errores = ValidarDatos(titulo, fecha, descripcion, fechaReferencia);
+        var errores = ValidarDatos(titulo, fecha, descripcion, fechaReferencia, fechaNacimiento);
         if (errores.Count > 0)
             return errores;
 
@@ -41,14 +42,19 @@ public class Estudio
         };
     }
 
-    private static List<Error> ValidarDatos(string titulo, DateOnly fecha, string descripcion, DateOnly hoy)
+    private static List<Error> ValidarDatos(
+        string titulo,
+        DateOnly fecha,
+        string descripcion,
+        DateOnly hoy,
+        DateOnly? fechaNacimiento)
     {
         var errores = new List<Error>();
 
         if (ValidarTitulo(titulo) is { } errorTitulo)
             errores.Add(errorTitulo);
 
-        if (ValidarFecha(fecha, hoy) is { } errorFecha)
+        if (ValidarFecha(fecha, hoy, fechaNacimiento) is { } errorFecha)
             errores.Add(errorFecha);
 
         if (ValidarDescripcion(descripcion) is { } errorDescripcion)
@@ -69,8 +75,16 @@ public class Estudio
         return null;
     }
 
-    private static Error? ValidarFecha(DateOnly fecha, DateOnly hoy) =>
-        fecha > hoy ? EstudioErrors.FechaFutura : null;
+    private static Error? ValidarFecha(DateOnly fecha, DateOnly hoy, DateOnly? fechaNacimiento)
+    {
+        if (fecha > hoy)
+            return EstudioErrors.FechaFutura;
+
+        if (fechaNacimiento is { } nacimiento && fecha < nacimiento)
+            return EstudioErrors.FechaAnteriorANacimiento;
+
+        return null;
+    }
 
     private static Error? ValidarDescripcion(string? descripcion) =>
         string.IsNullOrWhiteSpace(descripcion) ? EstudioErrors.DescripcionRequerida : null;

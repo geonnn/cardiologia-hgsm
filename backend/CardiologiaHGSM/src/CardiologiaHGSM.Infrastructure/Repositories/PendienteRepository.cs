@@ -80,11 +80,8 @@ public class PendienteRepository(CardiologiaDbContext context)
             query = query.Where(p => p.FechaCarga >= desdeUtc);
         }
 
-        if (fechaHasta is { } hasta)
-        {
-            var hastaUtcExclusivo = hasta.AddDays(1).InicioDelDiaUtc();
+        if (fechaHasta is { } hasta && hasta.FinExclusivoDelDiaUtc() is { } hastaUtcExclusivo)
             query = query.Where(p => p.FechaCarga < hastaUtcExclusivo);
-        }
 
         return ascendente
             ? query.OrderBy(p => p.FechaCarga).ThenBy(p => p.Id)
